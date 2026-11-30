@@ -461,7 +461,7 @@ function updMenu(){const c=typeof CW!=='undefined'&&CW;$('#mLv').textContent=c?C
   else{$('#mChapL').textContent='BULMACA 1';$('#mChap').textContent='Yeni macera';$('#mBar').style.width='0';$('#mPlay').textContent='OYNA'}}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1700)}
 function overlay(html,btns){$('#ovc').innerHTML=html;const b=$('#ovb');b.innerHTML='';btns.forEach(([t,cls,fn])=>{const x=document.createElement('button');x.className='btn '+cls;x.textContent=t;x.onclick=fn;b.appendChild(x)});$('#ov').classList.add('on')}
-const closeOv=()=>$('#ov').classList.remove('on');
+let exitDlg=false;const closeOv=()=>{exitDlg=false;$('#ov').classList.remove('on')};
 function layout(){const on=G&&G.mode==='online',w=Math.min(innerWidth-22,480),h=innerHeight-(on?330:345);S=Math.max(36,Math.floor(Math.min(w,Math.max(h,300))/8));document.documentElement.style.setProperty('--s',S+'px')}
 addEventListener('resize',()=>{layout();if($('#cross').classList.contains('on'))renderCross()});
 
@@ -992,7 +992,7 @@ $('#bShop').onclick=()=>shopDlg();
 $('#bHow').onclick=()=>overlay(HOW,[['Anladım','',closeOv]]);
 {const st=$('#stage'),m=$('#menu');m.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;st.style.transform=`rotateX(${(-y*16).toFixed(1)}deg) rotateY(${(x*22).toFixed(1)}deg)`});m.addEventListener('pointerleave',()=>{st.style.transform=''})}
 $('#bReset').onclick=()=>overlay('<h2>Sıfırlansın mı?</h2><div>Bulmacalar ve level baştan başlar.</div>',[['Evet, sıfırla','red',()=>{soloLv=1;store.set('lv',1);CW=null;store.set('cw',null);closeOv();show('menu')}],['Vazgeç','ghost',closeOv]]);
-$('#bExit').onclick=()=>{const pay=G&&G.mode==='solo'&&!G.ended&&G.moves<G.moves0;overlay(`<h2>Oyundan çık?</h2>${pay?'<div>Hamle yaptığın için 1 can kaybedersin.</div>':''}`,[['Çık','red',()=>{const on=G&&G.mode==='online';if(pay){loseLife()}if(G){G.ended=true;stopLoop()}closeOv();if(on)leaveRoom();else if(CW&&G&&(G.entryIdx!=null||G.boss))openCross();else show('menu')}],['Devam','',closeOv]])};
+$('#bExit').onclick=()=>{const pay=G&&G.mode==='solo'&&!G.ended&&G.moves<G.moves0;setTimeout(()=>{exitDlg=true});overlay(`<h2>Oyundan çık?</h2>${pay?'<div>Hamle yaptığın için 1 can kaybedersin.</div>':''}`,[['Çık','red',()=>{const on=G&&G.mode==='online';if(pay){loseLife()}if(G){G.ended=true;stopLoop()}closeOv();if(on)leaveRoom();else if(CW&&G&&(G.entryIdx!=null||G.boss))openCross();else show('menu')}],['Devam','',closeOv]])};
 $('#bOnline').onclick=()=>{show('lobby');lobbyUI()};
 if(APP){$('#bOnline').hidden=true;$('#appNote').hidden=false}
 $('#bBack').onclick=()=>{leaveRoom()};
@@ -1050,6 +1050,19 @@ function endOnline(res){if(G.ended)return;G.ended=true;stopLoop();endClaimUI();$
   if(ON.host){overlay(html+'<div class="lab">Sonraki level 8 sn içinde başlıyor</div>',[['Sonraki level','',()=>hostStart()],['Odadan çık','ghost',leaveRoom]]);nextT=setTimeout(()=>{if(ON.opp)hostStart()},8000)}
   else overlay(html+'<div class="lab">Sonraki level bekleniyor…</div>',[['Odadan çık','ghost',leaveRoom]]);
 }
+/* ---------- Android geri tuşu ---------- */
+let lastBack=0;
+window.cwBack=function(){
+  const on=id=>$('#'+id).classList.contains('on');
+  if($('#ov').classList.contains('on')){
+    if(exitDlg){$('#ovb button').click();return'h'}
+    if(G&&G.ended&&on('game')){closeOv();if(G.mode==='online')leaveRoom();else if(CW&&(G.entryIdx!=null||G.boss))openCross();else show('menu');return'h'}
+    closeOv();return'h'}
+  if(on('game')){if(G&&G.claiming)return'h';$('#bExit').click();return'h'}
+  if(on('cross')){show('menu');return'h'}
+  if(on('lobby')){leaveRoom();return'h'}
+  if(!on('menu')){show('menu');return'h'}
+  const now=Date.now();if(now-lastBack<2000)return'exit';lastBack=now;toast('Çıkmak için tekrar geri bas');return'h'};
 layout();updEco();
 }
 </script>

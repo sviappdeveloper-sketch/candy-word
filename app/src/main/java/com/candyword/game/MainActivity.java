@@ -3,6 +3,7 @@ package com.candyword.game;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
@@ -23,6 +24,18 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /* Geri tuşu: oyun ekranları sırayla ana menüye döner, ana menüde iki kez basınca çıkar. */
+    @Override
+    public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.cwBack?window.cwBack():'exit')", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if (v != null && v.contains("exit")) finish();
+            }
+        });
     }
 
     @Override
