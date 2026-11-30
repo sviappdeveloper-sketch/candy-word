@@ -16,3 +16,18 @@ Oyunun tamamı `app/src/main/assets/index.html` içinde. Uygulama bu sayfayı ta
    (telefonda "bilinmeyen kaynaklardan yükleme" izni istenir).
 
 Oyunu güncellemek için yalnızca `index.html` dosyasını değiştirmen yeterli.
+
+## Klanlar (Firebase)
+
+Klan sistemi Firebase Firestore kullanır. Açmak için:
+
+1. Firebase projesinde bir **Web uygulaması** ekle ve `firebaseConfig` değerlerini `app/src/main/assets/fb/config.js` dosyasına yaz:
+   `window.CW_FB={apiKey:"…",authDomain:"…",projectId:"…",appId:"…"};`
+2. Authentication → **Anonim** oturum açmayı etkinleştir.
+3. Firestore Database oluştur ve `firestore.rules` dosyasındaki kuralları yayınla.
+
+`config.js` boşken klan ekranı "Klan sunucusu henüz kurulmadı" der, oyunun geri kalanı çalışır.
+
+## İmza
+
+APK'lar `keystore/candyword.p12` ile imzalanır, böylece yeni sürüm eskisinin üstüne kurulur. Play Store'a yüklemeden önce gizli tutulan ayrı bir anahtara geçilmeli.

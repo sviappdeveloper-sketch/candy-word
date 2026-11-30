@@ -1,0 +1,42 @@
+rules_version = '2';
+// Candy Word klan sistemi için Firestore güvenlik kuralları.
+// Firebase konsolu → Firestore Database → Kurallar sekmesine yapıştırıp Yayınla.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read: if signed();
+      allow write: if signed() && request.auth.uid == uid;
+    }
+
+    match /clans/{cid} {
+      allow read: if signed();
+      allow create: if signed()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3
+        && request.resource.data.name.size() <= 20;
+      // Sayaçlar dışında hiçbir alan sonradan değiştirilemez.
+      allow update: if signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'score', 'chest', 'cycle']);
+
+      match /members/{uid} {
+        allow read: if signed();
+        allow create, delete: if signed() && request.auth.uid == uid;
+        allow update: if signed() && request.auth.uid == uid;
+      }
+
+      match /msgs/{mid} {
+        allow read: if signed();
+        allow create: if signed()
+          && request.resource.data.uid == request.auth.uid
+          && (request.resource.data.type == 'life'
+              || (request.resource.data.text is string && request.resource.data.text.size() <= 200));
+        // Can isteğine yardım edenler ve toplanan can sayısı güncellenebilir.
+        allow update: if signed()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['helpers', 'claimed']);
+      }
+    }
+  }
+}
