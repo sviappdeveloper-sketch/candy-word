@@ -8,6 +8,7 @@ Svi App Developer'ın kelime oyunu (Word of Wonders tarzı harf çarkı + bulmac
 - APK, GitHub Actions'taki "APK derle" iş akışıyla (`.github/workflows/build-apk.yml`) derlenir; imza anahtarı repoda değil: GitHub secret'ları `CANDYWORD_KEYSTORE_B64` (p12'nin base64'ü) ve `CANDYWORD_KEYSTORE_PASSWORD`; iş akışı derlemede `keystore/upload.p12` oluşturup sonra siler. Alias: candyword.
 
 ## Son işlemler
+- 2026-12-07: Gemini işçi düzeni kuruldu: `AGENTS.md`, `GEMINI.md`, `docs/ARCHITECTURE.md` eklendi. Claude mimar; işler `gemini-task` etiketli issue olarak (İngilizce) açılır, Gemini/Jules `gemini/` ile başlayan dalda PR açar, Claude inceler, kullanıcı birleştirir. Mimari değişince `docs/ARCHITECTURE.md` de güncellenir.
 - 2026-12-07: Açık repoda duran eski imza anahtarı (candyword.p12, şifresi build.gradle'da açıktı) kaldırıldı; yeni anahtar üretildi ve GitHub secret'larına taşındı. Eski anahtar artık kullanılmıyor (git geçmişinde açık kaldığı için).
 - 2026-11-30: Klan sistemi (Firebase), sabit imza ve https üzerinden yükleme eklendi.
 
