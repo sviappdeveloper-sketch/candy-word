@@ -5,12 +5,15 @@ Svi App Developer'ın kelime oyunu (Word of Wonders tarzı harf çarkı + bulmac
 ## Yapı
 - Oyunun tamamı `app/src/main/assets/index.html` içinde; uygulama bu sayfayı tam ekran açan bir WebView.
 - Klan sistemi Firebase Firestore (anonim oturum) kullanır: ayarlar `app/src/main/assets/fb/config.js`, kurallar `firestore.rules`.
-- APK, GitHub Actions'taki "APK derle" iş akışıyla (`.github/workflows/build-apk.yml`) derlenir; imza `keystore/candyword.p12`.
+- APK, GitHub Actions'taki "APK derle" iş akışıyla (`.github/workflows/build-apk.yml`) derlenir; imza anahtarı repoda değil: GitHub secret'ları `CANDYWORD_KEYSTORE_B64` (p12'nin base64'ü) ve `CANDYWORD_KEYSTORE_PASSWORD`; iş akışı derlemede `keystore/upload.p12` oluşturup sonra siler. Alias: candyword.
 
 ## Son işlemler
+- 2026-12-07: Açık repoda duran eski imza anahtarı (candyword.p12, şifresi build.gradle'da açıktı) kaldırıldı; yeni anahtar üretildi ve GitHub secret'larına taşındı. Eski anahtar artık kullanılmıyor (git geçmişinde açık kaldığı için).
 - 2026-11-30: Klan sistemi (Firebase), sabit imza ve https üzerinden yükleme eklendi.
 
 ## Bekleyen işler
+- Kullanıcı iki secret'ı GitHub'a ekleyince derlemeyi elle çalıştır (Actions > APK derle > Run workflow) ve APK'yı kontrol et.
+- Eski imzayla kurulmuş APK güncellenmez: telefonda bir kez silip yeni APK kurulmalı.
 - Firebase `config.js` dolu mu, klan ekranı çalışıyor mu kontrol et.
 - Mağaza (Play / App Store) yayını henüz yapılmadı.
 

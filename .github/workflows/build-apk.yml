@@ -20,8 +20,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
+      - name: İmza anahtarını hazırla
+        env:
+          CANDYWORD_KEYSTORE_B64: ${{ secrets.CANDYWORD_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$CANDYWORD_KEYSTORE_B64" ]; then
+            echo "::error::CANDYWORD_KEYSTORE_B64 secret'ı eklenmemiş (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          mkdir -p keystore
+          echo "$CANDYWORD_KEYSTORE_B64" | base64 -d > keystore/upload.p12
       - name: APK derle
+        env:
+          CANDYWORD_KEYSTORE_PASSWORD: ${{ secrets.CANDYWORD_KEYSTORE_PASSWORD }}
         run: gradle assembleRelease --no-daemon
+      - name: İmza dosyasını sil
+        if: always()
+        run: rm -f keystore/upload.p12
       - name: APK adını düzenle
         run: cp app/build/outputs/apk/release/*.apk CandyWord.apk
       - uses: actions/upload-artifact@v4

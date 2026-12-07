@@ -18,14 +18,14 @@ android {
     }
 
     signingConfigs {
-        // Telefona doğrudan kurulum için sabit imza. Her sürüm aynı anahtarla imzalanır.
-        // Play Store'a yüklemeden önce gizli tutulan ayrı bir anahtara geçilmeli.
+        // İmza anahtarı repoda tutulmaz. GitHub Actions, CANDYWORD_KEYSTORE_B64 ve
+        // CANDYWORD_KEYSTORE_PASSWORD secret'larından keystore/upload.p12 dosyasını oluşturur.
         candy {
-            storeFile rootProject.file('keystore/candyword.p12')
+            storeFile rootProject.file('keystore/upload.p12')
             storeType 'pkcs12'
-            storePassword 'candyword2026'
+            storePassword System.getenv('CANDYWORD_KEYSTORE_PASSWORD') ?: ''
             keyAlias 'candyword'
-            keyPassword 'candyword2026'
+            keyPassword System.getenv('CANDYWORD_KEYSTORE_PASSWORD') ?: ''
         }
     }
 

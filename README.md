@@ -6,7 +6,7 @@ Oyunun tamamı `app/src/main/assets/index.html` içinde. Uygulama bu sayfayı ta
 
 **A) Android Studio ile**
 1. Klasörü Android Studio'da aç (File → Open).
-2. Gradle eşitlemesi bitince: Build → Build App Bundle(s) / APK(s) → Build APK(s).
+2. Gradle eşitlemesi bitince: Build → Build App Bundle(s) / APK(s) → Build APK(s) (imza için `keystore/upload.p12` ve `CANDYWORD_KEYSTORE_PASSWORD` ortam değişkeni gerekir).
 3. APK: `app/build/outputs/apk/`.
 
 **B) GitHub ile (bilgisayara bir şey kurmadan)**
