@@ -58,3 +58,5 @@ jobs:
           name: Candy Word 1.0.${{ github.run_number }}
           body: Telefona indirip kur. İlk kurulumda "bilinmeyen kaynaklardan yükleme" izni istenir.
           files: CandyWord.apk
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          target_commitish: ${{ github.sha }}
