@@ -1,0 +1,153 @@
+/* Boğaz Kışlası - Bölük, görevler, koleksiyon, etkinlik. ui.css'ten sonra yüklenir (renk değişkenleri oradan). */
+.so{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,#223a68,#0E1B33 55%,#0A1428);color:var(--ivory);animation:fade .22s}
+.so h2,.so h3{font-family:var(--serif);font-weight:400;color:var(--goldl)}
+.so h3{font-size:17px;line-height:1.3}
+.so-head{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 8px) 10px 8px;border-bottom:1px solid rgba(201,162,75,.45);flex:none}
+.so-head h2{font-size:23px;text-align:center;flex:1}
+.so-space{width:44px}
+.so-btn{min-width:64px;min-height:44px;padding:8px 14px;border-radius:24px;border:1px solid var(--gold);font:400 15px var(--serif);color:var(--ivory);background:linear-gradient(180deg,#2A3F6B,#152646);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);text-align:center}
+.so-btn:active{transform:scale(.96)}
+.so-btn.primary{background:linear-gradient(180deg,#2A9470,#12533C);border-color:var(--goldl)}
+.so-btn.warn{background:linear-gradient(180deg,#8E2F42,#5A1826)}
+.so-btn.wide{display:block;width:100%;margin-top:10px}
+.so-btn[disabled]{opacity:.4;filter:grayscale(.7)}
+.so-btn img{width:24px;height:24px;margin:0 auto;object-fit:contain}
+.so-round{width:44px;min-width:44px;height:44px;padding:0 0 5px;border-radius:50%;font-size:30px;line-height:1;color:var(--goldl)}
+.so-tabs,.so-seg{display:flex;flex:none;padding:8px 8px 0}
+.so-seg{padding:0 0 6px}
+.so-tabs .so-btn,.so-seg .so-btn{flex:1;min-width:0;margin:0 3px;padding:8px 4px;font-size:14px;white-space:nowrap}
+.so .so-tab.on{background:linear-gradient(180deg,#F3DC9A,#C9A24B);color:#2A1B08;border-color:#FFF0BE}
+.so-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:10px 12px 18px;overscroll-behavior:contain}
+.so-foot{flex:none;padding:8px 12px calc(var(--sab) + 10px);border-top:1px solid rgba(201,162,75,.35);background:rgba(8,15,32,.85)}
+.so-foot:empty{display:none}
+.so-foot .so-btn.wide{margin-top:0}
+.so-note{font-size:12.5px;line-height:1.45;color:#C9C4B6;margin:4px 2px 8px;text-align:center}
+.so-grow{flex:1;min-width:0}
+.so-row{display:flex;align-items:center;width:100%;min-height:60px;margin-top:8px;padding:8px 10px;border-radius:14px;border:1px solid rgba(201,162,75,.34);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));text-align:left;font:inherit;color:inherit}
+.so-row>*+*{margin-left:9px}
+.so-row b{display:block;font-weight:800;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.so-row small{display:block;font-size:11.5px;color:#BFC6DA;line-height:1.35;overflow-wrap:anywhere}
+.so-row em{font:400 18px var(--serif);font-style:normal;color:var(--goldl);width:24px;text-align:center;flex:none}
+.so-row strong{font:400 19px var(--serif);color:var(--goldl)}
+.so-row.own{border-color:var(--goldl);background:rgba(46,127,134,.3)}
+.so-row .so-btn{flex:none}
+.so-claim{min-width:56px}
+.so-done{color:#8FE0B4;font-size:13px;text-align:center}
+span.so-done{width:56px;font-size:22px;flex:none}
+.so-hero p.so-done,.so-box p.so-done{margin-top:10px}
+.so-bar{height:7px;margin:5px 0 3px;border-radius:4px;background:#09112A;border:1px solid var(--goldd);overflow:hidden}
+.so-bar i{display:block;height:100%;background:linear-gradient(90deg,#8A6526,#EBCF8A)}
+.so-hero{margin-top:14px;padding:16px 14px;text-align:center;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(180deg,#1D3259,#101F3D);box-shadow:inset 0 0 0 4px rgba(201,162,75,.1)}
+.so-hero p{font-size:13px;line-height:1.45;margin:6px 0 10px;color:#D8D2C4}
+.so-hero .so-medal{margin-bottom:8px}
+.so-chest{width:78px;height:78px;margin:0 auto 4px;object-fit:contain}
+.so-banner{display:flex;align-items:center;padding:12px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,#27406C,#101F3D)}
+.so-banner>*+*{margin-left:12px}
+.so-banner p{font-size:13px;margin:2px 0}
+.so-banner small{display:block;font-size:11.5px;color:#BFC6DA;line-height:1.35}
+.so-step{display:flex;align-items:center;min-height:58px;margin-top:8px;padding:6px 10px;border-radius:14px;border:1px solid rgba(201,162,75,.3);background:rgba(255,255,255,.035)}
+.so-step em{flex:none;width:34px;height:34px;margin-right:10px;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 30%,#2B4677,#0D1930 75%);font:400 14px/31px 'Rakam',var(--serif);font-style:normal;text-align:center;color:var(--goldl)}
+.so-step b{display:block;font-size:13.5px}
+.so-step small{font-size:11.5px;color:#BFC6DA}
+.so-step.ready{border-color:var(--goldl);box-shadow:0 0 10px rgba(235,207,138,.35)}
+.so-step.got{opacity:.55}
+.so-medal{display:inline-block;flex:none;line-height:0;vertical-align:middle;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.so-medal.dim svg{opacity:.34;filter:grayscale(1)}
+.so-tiers{display:flex;margin:2px 0}
+.so-tiers i{width:8px;height:8px;margin-right:6px;transform:rotate(45deg);border:1px solid var(--gold)}
+.so-tiers i.on{background:var(--goldl)}
+.so-box{margin-top:12px;padding:12px;border-radius:16px;border:1px solid rgba(201,162,75,.42);background:rgba(20,36,68,.7)}
+.so-line{display:flex;align-items:baseline}
+.so-line small{font-size:12px;color:#BFC6DA}
+.so-set{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:4px;margin-top:8px}
+.so-item{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:76px;background:none;border:0;color:inherit;font:inherit}
+.so-item .so-medal{max-width:100%}
+.so-item small{font-size:10px;line-height:1.2;text-align:center;margin-top:4px}
+.so-item.none small{color:#77809A}
+.so-veil{position:absolute;left:0;top:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;background:rgba(6,11,24,.74);padding:14px}
+.so-card{width:100%;max-width:320px;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:18px 16px 14px;border-radius:20px;text-align:center;border:1.5px solid var(--gold);background:linear-gradient(180deg,#1D3259,#0E1B33 75%);box-shadow:0 0 0 5px rgba(10,18,36,.9),0 0 0 6px var(--goldd);animation:pop .25s}
+.so-card h3{font-size:20px;margin-bottom:8px}
+.so-card p{font-size:13px;line-height:1.45;margin-top:6px}
+.so-center .so-medal{margin:4px auto 6px}
+.so-actions{display:flex;justify-content:center;margin-top:12px}
+.so-actions .so-btn{flex:1;margin:0 5px}
+.so-col .so-btn{margin-top:8px}
+.so-quote{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);overflow-wrap:anywhere}
+.so-scroll{max-height:40vh;overflow-y:auto;touch-action:pan-y}
+.so-rules{margin:8px 0 0 18px;font-size:13px;line-height:1.45;text-align:left}
+.so-rules li{margin-top:6px}
+.so-input{display:block;width:100%;min-width:0;height:44px;margin-top:8px;padding:0 14px;border-radius:22px;border:1px solid var(--goldd);background:#09112A;color:var(--ivory);font:600 15px 'Nunito',sans-serif;outline:0;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.so-input:focus{border-color:var(--goldl)}
+.so-picker{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:6px;margin-top:8px}
+.so-pick{min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid transparent;background:none}
+.so-pick.on{border-color:var(--goldl);background:rgba(46,127,134,.45)}
+.so-chat{height:100%;overflow-y:auto;touch-action:pan-y;padding-right:2px}
+.so-body>.so-chat{margin:-4px 0 -14px;height:calc(100% + 18px);padding-bottom:8px}
+.so-msg{display:flex;align-items:flex-end;margin-top:8px}
+.so-msg>.so-medal{margin-right:7px}
+.so-msg.own{justify-content:flex-end}
+.so-bubble{max-width:82%;padding:2px 12px 8px;border-radius:14px 14px 14px 3px;background:var(--ivory);color:#2B1C14;font-size:14px;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+.so-msg.own .so-bubble{background:linear-gradient(180deg,#256F63,#1B564E);color:var(--ivory);border-radius:14px 14px 3px 14px}
+.so-who{display:block;min-height:28px;min-width:64px;padding:4px 0 2px;background:none;border:0;font:800 11.5px 'Nunito',sans-serif;color:#7A5A1E;text-align:left}
+.so-msg.own .so-who{color:var(--goldl)}
+.so-bubble>span{display:block}
+.so-bubble .so-btn{display:block;margin-top:6px}
+.so-compose{display:flex;align-items:center}
+.so-compose .so-input{flex:1;margin:0 6px}
+.so-compose .so-btn{flex:none}
+.so-life{min-width:44px;width:44px;padding:0;border-radius:50%}
+.so.typing{bottom:auto;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.so.typing .so-tabs{display:none}
+.so.typing .so-head{padding-top:calc(var(--sat) + 4px);padding-bottom:4px}
+.so.typing .so-foot{padding-bottom:6px}
+@media (max-height:700px){
+ .so-head{padding-top:calc(var(--sat) + 6px);padding-bottom:6px}.so-head h2{font-size:21px}
+ .so-hero{margin-top:10px;padding:12px}.so-chest{width:60px;height:60px}
+}
+.ar-talk{margin-top:10px;text-align:left}
+.ar-line{display:flex;align-items:flex-start;margin-top:6px}
+.ar-line.ar-muaz{flex-direction:row-reverse}
+.ar-head,.ar-line>.so-medal{width:40px !important;height:40px !important;flex:none;border-radius:50%;object-fit:cover}
+.ar-line p{margin:0 8px !important;padding:6px 10px;border-radius:12px;background:var(--ivory);color:#2B1C14;font-size:12.5px !important;line-height:1.35}
+.ar-line b{display:block;font-size:10.5px;color:#7A5A1E}
+
+/* ---- Orduya Hazırlık ---- */
+.so.ar{background-color:#0E1B33;background-size:cover;background-position:center}
+.ar .so-banner{background:linear-gradient(135deg,rgba(39,64,108,.94),rgba(16,31,61,.94))}
+.ar .so-row{background:rgba(14,27,52,.9)}
+.ar .so-row.own{background:rgba(28,88,84,.9)}
+.ar-mats{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:6px;margin-top:10px}
+.ar-mat{display:inline-flex;align-items:center}
+.ar-mats .ar-mat{flex-direction:column;padding:6px 2px;border-radius:14px;border:1px solid rgba(201,162,75,.45);background:rgba(10,18,36,.85)}
+.ar-mi{width:20px;height:20px;margin-right:3px;object-fit:contain}
+.ar-mats .ar-mi{width:34px;height:34px;margin:0}
+.ar-mat b{font-weight:800}
+.ar-mats b{font-size:15px}
+.ar-mats small{font-size:10.5px;color:#BFC6DA}
+.ar-mat.short b{color:#FF9B8A}
+.ar-mats .ar-mat>.so-medal{width:34px !important;height:34px !important}
+.ar-costs .ar-mat>.so-medal{width:20px !important;height:20px !important;margin-right:3px}
+.ar-title{display:flex;align-items:baseline;margin:14px 2px 0}
+.ar-title small{font-size:12px;color:#BFC6DA}
+.ar-img{width:56px;height:56px;flex:none;object-fit:contain}
+.ar-costs{display:flex;flex-wrap:wrap;margin-top:3px}
+.ar-costs .ar-mat{margin-right:9px;font-size:12.5px}
+.ar-item .so-btn{min-width:68px}
+.ar-anvil{position:relative;display:block;width:170px;height:150px;margin:8px auto;border:1px solid var(--goldd);border-radius:18px;background:radial-gradient(circle at 50% 75%,rgba(255,140,50,.42),rgba(10,18,36,.9) 70%)}
+.ar-work{width:112px;height:112px;margin:0 auto;object-fit:contain}
+.ar-anvil>.so-medal{width:96px !important;height:96px !important}
+.ar-anvil.hit{animation:arhit .22s}
+@keyframes arhit{30%{transform:scale(.93) rotate(-2deg);filter:brightness(1.5)}}
+.ar-spark{position:absolute;left:50%;top:55%;width:5px;height:5px;border-radius:50%;background:#FFD27A;box-shadow:0 0 8px 2px rgba(255,170,60,.9);animation:arspark .45s ease-out both}
+@keyframes arspark{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.ar-road{height:110px;overflow:hidden;border-bottom:2px solid var(--goldd);border-radius:12px;background:linear-gradient(180deg,#3B4F7D,#C98A5A 75%,#4A2C1D 76%)}
+.ar-wagon{width:150px;height:100px;margin:8px auto 0;object-fit:contain;animation:arride 2.6s .5s cubic-bezier(.55,0,.8,.6) both}
+.ar-road>.so-medal{display:block;width:80px !important;height:80px !important;margin:14px auto;animation:arride 2.6s .5s ease-in both}
+@keyframes arride{to{transform:translateX(230px)}}
+.ar-up{color:#FBE7AE;font:400 18px var(--serif)}
+.ar-reward{color:#8FE0B4;margin-top:2px !important}
+.ar-cart{width:180px;height:120px;margin:0 auto 6px;object-fit:contain}
+.ar-rank{display:inline-block;flex:none}
+
+/* uzun ödül bildirimleri dar ekranda iki satıra bölünür */
+#toast{white-space:normal;width:-webkit-max-content;width:max-content;max-width:92%;text-align:center;line-height:1.35}

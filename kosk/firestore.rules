@@ -1,0 +1,273 @@
+rules_version = '2';
+// Boğaz Kışlası - Bölük (klan) güvenlik kuralları. Yalnızca bu oyunun KENDİ Firebase projesine yayınlanır.
+// Puanları istemci bildirir: kurallar miktarı ve hızı sınırlar, oyunun gerçekten oynandığını doğrulayamaz.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function weekNow() { return (request.time.toMillis() / 86400000 + 3) / 7; }
+    function zero() { return timestamp.value(0); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function emblemOk(v) { return v is int && v >= 0 && v <= 11; }
+
+    function profileP(u) { return /databases/$(db)/documents/profiles/$(u); }
+    function clubP(c) { return /databases/$(db)/documents/clubs/$(c); }
+    function memberP(c, u) { return /databases/$(db)/documents/clubs/$(c)/members/$(u); }
+    function isMember(c) { return signed() && exists(memberP(c, me())); }
+    function role(c) { return get(memberP(c, me())).data.role; }
+    function isStaff(c) { return isMember(c) && role(c) in ['owner', 'elder']; }
+    function isOwner(c) { return signed() && get(clubP(c)).data.ownerId == me(); }
+
+    // ---------------- Profil ----------------
+    match /profiles/{uid} {
+      function mine() { return signed() && uid == me(); }
+      function shape(d) {
+        return d.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total', 'lastWinAt', 'lastMsgAt', 'lastMsgId', 'lastReqAt', 'lastReportAt', 'lastReportId'])
+          && d.keys().hasAll(['name', 'emblem', 'clubId', 'week', 'wins', 'total'])
+          && str(d.name, 2, 16) && d.name.matches('[^\\n\\r]*') && emblemOk(d.emblem)
+          && str(d.clubId, 0, 40) && d.week is int && d.wins is int && d.total is int;
+      }
+      // Başka bölüğe geçmek için eskisindeki üyelik silinmiş olmalı; yenisinde üyelik oluşmalı.
+      function clubChange() {
+        return request.resource.data.clubId == resource.data.clubId
+          || ((resource.data.clubId == '' || !existsAfter(memberP(resource.data.clubId, uid)))
+              && (request.resource.data.clubId == '' || existsAfter(memberP(request.resource.data.clubId, uid))));
+      }
+      // Galibiyet: yazım başına 1..5, galibiyet başına en az 20 sn, toplam ve haftalık birlikte artar.
+      function winChange() {
+        let n = request.resource.data.total - resource.data.total;
+        return !changed().hasAny(['week', 'wins', 'total', 'lastWinAt'])
+          || (n >= 1 && n <= 5
+              && request.resource.data.week == weekNow()
+              && request.resource.data.wins == (resource.data.week == weekNow() ? resource.data.wins + n : n)
+              && request.resource.data.lastWinAt == request.time
+              && resource.data.get('lastWinAt', zero()) + duration.value(20 * n, 's') < request.time);
+      }
+      function msgStamp() {
+        return !changed().hasAny(['lastMsgAt', 'lastMsgId'])
+          || (request.resource.data.lastMsgAt == request.time
+              && str(request.resource.data.lastMsgId, 1, 40)
+              && resource.data.get('lastMsgAt', zero()) + duration.value(3, 's') < request.time);
+      }
+      function reqStamp() {
+        return !changed().hasAny(['lastReqAt'])
+          || (request.resource.data.lastReqAt == request.time
+              && resource.data.get('lastReqAt', zero()) + duration.value(4, 'h') < request.time);
+      }
+      function reportStamp() {
+        return !changed().hasAny(['lastReportAt', 'lastReportId'])
+          || (request.resource.data.lastReportAt == request.time
+              && str(request.resource.data.lastReportId, 1, 40)
+              && resource.data.get('lastReportAt', zero()) + duration.value(10, 's') < request.time);
+      }
+      allow get: if signed();
+      allow list: if signed() && request.query.limit <= 30;
+      allow create: if mine() && shape(request.resource.data)
+        && request.resource.data.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total'])
+        && request.resource.data.clubId == '' && request.resource.data.wins == 0 && request.resource.data.total == 0;
+      allow update: if mine() && shape(request.resource.data)
+        && clubChange() && winChange() && msgStamp() && reqStamp() && reportStamp();
+      allow delete: if mine() && (resource.data.clubId == '' || !existsAfter(memberP(resource.data.clubId, uid)));
+    }
+
+    // ---------------- Bölük ----------------
+    match /clubs/{cid} {
+      allow get: if signed();
+      allow list: if signed() && request.query.limit <= 30;
+
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'lastKick', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'lastKick', 'createdAt'])
+        && str(request.resource.data.name, 3, 20) && request.resource.data.name.matches('[^\\n\\r]*')
+        && str(request.resource.data.desc, 0, 80)
+        && emblemOk(request.resource.data.emblem) && request.resource.data.open is bool
+        && request.resource.data.ownerId == me() && request.resource.data.count == 1
+        && request.resource.data.week == weekNow() && request.resource.data.score == 0
+        && request.resource.data.lastKick == '' && request.resource.data.createdAt == request.time
+        && existsAfter(memberP(cid, me())) && getAfter(profileP(me())).data.clubId == cid;
+
+      // Katılma: sayaç +1, yalnızca kendi üyelik belgesi aynı işlemde oluşuyorsa.
+      function joinCount() {
+        return changed().hasOnly(['count'])
+          && request.resource.data.count == resource.data.count + 1 && request.resource.data.count <= 30
+          && !exists(memberP(cid, me())) && existsAfter(memberP(cid, me()));
+      }
+      function leaveCount() {
+        return changed().hasOnly(['count'])
+          && request.resource.data.count == resource.data.count - 1
+          && resource.data.ownerId != me()
+          && exists(memberP(cid, me())) && !existsAfter(memberP(cid, me()));
+      }
+      function kickCount() {
+        let target = request.resource.data.lastKick;
+        return changed().hasOnly(['count', 'lastKick'])
+          && request.resource.data.count == resource.data.count - 1
+          && target is string && target != me() && isStaff(cid)
+          && exists(memberP(cid, target)) && !existsAfter(memberP(cid, target));
+      }
+      // Haftalık puan: yalnızca aynı işlemde kendi galibiyetini yazan üye, aynı miktarda.
+      function scoreAdd() {
+        let n = getAfter(profileP(me())).data.total - get(profileP(me())).data.total;
+        return changed().hasOnly(['week', 'score']) && isMember(cid)
+          && n >= 1 && n <= 5 && getAfter(memberP(cid, me())).data.lastWinAt == request.time
+          && request.resource.data.week == weekNow()
+          && request.resource.data.score == (resource.data.week == weekNow() ? resource.data.score + n : n);
+      }
+      function transferOwner() {
+        let next = request.resource.data.ownerId;
+        return changed().hasOnly(['ownerId']) && resource.data.ownerId == me()
+          && next != me() && exists(memberP(cid, next))
+          && getAfter(memberP(cid, next)).data.role == 'owner'
+          && getAfter(memberP(cid, me())).data.role == 'elder';
+      }
+      allow update: if signed() && (joinCount() || leaveCount() || kickCount() || scoreAdd() || transferOwner());
+
+      allow delete: if signed() && resource.data.ownerId == me() && resource.data.count == 1
+        && !existsAfter(memberP(cid, me()));
+
+      // ---------------- Üyeler ----------------
+      match /members/{uid} {
+        function shape(d) {
+          return d.keys().hasOnly(['name', 'emblem', 'role', 'week', 'wins', 'joinedAt', 'lastWinAt', 'claimedWeek'])
+            && d.name == getAfter(profileP(uid)).data.name && d.emblem == getAfter(profileP(uid)).data.emblem
+            && d.role in ['owner', 'elder', 'member'] && d.week is int && d.wins is int;
+        }
+        function fresh() {
+          return shape(request.resource.data) && uid == me()
+            && request.resource.data.wins == 0 && request.resource.data.joinedAt == request.time
+            && !request.resource.data.keys().hasAny(['lastWinAt', 'claimedWeek'])
+            && getAfter(profileP(me())).data.clubId == cid
+            && (get(profileP(me())).data.clubId == '' || !exists(memberP(get(profileP(me())).data.clubId, me())));
+        }
+        function founding() {
+          return request.resource.data.role == 'owner' && !exists(clubP(cid)) && getAfter(clubP(cid)).data.ownerId == me();
+        }
+        function joining() {
+          return request.resource.data.role == 'member' && exists(clubP(cid))
+            && getAfter(clubP(cid)).data.count == get(clubP(cid)).data.count + 1
+            && !exists(/databases/$(db)/documents/clubs/$(cid)/banned/$(me()))
+            && (get(clubP(cid)).data.open == true
+                || get(/databases/$(db)/documents/clubs/$(cid)/requests/$(me())).data.ok == true);
+        }
+        // Kendi kaydı: ad/amblem, galibiyet (profille birlikte) veya sandık işareti.
+        function selfUpdate() {
+          let d = request.resource.data;
+          let n = getAfter(profileP(me())).data.total - get(profileP(me())).data.total;
+          return uid == me()
+            && ((changed().hasOnly(['name', 'emblem']) && shape(d))
+              || (changed().hasOnly(['week', 'wins', 'lastWinAt']) && n >= 1 && n <= 5
+                  && getAfter(profileP(me())).data.lastWinAt == request.time && d.lastWinAt == request.time
+                  && d.week == weekNow() && d.wins == (resource.data.week == weekNow() ? resource.data.wins + n : n))
+              || (changed().hasOnly(['claimedWeek']) && d.claimedWeek == weekNow() && resource.data.get('claimedWeek', 0) != weekNow()));
+        }
+        function transferRole() {
+          let owner = get(clubP(cid)).data.ownerId;
+          let next = getAfter(clubP(cid)).data.ownerId;
+          return changed().hasOnly(['role']) && owner == me() && next != me()
+            && ((uid == next && request.resource.data.role == 'owner') || (uid == me() && request.resource.data.role == 'elder'));
+        }
+        function promote() {
+          return changed().hasOnly(['role']) && isOwner(cid) && uid != me()
+            && request.resource.data.role in ['elder', 'member'] && getAfter(clubP(cid)).data.ownerId == me();
+        }
+        function selfLeave() {
+          return uid == me()
+            && (!existsAfter(clubP(cid))
+              || (get(clubP(cid)).data.ownerId != me()
+                  && getAfter(clubP(cid)).data.count == get(clubP(cid)).data.count - 1
+                  && getAfter(clubP(cid)).data.lastKick == get(clubP(cid)).data.lastKick));
+        }
+        function kicked() {
+          return uid != me() && isStaff(cid)
+            && resource.data.role != 'owner' && (role(cid) == 'owner' || resource.data.role == 'member')
+            && getAfter(clubP(cid)).data.lastKick == uid
+            && getAfter(clubP(cid)).data.count == get(clubP(cid)).data.count - 1;
+        }
+        allow read: if signed() && (uid == me() || isMember(cid));
+        allow create: if signed() && fresh() && (founding() || joining());
+        allow update: if signed() && (selfUpdate() || transferRole() || promote());
+        allow delete: if signed() && (selfLeave() || kicked());
+      }
+
+      // ---------------- Katılma istekleri ----------------
+      match /requests/{uid} {
+        allow get: if signed() && (uid == me() || isStaff(cid));
+        allow list: if isStaff(cid) && request.query.limit <= 30;
+        allow create: if signed() && uid == me()
+          && request.resource.data.keys().hasOnly(['name', 'emblem', 'ok', 'at'])
+          && request.resource.data.name == get(profileP(me())).data.name
+          && emblemOk(request.resource.data.emblem)
+          && request.resource.data.ok == false && request.resource.data.at == request.time;
+        allow update: if isStaff(cid) && changed().hasOnly(['ok']) && request.resource.data.ok == true;
+        allow delete: if signed() && (uid == me() || isStaff(cid));
+      }
+
+      match /banned/{uid} {
+        allow get: if signed() && (uid == me() || isStaff(cid));
+        allow create: if isStaff(cid) && uid != me()
+          && request.resource.data.keys().hasOnly(['by', 'at']) && request.resource.data.by == me()
+          && getAfter(clubP(cid)).data.lastKick == uid && !existsAfter(memberP(cid, uid));
+        allow delete: if isOwner(cid);
+      }
+
+      // ---------------- Sohbet ----------------
+      match /msgs/{mid} {
+        function base() {
+          let d = request.resource.data;
+          let p = getAfter(profileP(me())).data;
+          return isMember(cid) && d.uid == me()
+            && d.name == p.name && d.emblem == p.emblem && d.at == request.time
+            // tek işlemde tek mesaj: kimlik profildeki son mesaj kimliğiyle aynı olmalı
+            && p.lastMsgId == mid && p.lastMsgAt == request.time;
+        }
+        function textMsg() {
+          let d = request.resource.data;
+          return d.type == 'text' && d.keys().hasOnly(['uid', 'name', 'emblem', 'type', 'text', 'at'])
+            && str(d.text, 1, 200) && d.text.matches('[^\\n\\r]*')
+            && !d.text.lower().matches('.*(https?:|www[.]).*');
+        }
+        function lifeMsg() {
+          let d = request.resource.data;
+          return d.type == 'life' && d.keys().hasOnly(['uid', 'name', 'emblem', 'type', 'text', 'at', 'donors', 'got'])
+            && d.text == '' && d.donors is list && d.donors.size() == 0 && d.got == 0
+            && getAfter(profileP(me())).data.lastReqAt == request.time;
+        }
+        function giftMsg() {
+          let d = request.resource.data;
+          return d.type == 'gift' && d.keys().hasOnly(['uid', 'name', 'emblem', 'type', 'text', 'at', 'place'])
+            && d.text == '' && d.place is int && d.place >= 0 && d.place <= 99;
+        }
+        function donate() {
+          return changed().hasOnly(['donors']) && resource.data.type == 'life' && resource.data.uid != me()
+            && !(me() in resource.data.donors) && resource.data.donors.size() < 5
+            && request.resource.data.donors == resource.data.donors.concat([me()]);
+        }
+        function collect() {
+          return changed().hasOnly(['got']) && resource.data.type == 'life' && resource.data.uid == me()
+            && request.resource.data.got is int && request.resource.data.got > resource.data.got
+            && request.resource.data.got <= resource.data.donors.size();
+        }
+        allow get: if isMember(cid);
+        allow list: if isMember(cid) && (request.query.limit <= 50 || resource.data.uid == me());
+        allow create: if signed() && base() && (textMsg() || lifeMsg() || giftMsg());
+        allow update: if isMember(cid) && (donate() || collect());
+        allow delete: if isMember(cid) && (resource.data.uid == me() || role(cid) == 'owner'
+          || (role(cid) == 'elder' && (!exists(memberP(cid, resource.data.uid)) || get(memberP(cid, resource.data.uid)).data.role != 'owner')));
+      }
+    }
+
+    // ---------------- Şikâyetler: yalnızca yazılır, geliştirici konsoldan okur ----------------
+    match /reports/{rid} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['by', 'kind', 'target', 'clubId', 'msgId', 'text', 'at'])
+        && request.resource.data.by == me() && request.resource.data.kind in ['msg', 'user']
+        && str(request.resource.data.target, 1, 128) && str(request.resource.data.clubId, 0, 40)
+        && str(request.resource.data.msgId, 0, 40) && str(request.resource.data.text, 0, 200)
+        && request.resource.data.at == request.time
+        && getAfter(profileP(me())).data.lastReportId == rid
+        && getAfter(profileP(me())).data.lastReportAt == request.time;
+      allow read, update, delete: if false;
+    }
+  }
+}

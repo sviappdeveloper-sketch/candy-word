@@ -7,3 +7,4 @@ local.properties
 keystore/*.p12
 keystore/*.jks
 *.keystore
+__pycache__/

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Boğaz Köşkü arayüz testi (Playwright). Kullanım: python3 tool/test_ui.py [--fuzz]"""
+"""Boğaz Kışlası arayüz testi (Playwright). Kullanım: python3 tool/test_ui.py [--fuzz]
+Fuzz parça parça: BK_FROM=1 BK_TO=50 python3 tool/test_ui.py --fuzz"""
 import os, sys, shutil
 from playwright.sync_api import sync_playwright
 
@@ -27,6 +28,15 @@ def swipe_hint(pg):
     pg.mouse.up()
 
 
+def skip_scenes(pg):
+    pg.wait_for_selector('#dlgSkip', state='visible', timeout=20000)
+    for _ in range(6):
+        if not pg.is_visible('#dlg'):
+            break
+        pg.click('#dlgSkip')
+        pg.wait_for_timeout(200)
+
+
 def synced(pg):
     return pg.evaluate('[Board.errors, Board.mismatches()]')
 
@@ -42,9 +52,14 @@ def main():
         errs, bad = [], []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.route('http*://**/*', lambda r: r.abort())
+        if '--fuzz' in sys.argv:
+            # fuzz'da animasyon saati hızlandırılır: her kare 48 ms ilerler
+            pg.add_init_script('(()=>{var T=0;window.requestAnimationFrame=f=>setTimeout(()=>f(T+=48),2)})()')
         pg.goto(URL)
         pg.wait_for_function('window.UI && UI.ready')
         check('açılış, sayfa hatası yok', not errs, errs)
+        check('ilk açılışta tanışma sahnesi', pg.is_visible('#dlg'))
+        pg.click('#dlgSkip')
 
         # 1. bölümü gerçek fare kaydırmalarıyla kazan (ipucu hamleleriyle kazanılan bir tohum seçilir)
         seed = pg.evaluate('''(()=>{for(var s=1;s<300;s++){var g=Core.create(LEVELS[0],s,{});
@@ -76,8 +91,7 @@ def main():
         pg.click('#side_tasks')
         pg.click('#sheetBody [data-t="0"]')
         pg.click('#card [data-a="yes"]')
-        pg.wait_for_selector('#cineOk', timeout=20000)
-        pg.click('#cineOk')
+        skip_scenes(pg)
         check('onarım görevi alındı', pg.evaluate('UI.save.tasks===1'))
 
         # bölüm kaybetme
@@ -125,6 +139,8 @@ def main():
         pg.evaluate('gameBack()')
         check('geri: onayı kapatır, oyun sürer', not pg.is_visible('#card') and pg.evaluate('UI.screen') == 'game')
 
+        v2(pg, bad)
+
         if '--fuzz' in sys.argv:
             fuzz(pg, bad)
         check('tahta çizimi motorla aynı', not bad, bad[:5])
@@ -134,8 +150,110 @@ def main():
     sys.exit(0 if all(results) else 1)
 
 
+def fresh_load(pg, save):
+    pg.evaluate('(s)=>localStorage.setItem("bk1", JSON.stringify(s))', save)
+    pg.reload()
+    pg.wait_for_function('window.UI && UI.ready')
+
+
+def seen_all(pg):
+    pg.evaluate("""Dialog.reset(); UI.save.seen.intro=1; ["safe","web","key","glass","turn","cabinet","clock","belt","oyster","chandelier","candle","veil","flood","portal","piano","samovar","carpet","mosaic","cat","tower"]
+        .forEach(e=>UI.save.seen["n"+e]=1); [1,2,3,4,5].forEach(k=>UI.save.seen["t"+k]=1)""")
+
+
+def v2(pg, bad):
+    """Eski kayıt, harita, on'un katı bölümler, mekân değişimi ve bölüm eklenmesi."""
+    total = pg.evaluate('LEVELS.length')
+    old = {'v': 1, 'level': 21, 'stars': 9, 'coins': 700, 'lives': 4, 'lifeAt': 0, 'tasks': 4, 'streak': 1,
+           'inv': {'hammer': 1, 'glove': 1, 'rowblast': 1, 'shuffle': 1, 'arrow': 1, 'bomb': 1, 'orb': 1},
+           'chests': {'5': 1}, 'daily': {'last': '', 'i': 0}, 'set': {'music': True, 'sfx': True, 'vib': True}, 'seen': {}}
+    fresh_load(pg, old)
+    pg.click('#dlgSkip')
+    check('eski kayıt taşındı', pg.evaluate('UI.save.level===21 && UI.save.coins===700 && UI.save.tasks===4 && UI.save.usta===0'))
+    check('eski kayıt 21. bölümden sürer', '21' in pg.inner_text('#playBtn'))
+
+    # mekân değişimi
+    pg.click('#side_tasks')
+    pg.click('#sheetBody [data-t="4"]')
+    pg.click('#card [data-a="yes"]')
+    skip_scenes(pg)
+    pg.wait_for_selector('#roomOk', timeout=20000)
+    pg.click('#roomOk')
+    pg.wait_for_timeout(400)
+    check('mekân tamamlanınca yeni mekân açılır', 'Koğuş' in pg.inner_text('#roomChip'), pg.inner_text('#roomChip'))
+    pg.click('#roomChip')
+    pg.click('#galPrev')
+    check('galeri: tamamlanan mekân', pg.inner_text('#galName') == 'Karargâh Salonu')
+    check('geri: galeriyi kapatır', pg.evaluate('gameBack()') == 'ok' and not pg.is_visible('#gallery'))
+
+    # harita
+    pg.evaluate('UI.save.level=57; UI.goHome()')
+    pg.click('#side_map')
+    pg.wait_for_timeout(300)
+    box = pg.query_selector('.node[data-n="57"]')
+    vis = box and box.bounding_box()
+    check('harita 57. bölümde açılır', vis and 0 < vis['y'] < 844, vis)
+    check('haritada yalnızca görünen düğümler', pg.evaluate('document.querySelectorAll(".node").length') < 30)
+    pg.evaluate('document.getElementById("mapScroll").scrollTop=0')
+    pg.wait_for_timeout(300)
+    check('harita son bölüme kayar', pg.query_selector('.node[data-n="%d"]' % total) is not None)
+    pg.evaluate('UI.goHome()')
+
+    # sosyal ve ordu kancaları, sahne oynatıcı
+    check('ana ekranda Silahhane ve sosyal düğmeler', pg.evaluate('document.querySelectorAll("#sideL button").length===4 && !!document.querySelector("#soc_army.main")'))
+    pg.evaluate('UI.save.level=57')
+    pg.click('#soc_quests')
+    check('sosyal panel açılır, geri kapatır', pg.is_visible('.so') and pg.evaluate('gameBack()') == 'ok')
+    pg.evaluate('UI.goHome()')
+    pg.click('#soc_army')
+    pg.wait_for_timeout(500)
+    opened = pg.is_visible('.so')
+    pg.evaluate('while(Dialog.active) Dialog.close()')
+    check('Silahhane açılır, geri kapatır', opened and pg.evaluate('gameBack()') == 'ok' and not pg.is_visible('.so'))
+    pg.click('#homeSalih', force=True) if False else pg.evaluate('document.querySelector("#speech").click()')
+    check('sohbet açılır ve kaydedilir', pg.is_visible('#dlg') and pg.evaluate('UI.save.chat.length') == 1)
+    for _ in range(8):
+        if pg.is_visible('#dlg'):
+            pg.mouse.click(195, 760)
+            pg.wait_for_timeout(180)
+    check('sohbet dokunarak biter', not pg.is_visible('#dlg'))
+
+    # on'un katları
+    for n in range(10, total + 1, 10):
+        pg.evaluate('UI.goHome(); UI.save.level=%d; UI.save.lives=5' % n)
+        seen_all(pg)
+        pg.evaluate('UI.startLevel(%d, %d)' % (n, n * 13))
+        idle(pg)
+        pg.evaluate('Dialog.reset()')
+        for i in range(6):
+            if pg.evaluate('UI.game.state') != 'play':
+                break
+            pg.evaluate('(()=>{var g=UI.game; g.moves=Math.max(g.moves,9); var h=g.hint(); Board.act(()=>h.shape==="tap"?g.tap(h.a):g.swap(h.a,h.b))})()')
+            idle(pg)
+            e = pg.evaluate('[Board.errors.splice(0), UI.game.state==="play" ? Board.mismatches() : []]')
+            if e[0] or e[1]:
+                bad.append([n, i, e])
+        check('bölüm %d oynanıyor, tahta eşit' % n, not [b for b in bad if b[0] == n], [b for b in bad if b[0] == n][:2])
+
+    # son bölümü bitir, bölüm ekle: kaldığı yerden sürer
+    pg.evaluate('UI.goHome(); UI.save.level=LEVELS.length+1; UI.goHome()')
+    check('bütün bölümler bitince Usta Turu', 'Usta' in pg.inner_text('#playBtn') and pg.inner_text('#soon') != '')
+    seen_all(pg)
+    pg.evaluate('UI.setSeed(3)')
+    pg.click('#playBtn')
+    pg.click('#startBtn')
+    idle(pg)
+    pg.evaluate('UI.game.goals.forEach(g=>g.left=0); Board.act(()=>{var h=UI.game.hint(); return h.shape==="tap"?UI.game.tap(h.a):UI.game.swap(h.a,h.b)})')
+    pg.wait_for_selector('#winOk', timeout=120000)
+    check('Usta Turu level değiştirmez', pg.evaluate('UI.save.level===LEVELS.length+1 && UI.save.usta===1'))
+    pg.evaluate('LEVELS.push(LEVELS[0]); UI.goHome()')
+    check('bölüm eklenince sıradakinden sürer', pg.inner_text('#playBtn') == 'Oyna · Bölüm %d' % (total + 1), pg.inner_text('#playBtn'))
+    pg.reload()
+    pg.wait_for_function('window.UI && UI.ready')
+
+
 def fuzz(pg, bad):
-    """20 bölümün her birinde özel taş birleşimleri, güçlendiriciler ve bitiş gösterisi; her eylemden sonra eşitlik denetimi."""
+    """Her bölümde özel taş birleşimleri, güçlendiriciler ve bitiş gösterisi; her eylemden sonra eşitlik denetimi."""
     pairs = [('orb', 'orb'), ('orb', 'bomb'), ('orb', 'arrowH'), ('orb', 'prop'), ('bomb', 'bomb'), ('bomb', 'arrowV'),
              ('arrowH', 'arrowV'), ('prop', 'prop'), ('prop', 'bomb'), ('orb', 'gem')]
 
@@ -145,7 +263,8 @@ def fuzz(pg, bad):
         if e[0] or e[1]:
             bad.append([n, tag, e])
 
-    for n in range(int(os.environ.get('BK_FROM', '1')), 21):
+    seen_all(pg)
+    for n in range(int(os.environ.get('BK_FROM', '1')), int(os.environ.get('BK_TO', '0')) + 1 or pg.evaluate('LEVELS.length') + 1):
         pg.evaluate("""(n)=>{UI.goHome(); ["hammer","glove","rowblast","shuffle"].forEach(k=>UI.save.inv[k]=99);
             UI.save.streak=n%4; UI.startLevel(n, n*77)}""", n)
         idle(pg)
@@ -153,7 +272,7 @@ def fuzz(pg, bad):
         for k in (n, n + 5):
             a, b = pairs[k % len(pairs)]
             ok = pg.evaluate("""([a,b])=>{var g=UI.game; if(g.state!=="play") return false; g.moves=Math.max(g.moves,9);
-              var free=(r,c)=>{var x=g.cells[r]&&g.cells[r][c]; return x&&x.piece&&!x.block&&!x.ivy};
+              var free=(r,c)=>{var x=g.cells[r]&&g.cells[r][c]; return x&&x.piece&&!x.block&&!x.ivy&&!x.web&&!x.glass&&!x.veil&&x.piece.kind!=="key"&&x.piece.timer===undefined};
               for(var r=g.rows>>1;r>=0;r--) for(var c=1;c<g.cols-1;c++) if(free(r,c)&&free(r,c+1)){
                 [[c,a],[c+1,b]].forEach(([k,t])=>{ if(t!=="gem"){var p=g.cells[r][k].piece; p.kind=t; p.color=-1;} });
                 Board.load(g); window.__p=[[r,c],[r,c+1]]; return true;} return false}""", [a, b])
@@ -166,6 +285,7 @@ def fuzz(pg, bad):
             st = pg.evaluate("""(i)=>{var g=UI.game; if(g.state!=="play") return "end"; g.moves=Math.max(g.moves,9);
               var any=[]; g.cells.forEach((row,r)=>row.forEach((c,k)=>{ if(c&&c.piece) any.push([r,k]) }));
               var p=any[(i*13+5)%any.length];
+              if(!g.hint()) return "end";
               Board.act(()=>{ if(i===0) return g.booster("hammer",p); if(i===1) return g.booster("rowblast",p);
                 if(i===2) return g.booster("shuffle");
                 var h=g.hint(); if(i===3 && h.shape!=="tap") return g.booster("glove",h.a,h.b);
@@ -185,7 +305,7 @@ def fuzz(pg, bad):
         e = pg.evaluate('[Board.errors.splice(0), Board.mismatches()]')
         if e[0] or e[1]:
             bad.append([n, 'finale', e])
-        print('  bölüm', n, 'tamam', len(bad), flush=True)
+        print('  bölüm', n, 'tamam', len(bad), [b for b in bad if b[0] == n][:3] or '', flush=True)
 
 
 main()

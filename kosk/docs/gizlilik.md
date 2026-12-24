@@ -1,0 +1,50 @@
+# Boğaz Kışlası - Gizlilik Politikası (TASLAK)
+
+Geliştirici: Svi App Developer · İletişim: iletisim@sviapp.com · Son güncelleme: [yayın tarihi]
+
+## Kısaca
+Oyun internet olmadan oynanır. Reklam, satın alma, reklam kimliği, analiz veya izleme aracı yoktur. Yalnızca **Bölük** (çevrim içi) özelliğini açıp topluluk kurallarını kabul ederseniz sunucuya veri gönderilir.
+
+## Telefonunuzda kalan veriler
+Oyun ilerlemesi, altın, görevler, koleksiyon, atölye malzemeleri ve sevkiyatlar, etkinlik ilerlemesi, engellediğiniz oyuncuların listesi ve ayarlar yalnızca cihazınızda saklanır. Uygulamayı silince silinir (Android yedeklemeniz açıksa yedeğe dahil olabilir).
+
+## Bölük kullanırsanız sunucuda saklananlar
+Sunucu: Google Firebase (Authentication ve Cloud Firestore). [Proje bölgesi: kurulumda yazılacak]
+
+| Veri | İçerik | Kim görebilir |
+|---|---|---|
+| Adsız hesap | Firebase'in verdiği rastgele kullanıcı kimliği, oluşturma ve son giriş zamanı. E-posta, telefon, ad istenmez. | Geliştirici |
+| Profil | Takma ad, seçilen amblem, bölük kimliği, haftalık ve toplam galibiyet sayısı, son galibiyet / mesaj / can isteği / şikâyet zamanı ve son mesaj / şikâyet kimliği (kötüye kullanımı sınırlamak için) | Bölük özelliğini kullanan oyuncular |
+| Bölük | Ad, açıklama, amblem, katılım türü, komutanın kimliği, üye sayısı, haftalık puan, son çıkarılan üyenin kimliği, oluşturma zamanı | Bölük özelliğini kullanan oyuncular |
+| Üyelik | Takma ad, amblem, görev (Bölük Komutanı, Çavuş, Er), haftalık galibiyet, katılma ve son galibiyet zamanı, sandık alınan hafta | O bölüğün üyeleri |
+| Katılma isteği | Takma ad, amblem, onay durumu, zaman | İsteyen, komutan ve çavuşlar |
+| Çıkarılan üye kaydı | Kimlik, çıkaran kişinin kimliği, zaman | İlgili oyuncu, komutan ve çavuşlar |
+| Sohbet | Mesaj metni, can isteği ve yardım edenlerin kimlikleri, armağan bildirimi, takma ad, amblem, zaman | O bölüğün üyeleri |
+| Şikâyet | Şikâyet eden ve edilen kimlik, bölük ve mesaj kimliği, şikâyet edilen metin, zaman | Yalnızca geliştirici |
+
+Google, hizmeti sunarken IP adresi gibi teknik bilgileri kendi koşullarına göre işler: https://firebase.google.com/support/privacy
+Veriler Google'ın yurt dışındaki sunucularında işlenebilir.
+
+## Amaç
+Bölük, sohbet, can yardımlaşması, sıralama ve topluluk güvenliği. Veriler satılmaz, reklam için kullanılmaz.
+
+## Güvenlik ve sohbet
+Mesajlar uçtan uca şifreli değildir; bağlantı sırasında HTTPS ile korunur. Geliştirici, şikâyetleri incelemek için mesajlara erişebilir. Küfür, bağlantı ve telefon numarası süzgeci vardır; kesin değildir. Mesajı veya oyuncuyu şikâyet edebilir, oyuncuyu engelleyebilirsiniz.
+
+## Silme
+Bölük > Üyeler veya Bölük bul > Profil > "Hesabımı ve verilerimi sil" ile: profiliniz, üyeliğiniz, katılma istekleriniz, bulunduğunuz bölükteki mesajlarınız ve adsız hesabınız silinir. Şunlar kalabilir ve istek üzerine silinir:
+- daha önce ayrıldığınız bölüklerdeki eski mesajlar,
+- hakkınızda veya sizin yaptığınız şikâyet kayıtları,
+- çıkarılmış üye kayıtları ve can yardımlarındaki kimliğiniz,
+- tamamen kapanan bölüklerin artık kimsenin okuyamadığı mesajları.
+
+Uygulamaya erişemiyorsanız takma adınızı ve bölük adınızı iletisim@sviapp.com adresine yazın.
+
+## Saklama süresi
+Hesabınızı silene kadar. Mesajlar ve şikâyetler için otomatik silme süresi henüz tanımlanmadı. [Yayından önce karar verilmeli.]
+
+## Çocuklar
+Oyun yetişkinlere yöneliktir. Bölük özelliği 13 yaşından küçükler için değildir.
+
+## Haklarınız (KVKK md. 11 / GDPR)
+Verilerinize erişme, düzeltme, silme ve itiraz için iletisim@sviapp.com adresine yazabilirsiniz.

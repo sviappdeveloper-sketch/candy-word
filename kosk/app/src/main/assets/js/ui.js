@@ -1,21 +1,96 @@
-/* Boğaz Köşkü - ekranlar, ekonomi ve kayıt. Global: UI */
+/* Boğaz Kışlası - ekranlar, ekonomi ve kayıt. Global: UI */
 (function (root) {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'bk1', LIFE_MS = 20 * 60 * 1000;
-var TASKS = [
-  { cost: 1, name: 'Zemini ve duvarları onar', say: 'Parkeler yeniden nefes aldı. Ceviz kokusunu duyuyor musunuz?' },
-  { cost: 2, name: 'Pencereler ve ipek perdeler', say: 'Boğaz yeniden salonun içinde. Babaannem bu manzarayı çok severdi.' },
-  { cost: 3, name: 'Kristal avizeyi yak', say: 'Avize yıllar sonra ilk kez ışıldıyor. Gözlerime inanamıyorum.' },
-  { cost: 3, name: 'Şömine ve yaldızlı ayna', say: 'Şömine hazır. Kış akşamları artık burada geçer.' },
-  { cost: 4, name: 'Kanepe, halı ve yeşillikler', say: 'Salon tamam! Köşk eski ihtişamına kavuştu. İlk davet sizin şerefinize.' }];
-var LINES = [
-  'Yalı yıllardır kapalıydı. Birlikte ayağa kaldıralım mı?',
-  'Güzel bir başlangıç. Sırada pencereler var.',
-  'Perdeler takıldı. Akşam için bir avize şart.',
-  'Işıklar yandı. Şömine bizi bekliyor.',
-  'Az kaldı. Salonu döşeyip tamamlayalım.',
-  'Salon muhteşem oldu. Yeni odalar çok yakında.'];
+/* Mekânlar tablo ile tanımlıdır: yeni mekân eklemek için bir satır yeterli. lines = her görevden önceki söz */
+var ROOMS = [
+  { name: 'Karargâh Salonu', opened: 'Karargâh Salonu açıldı', tasks: [
+    [1, 'Zemini ve duvarları onar', 'Parkeler yeniden nefes aldı. Cila kokusunu duyuyor musunuz?'],
+    [2, 'Pencereler ve perdeler', 'Boğaz yeniden salonun içinde. Nöbet tutmak bile keyifli olurdu.'],
+    [3, 'Kristal avizeyi yak', 'Avize yıllar sonra ilk kez ışıldıyor. İtiraf edeyim, nefesimi tutmuştum.'],
+    [3, 'Şömine ve yaldızlı ayna', 'Şömine hazır. Kış akşamları için mazeretiniz kalmadı.'],
+    [4, 'Koltuklar, halı ve yeşillikler', 'Salon tamam! İlk kahveyi sizin şerefinize pişiriyorum.']],
+    lines: ['Merhaba, ben Yüzbaşı Salih. Bu kışla yıllardır sizi bekliyor; birlikte hayata döndürelim mi?', 'Güzel başlangıç. Sırada pencereler var; manzara hazır, çerçevesi eksik.', 'Perdeler takıldı. Akşam için size bir avize lazım.', 'Işıklar yandı. Şömine sabırsızlanıyor.', 'Az kaldı. Salonu döşeyip bitirelim.'] },
+  { name: 'Koğuş', opened: 'Koğuş açıldı', tasks: [
+    [6, 'Zemini ve pencereleri onar', 'İçeri ışık girdi. Tahtalar bile gıcırdamayı bıraktı.'],
+    [6, 'Ranzalar ve temiz battaniyeler', 'Battaniyeler cetvelle ölçülmüş gibi. Ben yapmadım, yemin ederim.'],
+    [7, 'Dolaplar ve döküm soba', 'Soba çıtırdıyor. Eski kışla geceleri böyle ısınırmış.'],
+    [8, 'Lambaları yak, postalları diz', 'Koğuş hazır. Postallar sırada; sizden bir selam yeter.']],
+    lines: ['Sırada koğuş. Tozu silkelemeye hazır mısınız?', 'Zemin sağlam. Ranzaları içeri alalım.', 'Yataklar tamam; bir soba ve dolap gerek.', 'Son dokunuş: lambalar.'] },
+  { name: 'Yemekhane ve Mutfak', opened: 'Yemekhane açıldı', tasks: [
+    [6, 'Çinileri ve ocağı yenile', 'Çiniler tek tek temizlendi. Her biri ayrı desen, fark ettiniz mi?'],
+    [6, 'Bakır kazanları parlat', 'Kazanlar ayna gibi. Saçımı bile düzeltebiliyorum.'],
+    [7, 'Uzun masaları kur', 'Masalar yerinde. Kalabalık bir sofra burayı güzelleştirir.'],
+    [8, 'Sofrayı hazırla', 'Çorba kaynıyor. İlk kase sizin.']],
+    lines: ['Aç karnına plan yapamıyorum. Mutfağa geçelim.', 'Ocak hazır; kazanlar parlatılmayı bekliyor.', 'Şimdi oturacak yer lazım.', 'Sofrayı kuralım, davet sizden.'] },
+  { name: 'Talim Avlusu', opened: 'Talim Avlusu açıldı', tasks: [
+    [6, 'Taş zemini döşe', 'Taşlar yerine oturdu. Adım sesleri bile düzgün çıkıyor.'],
+    [6, 'Kemerleri onar', 'Kemerler dimdik. Ustalarına selam olsun.'],
+    [7, 'Parkur ipleri ve kirişler', 'Parkur hazır. İlk turu ben koşayım, siz süre tutun.'],
+    [8, 'Ağaçlar, banklar ve flamalar', 'Avlu canlandı. Flamalar rüzgârı pek sevdi.']],
+    lines: ['Dışarı çıkalım; avlu bizi bekliyor.', 'Zemin tamam, sıra kemerlerde.', 'Talim parkurunu yeniden kuralım.', 'Biraz yeşil ve gölge fena olmaz.'] },
+  { name: 'Harita Odası', opened: 'Harita Odası açıldı', tasks: [
+    [6, 'Rafları ve paftaları düzenle', 'Paftalar rulo rulo yerinde. Aradığımı ilk kez buluyorum.'],
+    [6, 'Büyük harita masası', 'Masa geniş, plan hazır. Kahveyi kenara koyun lütfen.'],
+    [7, 'Küreler ve telgraf', 'Telgraf tıkırdadı: “Harika iş çıkarıyorsunuz.” Tamam, onu ben yazdım.'],
+    [8, 'Pirinç lambaları yak', 'Harita odası ışıl ışıl. Burada geç saatlere kalınır.']],
+    lines: ['Rulo haritalar karışmış. Harita Odası’na bakalım.', 'Raflar düzenli; ortaya bir masa gerek.', 'Küreleri ve telgrafı onaralım.', 'Akşam çalışması için ışık lazım.'] },
+  { name: 'Demirhane ve Silahhane', opened: 'Demirhane açıldı', tasks: [
+    [5, 'Ocağı ve körüğü onar', 'Ocak harlandı. Demirin dili çözülüyor.'],
+    [6, 'Örsleri yerine koy', 'Örsün sesi tok. İyi demir iyi örs ister.'],
+    [6, 'Kılıç ve tüfek raflarını kur', 'Raflar dizildi; hepsi törenlik, pırıl pırıl.'],
+    [7, 'Zırh sehpalarını parlat', 'Demirhane hazır. Orduya hazırlık başlıyor.']],
+    lines: ['Sırada demirhane. Ocağı yeniden yakalım.', 'Ocak hazır; örsler nerede?', 'Raflar boş duruyor.', 'Son bir parlatma kaldı.'] },
+  { name: 'Ahır', opened: 'Ahır açıldı', tasks: [
+    [5, 'Kemerli tavanı onar', 'Tonozlar sapasağlam. Taş işçiliğine bakın.'],
+    [6, 'Bölmeler ve saman', 'Mis gibi saman kokusu. Hapşırmazsam iyi.'],
+    [6, 'Eyerler ve fenerler', 'Deriler yağlandı, fenerler yandı.'],
+    [7, 'Atları yuvalarına getir', 'Hoş geldiniz demek size düşer. Havuç cebimde.']],
+    lines: ['Ahıra uğrayalım; atlar haber bekliyor.', 'Tavan tamam, sıra bölmelerde.', 'Eyerleri ve fenerleri unutmayalım.', 'Artık misafirlerimizi çağırabiliriz.'] },
+  { name: 'Tophane', opened: 'Tophane açıldı', tasks: [
+    [5, 'Döküm fırınlarını onar', 'Fırınlar yeniden nefes alıyor.'],
+    [6, 'Kalıpları hazırla', 'Kalıplar ölçüsünde. Sabrın mimarisi bu.'],
+    [6, 'Tunç topları parlat', 'Tunç, güneş gibi parlıyor. Törene hazırlar.'],
+    [7, 'Top arabalarını kur', 'Tophane tamam. Ustalık geri döndü.']],
+    lines: ['Tophane bizi bekliyor. Fırınlar soğuk.', 'Sıra kalıplarda.', 'Tunçlar parlatılmalı.', 'Arabalar hazır olunca tamam.'] },
+  { name: 'Nizamiye ve Saat Kulesi', opened: 'Nizamiye açıldı', tasks: [
+    [6, 'Büyük kapıyı onar', 'Kapı ardına kadar açık. Kışla yeniden misafir kabul ediyor.'],
+    [6, 'Cepheyi ve bahçeyi düzenle', 'Taşlar temiz, bahçe yeşil. Vapurdakiler dönüp bakacak.'],
+    [7, 'İskele ve fenerler', 'Fenerler yandı. Boğaz bize göz kırpıyor.'],
+    [8, 'Saat kulesini çalıştır', 'Saat yeniden vuruyor. Bu kışlayı siz hayata döndürdünüz; teşekkür ederim.']],
+    lines: ['Geldik büyük finale: nizamiye ve saat kulesi.', 'Kapı tamam, cephe bizi bekliyor.', 'İskeleyi ve fenerleri kuralım.', 'Tek eksik saatin sesi.'] },
+  { name: 'Liman ve Tersane', opened: 'Liman açıldı', tasks: [
+    [5, 'Rıhtımı döşe', 'Rıhtım sağlam. Gemiler yanaşabilir.'],
+    [6, 'Vinçleri ve ambarları onar', 'Vinç dönüyor, ambarlar dolmaya hazır.'],
+    [6, 'Yelkenlileri donat', 'Yelkenler açıldı. Ne manzara ama.'],
+    [7, 'Deniz fenerini yak', 'Fener yandı. Kışla da çevresi de sizinle yeniden doğdu; teşekkür ederim.']],
+    lines: ['Halil Komutan’ın gittiği yol: liman. Onaralım.', 'Rıhtım tamam, vinçler paslı.', 'Gemiler donatılmayı bekliyor.', 'Son ışık sizin: deniz feneri.'] }];
+var TASKS = [], LINES = [];
+ROOMS.forEach(function (room, r) { room.first = TASKS.length; room.tasks.forEach(function (t, k) { TASKS.push({ cost: t[0], name: t[1], say: t[2], room: r, k: k }); LINES.push(room.lines[k]); }); });
+LINES.push('Kışla ve çevresi ihtişamına kavuştu. Yeni bölümlerde keyfinize bakın.');
+/* Her on bölümde bir gelen yeni parça (sıra = geliş sırası) */
+var ELEMENTS = [
+  ['safe', 'b_safe3', 'Kasa', 'Yanında eşleştirme yaparak ya da güçlü taşlarla vurarak kasayı darbe darbe açın.'],
+  ['web', 'b_web', 'Örümcek Ağı', 'Ağdaki taşı eşleştirin; hiç ağ temizlemediğiniz hamlede ağ komşu taşa yayılır.'],
+  ['key', 'b_key', 'Antika Anahtar', 'Altındaki taşları temizleyip anahtarı pirinç çıkış yuvasına indirin.'],
+  ['glass', 'b_glass3', 'Kristal Fanus', 'Fanus altındaki taşı kendi rengiyle eşleştirerek camı kat kat çatlatın.'],
+  ['turn', 'b_turn', 'Döner Tabla', 'Tabla her hamleden sonra üzerindeki dört taşı saat yönünde döndürür.'],
+  ['cabinet', 'b_cabinet', 'Vitrin', 'Vitrindeki her eşyayı, yanında kendi renginde eşleştirme yaparak alın.'],
+  ['clock', 'b_clock', 'Kurmalı Saat', 'Sayaç sıfıra inmeden saatli taşı temizleyin, yoksa üç hamle kaybedersiniz.'],
+  ['belt', 'b_belt', 'Yürüyen Halı', 'Halının üzerindeki her şey, her hamleden sonra bir kare ilerler.'],
+  ['oyster', 'b_oysterc', 'İnci İstiridyesi', 'İstiridye yalnızca açıkken darbe alır; iki darbede incisini bırakır.'],
+  ['chandelier', 'b_chand3', 'Büyük Avize', 'Dev avizeyi darbelerle indirin; o da her üç hamlede tahtaya yeni engel bırakır.'],
+  ['candle', 'b_candle1', 'Şamdan', 'Yanında eşleştirme yapınca yanar, dört hamle sonra söner. Hepsini aynı anda yakın.'],
+  ['veil', 'b_veil', 'Örtülü Taş', 'Örtü taşın rengini gizler; yanında eşleştirme yaparak kaldırın.'],
+  ['flood', 'b_valve', 'Su Baskını', 'Su her dört hamlede yükselir. Suyu kesmek için bütün vanaları kapatın.'],
+  ['portal', 'b_portala', 'Gizli Geçit', 'Geçide düşen taş, eşi olan çıkıştan yoluna devam eder.'],
+  ['piano', 'b_piano', 'Piyano', 'Sıradaki notanın renginde, piyanonun yanında eşleştirme yapın.'],
+  ['samovar', 'b_samovar', 'Semaver', 'Dört kez yanında eşleştirin; dolunca tahtaya iki güçlü taş ikram eder.'],
+  ['carpet', 'b_carpetroll', 'Rulo Halı', 'Her darbe halıyı bir kare toplar. Tamamen sarın.'],
+  ['mosaic', 'b_mosaic1', 'Gömülü Mozaik', 'Tozun altındaki resmi, bütün karelerini temizleyerek ortaya çıkarın.'],
+  ['cat', 'b_cat', 'Kışla Kedisi', 'Kedi bir taşa kurulur ve her hamlede yer değiştirir. Üç kez dokundurup uğurlayın.'],
+  ['tower', 'b_tower3', 'Saat Kulesi', 'Kulenin gösterdiği renkte eşleştirmeler üç kat etkilidir. Saati yeniden kurun.']];
 var BOOST = {
   hammer: { name: 'Çekiç', price: 120, help: 'Çekiç: bir kareye dokunun' },
   glove: { name: 'Eldiven', price: 100, help: 'Eldiven: iki komşu taşı serbestçe değiştirin' },
@@ -41,13 +116,13 @@ var GIFTS = [{ coins: 50 }, { hammer: 1 }, { coins: 80 }, { arrow: 1 }, { rowbla
 function fresh() {
   return { v: 1, level: 1, stars: 0, coins: 300, lives: 5, lifeAt: 0, tasks: 0, streak: 0,
     inv: { hammer: 2, glove: 2, rowblast: 2, shuffle: 2, arrow: 2, bomb: 2, orb: 1 },
-    chests: {}, daily: { last: '', i: 0 }, set: { music: true, sfx: true, vib: true }, seen: {} };
+    chests: {}, usta: 0, lossRun: 0, chat: [], daily: { last: '', i: 0 }, set: { music: true, sfx: true, vib: true }, seen: {} };
 }
 var S = fresh();
 function load() {
   try {
     var o = JSON.parse(localStorage.getItem(KEY));
-    if (o && o.v === 1) { var d = fresh(); for (var k in d) if (o[k] === undefined) o[k] = d[k]; for (var j in d.inv) if (o.inv[j] === undefined) o.inv[j] = d.inv[j]; S = o; }
+    if (o && o.v === 1) { var d = fresh(); o.tasks = Math.max(0, o.tasks | 0); for (var k in d) if (o[k] === undefined) o[k] = d[k]; for (var j in d.inv) if (o.inv[j] === undefined) o.inv[j] = d.inv[j]; S = o; }
   } catch (e) {}
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -62,7 +137,7 @@ function loseLife() { tickLives(); if (S.lives > 0) S.lives--; if (!S.lifeAt) S.
 /* ---------------- Yardımcılar ---------------- */
 var screen = 'home', modalBack = null, cine = false, lastBack = 0, toastT = 0;
 function art(n) { return '<img src="' + Art.url(n) + '" alt="">'; }
-function bust(f) { return '<div class="bust">' + art('selin_' + f) + '</div>'; }
+function bust(f) { return '<div class="bust">' + art('salih_' + f) + '</div>'; }
 function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 function on(node, f) { if (node) node.addEventListener('click', function (e) { Sfx.play('tick'); f(e); }); }
 function toast(t) { var n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.remove('on'); }, 1800); }
@@ -74,6 +149,7 @@ function show(name) {
 function modal(html, opts) {
   opts = opts || {};
   var c = $('card');
+  c.classList.remove('newc');
   c.innerHTML = (opts.x ? '<button class="x" data-x>&times;</button>' : '') + html;
   c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
   modalBack = opts.back || (opts.x ? closeModal : null);
@@ -85,30 +161,48 @@ function modal(html, opts) {
 function closeModal() { $('modal').classList.remove('on'); modalBack = null; }
 function closeSheet() { $('sheet').classList.remove('on'); }
 function levelCount() { return LEVELS.length; }
-function levelDef(n) {
+function levelDef(n, usta) {
   var base = LEVELS[(n - 1) % levelCount()];
-  if (n <= levelCount()) return base;
-  var d = {}; for (var k in base) d[k] = base[k]; d.moves = Math.max(8, base.moves - 2); d.n = n; return d;
+  if (!usta) return base;
+  var d = {}; for (var k in base) d[k] = base[k]; d.moves = Math.max(8, base.moves - 2); return d;
 }
+function allDone() { return S.level > levelCount(); }
+function ustaLevel() { return (S.usta % levelCount()) + 1; }
 function goalArt(g) {
   if (g.type === 'color') return 'g' + g.color;
   if (g.type === 'crate') return 'b_crate1';
   if (g.type === 'vase') return 'b_vase2';
   if (g.type === 'dust') return 'b_dust2';
   if (g.type === 'drawer') return 'b_drawer' + (g.color || 0);
-  return 'b_' + g.type;
+  var el0 = ELEMENTS.filter(function (e) { return e[0] === g.type; })[0];
+  if (g.type === 'candle') return 'b_candle1';
+  if (g.type === 'valve') return 'b_valve';
+  return el0 ? el0[1] : 'b_' + g.type;
 }
 function hardTag(d) { return d.hard ? '<div class="tag">' + (d.hard > 1 ? 'Çok Zor' : 'Zor') + ' Bölüm</div>' : ''; }
 
 /* ---------------- Ana ekran ---------------- */
-function roomArt(n) { return 'room1_' + Math.min(5, n); }
+/* görev sayısından oda ve aşama */
+function curRoom(t) { return TASKS[Math.min(TASKS.length - 1, t)].room; }
+function roomName(r, stage) { return 'room' + (r + 1) + '_' + stage; }
+/* Görsel yoksa: aynı odanın önceki aşaması, o da yoksa önceki odanın son hali */
+function resolveRoom(r, stage, cb) {
+  var list = [], i, k;
+  for (k = stage; k >= 0; k--) list.push(roomName(r, k));
+  for (i = r - 1; i >= 0; i--) list.push(roomName(i, ROOMS[i].tasks.length));
+  (function next(j) { Art.load(list[j], function () { if (Art.real[list[j]] || j === list.length - 1) cb(Art.real[list[j]] ? list[j] : list[0]); else next(j + 1); }); })(0);
+}
+function roomState() { var t = Math.min(TASKS.length, S.tasks), r = curRoom(t); return { r: r, done: t - ROOMS[r].first, total: ROOMS[r].tasks.length }; }
+function artLayer(name) { return '<div class="art" style="background-image:url(\'' + Art.url(name) + '\')"></div>'; }
+var wantRoom = '';
 function setRoom() {
-  var name = roomArt(S.tasks);
-  if ($('homeBg').getAttribute('data-room') === name) return;
-  Art.load(name, function () {
-    if (roomArt(S.tasks) !== name) return;
-    $('homeBg').setAttribute('data-room', name);
-    $('homeBg').innerHTML = '<div class="layer"><div class="art" style="background-image:url(\'' + Art.url(name) + '\')"></div></div>';
+  var st = roomState(), key = roomName(st.r, st.done);
+  wantRoom = key;
+  if ($('homeBg').getAttribute('data-room') === key) return;
+  resolveRoom(st.r, st.done, function (name) {
+    if (wantRoom !== key) return;
+    $('homeBg').setAttribute('data-room', key);
+    $('homeBg').innerHTML = '<div class="layer">' + artLayer(name) + '</div>';
   });
 }
 function renderTop() {
@@ -118,7 +212,7 @@ function renderTop() {
   $('topbar').innerHTML = '<div class="stat panel">' + art('i_heart') + '<b>' + S.lives + '</b>' + left + '</div><div class="stat panel">' + art('i_coin') + '<b>' + S.coins + '</b></div><div class="stat panel">' + art('i_star') + '<b>' + S.stars + '</b></div>';
 }
 function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-function chestInfo() { var done = S.level - 1, next = Math.floor(done / 5) * 5 + 5; return { have: done % 5, next: next }; }
+function chestInfo() { var done = allDone() ? S.usta : S.level - 1, next = Math.floor(done / 5) * 5 + 5; return { have: done % 5, next: next }; }
 function renderHome() {
   setRoom(); renderTop();
   var canTask = S.tasks < TASKS.length && S.stars >= TASKS[S.tasks].cost, gift = S.daily.last !== today(), ch = chestInfo();
@@ -127,22 +221,29 @@ function renderHome() {
   Array.prototype.forEach.call($('side').children, function (b) {
     on(b, function () { var k = b.getAttribute('data-k'); if (k === 'tasks') openTasks(); else if (k === 'gift') openGift(); else if (k === 'chest') openChestInfo(); else if (k === 'map') openMap(); else openSettings(); });
   });
-  $('speech').textContent = canTask ? 'Yıldızınız hazır. Onarıma başlayalım mı?' : LINES[S.tasks];
-  $('homeSelin').src = Art.url(canTask || S.tasks >= 5 ? 'selin_happy' : 'selin_idle');
-  $('playBtn').textContent = (S.level > levelCount() ? 'Usta Turu · ' : 'Oyna · Bölüm ') + S.level;
+  var rs = roomState();
+  $('speech').textContent = canTask ? 'Yıldızınız hazır. Onarıma başlayalım mı?' : LINES[Math.min(TASKS.length, S.tasks)];
+  $('homeSalih').src = Art.url(canTask || S.tasks >= TASKS.length ? 'salih_happy' : 'salih_idle');
+  $('roomChip').innerHTML = ROOMS[rs.r].name + ' <b>' + rs.done + '/' + rs.total + '</b><i>&#8250;</i>';
+  Sfx.theme(Math.floor((Math.min(S.level, levelCount()) - 1) / 10));
+  $('playBtn').textContent = allDone() ? 'Usta Turu · ' + (S.usta + 1) : 'Oyna · Bölüm ' + S.level;
+  $('soon').textContent = allDone() ? 'Yeni bölümler yolda' : '';
+  renderSocial();
 }
-function goHome() { closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
+function goHome() { closeGallery(); if (++homeVisits % 4 === 0) setTimeout(chatter, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
 
 /* ---------------- Onarım ---------------- */
 function openTasks() {
-  var h = '<button class="x" id="sheetX">&times;</button><h2>Büyük Salon · ' + S.tasks + '/' + TASKS.length + '</h2>';
-  TASKS.forEach(function (t, i) {
-    var cls = i < S.tasks ? 'done' : i > S.tasks ? 'locked' : '';
-    h += '<div class="task ' + cls + '">' + art(i < S.tasks ? 'i_check' : i > S.tasks ? 'i_lock' : 'i_hammerwork') + '<p>' + t.name + '</p>' +
-      (i < S.tasks ? '' : '<button class="btn primary" data-t="' + i + '"' + (i > S.tasks ? ' disabled' : '') + '>' + art('i_star') + t.cost + '</button>') + '</div>';
+  var rs = roomState(), room = ROOMS[rs.r];
+  var h = '<button class="x" id="sheetX">&times;</button><h2>' + room.name + '</h2><div class="prog"><i style="width:' + rs.done / rs.total * 100 + '%"></i></div><p class="progt">' + rs.done + ' / ' + rs.total + ' onarım · Mekân ' + (rs.r + 1) + ' / ' + ROOMS.length + ' <button id="galBtn">Mekânları gez &#8250;</button></p>';
+  room.tasks.forEach(function (t, k) {
+    var i = room.first + k, cls = i < S.tasks ? 'done' : i > S.tasks ? 'locked' : '';
+    h += '<div class="task ' + cls + '">' + art(i < S.tasks ? 'i_check' : i > S.tasks ? 'i_lock' : 'i_hammerwork') + '<p>' + t[1] + '</p>' +
+      (i < S.tasks ? '' : '<button class="btn primary" data-t="' + i + '"' + (i > S.tasks ? ' disabled' : '') + '>' + art('i_star') + t[0] + '</button>') + '</div>';
   });
   $('sheetBody').innerHTML = h; $('sheet').classList.add('on');
   on($('sheetX'), closeSheet);
+  on($('galBtn'), function () { closeSheet(); openGallery(); });
   Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-t]'), function (b) {
     on(b, function () {
       var i = +b.getAttribute('data-t'), t = TASKS[i];
@@ -157,24 +258,55 @@ var cineEnd = null;
 function restore(i) {
   var t = TASKS[i];
   if (i !== S.tasks || S.stars < t.cost) return;
-  S.stars -= t.cost; S.tasks++; save();
-  var name = roomArt(S.tasks);
+  S.stars -= t.cost; S.tasks++; save(); social('onTask', { index: i });
+  var finished = t.k === ROOMS[t.room].tasks.length - 1;
   cine = true; $('home').classList.add('cine');
-  Art.load(name, function () {
-    var bg = $('homeBg'), layer = el('<div class="reveal"><div class="art" style="background-image:url(\'' + Art.url(name) + '\')"></div></div>'), beam = el('<div class="beam"></div>'), motes = [];
+  resolveRoom(t.room, t.k + 1, function (name) {
+    var bg = $('homeBg'), layer = el('<div class="reveal">' + artLayer(name) + '</div>'), beam = el('<div class="beam"></div>'), motes = [];
     bg.appendChild(layer); bg.appendChild(beam);
     for (var k = 0; k < 28; k++) { var m = el('<i class="mote"></i>'); m.style.left = (Math.random() * 96) + '%'; m.style.top = (25 + Math.random() * 70) + '%'; m.style.animationDelay = (Math.random() * 1.8) + 's'; bg.appendChild(m); motes.push(m); }
     void layer.offsetWidth;
     setTimeout(function () { layer.classList.add('go'); beam.classList.add('go'); Sfx.play('restore'); Sfx.vibrate(20); }, 350);
     setTimeout(function () {
       beam.style.opacity = 0;
-      var say = el('<div class="cinesay panel">' + art('selin_head') + '<p>' + t.say + '</p><button class="btn primary" id="cineOk" style="min-width:0;padding:8px 16px;font-size:16px">Devam</button></div>');
-      $('home').appendChild(say);
-      cineEnd = function () { cineEnd = null; say.parentNode.removeChild(say); cine = false; $('home').classList.remove('cine'); bg.removeAttribute('data-room'); renderHome(); };
-      on(say.querySelector('#cineOk'), cineEnd);
+      var end = function () { cine = false; $('home').classList.remove('cine'); bg.removeAttribute('data-room'); renderHome(); };
+      Dialog.play(['M+|' + (DIALOGS.tasks[i] || 'Güzel oldu komutanım.'), 'S+|' + t.say], function () {
+        if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () { roomDone(t.room, end); }, { clear: true });
+        else end();
+      }, { clear: true });
     }, 2700);
   });
 }
+/* Oda tamamlandı: sıradaki odanın perdesi açılır */
+function roomDone(r, end) {
+  var next = ROOMS[r + 1];
+  resolveRoom(next ? r + 1 : r, next ? 0 : ROOMS[r].tasks.length, function (name) {
+    var o = el('<div class="roomdone">' + artLayer(name) + '<div class="rd"><small>' + ROOMS[r].name + ' tamamlandı</small><h2>' + (next ? next.opened : 'Kışla tamamlandı') + '</h2><div class="rule"></div><button class="btn primary" id="roomOk">' + (next ? 'İçeri Girin' : 'Harika') + '</button></div></div>');
+    $('home').appendChild(o); Sfx.play('win');
+    cineEnd = function () { o.parentNode.removeChild(o); end(); };
+    on(o.querySelector('#roomOk'), cineEnd);
+  });
+}
+/* Tamamlanan odalar arasında gezinti */
+var gal = null;
+function openGallery() {
+  var last = roomState().r;
+  gal = { i: last, last: last };
+  $('gallery').classList.add('on'); drawGallery(0);
+}
+function drawGallery(dir) {
+  var i = gal.i, stage = Math.max(0, Math.min(ROOMS[i].tasks.length, S.tasks - ROOMS[i].first));
+  resolveRoom(i, stage, function (name) {
+    if (!gal || gal.i !== i) return;
+    var a = $('galArt'); a.style.backgroundImage = "url('" + Art.url(name) + "')"; a.setAttribute('data-room', String(i + 1));
+    a.className = ''; void a.offsetWidth; a.className = dir ? (dir > 0 ? 'inr' : 'inl') : 'inf';
+  });
+  $('galName').textContent = ROOMS[i].name;
+  $('galInfo').textContent = stage + ' / ' + ROOMS[i].tasks.length + (stage === ROOMS[i].tasks.length ? ' · tamamlandı' : ' onarım');
+  $('galPrev').disabled = i === 0; $('galNext').disabled = i === gal.last;
+}
+function galStep(d) { if (!gal) return; var i = gal.i + d; if (i < 0 || i > gal.last) return; gal.i = i; drawGallery(d); }
+function closeGallery() { gal = null; $('gallery').classList.remove('on'); }
 
 /* ---------------- Hediye, sandık, ayarlar ---------------- */
 function give(r) { for (var k in r) { if (k === 'coins') S.coins += r[k]; else S.inv[k] += r[k]; } save(); }
@@ -194,10 +326,10 @@ function openGift() {
     renderHome();
   } } });
 }
-function chestReward(n) { var list = [{ coins: 100, hammer: 1 }, { coins: 120, bomb: 1, rowblast: 1 }, { coins: 150, orb: 1, shuffle: 1 }, { coins: 250, hammer: 1, orb: 1 }]; return list[(n / 5 - 1) % 4]; }
+function chestReward(n) { var list = [{ coins: 100, hammer: 1, rowblast: 1 }, { coins: 120, bomb: 1, rowblast: 1, glove: 1 }, { coins: 150, orb: 1, shuffle: 1, hammer: 1 }, { coins: 250, hammer: 2, orb: 1, arrow: 1 }]; return list[(n / 5 - 1) % 4]; }
 function openChestInfo() {
   var c = chestInfo();
-  modal('<h2>Köşk Sandığı</h2><img class="portrait" style="height:120px" src="' + Art.url('i_chest') + '" alt=""><p>Bölüm ' + c.next + ' tamamlandığında açılır.</p><p><b>' + c.have + ' / 5</b></p>' + prizes(chestReward(c.next)), { x: true });
+  modal('<h2>Kışla Sandığı</h2><img class="portrait" style="height:120px" src="' + Art.url('i_chest') + '" alt=""><p>Bölüm ' + c.next + ' tamamlandığında açılır.</p><p><b>' + c.have + ' / 5</b></p>' + prizes(chestReward(c.next)), { x: true });
 }
 function openSettings() {
   var row = function (k, n) { return '<button class="toggle ' + (S.set[k] ? 'on' : '') + '" data-a="t" data-k="' + k + '"><span>' + n + '</span><i class="switch"></i></button>'; };
@@ -217,22 +349,48 @@ function openHow() {
 }
 
 /* ---------------- Harita ---------------- */
+var MAP = null, STEP = 92, GAP = 78;
 function openMap() {
   show('map');
-  var W = $('map').clientWidth, H = $('map').clientHeight, step = 92, N = Math.max(levelCount(), Math.ceil(S.level / 10) * 10), total = N * step + 190;
+  var W = $('map').clientWidth, H = $('map').clientHeight, N = levelCount();
+  var total = N * STEP + Math.ceil(N / 10) * GAP + 190;
   var pts = [], i;
-  for (i = 1; i <= N; i++) pts.push({ x: W / 2 + Math.sin((i - 1) * .95) * W * .27, y: total - 80 - (i - 1) * step });
-  var d = 'M' + pts[0].x + ' ' + pts[0].y;
-  for (i = 1; i < N; i++) { var a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2; d += ' C' + a.x + ' ' + my + ' ' + b.x + ' ' + my + ' ' + b.x + ' ' + b.y; }
-  var h = '<svg width="' + W + '" height="' + total + '"><path d="' + d + '" fill="none" stroke="rgba(8,14,28,.75)" stroke-width="12" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#C9A24B" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/></svg>';
-  for (i = 1; i <= N; i++) {
-    var p = pts[i - 1], cls = i < S.level ? 'done' : i === S.level ? 'cur' : 'locked', def = LEVELS[(i - 1) % levelCount()];
-    h += '<button class="node ' + cls + '" data-n="' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px">' + i + (def.hard ? '<span class="hard">' + (def.hard > 1 ? 'Çok Zor' : 'Zor') + '</span>' : '') + '</button>';
-    if (i % 5 === 0) h += '<img class="mchest" src="' + Art.url(i < S.level ? 'i_chestopen' : 'i_chest') + '" style="left:' + (p.x + (p.x > W / 2 ? -58 : 58)) + 'px;top:' + p.y + 'px" alt="">';
-  }
-  var mp = $('mapPath'); mp.style.height = total + 'px'; mp.innerHTML = h;
-  Array.prototype.forEach.call(mp.querySelectorAll('.node'), function (n) { on(n, function () { var k = +n.getAttribute('data-n'); if (k === S.level) openPre(); else toast(k < S.level ? 'Bu bölümü tamamladınız' : 'Önceki bölümleri tamamlayın'); }); });
+  for (i = 1; i <= N; i++) pts.push({ x: W / 2 + Math.sin((i - 1) * .95) * W * .27, y: total - 80 - (i - 1) * STEP - Math.ceil(i / 10) * GAP });
+  MAP = { W: W, H: H, N: N, pts: pts, total: total, a: -1, b: -1 };
+  var mp = $('mapPath'); mp.style.height = total + 'px'; mp.innerHTML = '';
   $('mapScroll').scrollTop = pts[Math.min(N, S.level) - 1].y - H * .62;
+  renderMap();
+}
+/* Yalnızca görünen aralıktaki düğümler çizilir */
+function renderMap() {
+  if (!MAP || screen !== 'map') return;
+  var top = $('mapScroll').scrollTop, pts = MAP.pts, N = MAP.N, W = MAP.W, a = 1, b = N, i;
+  while (a < N && pts[a - 1].y > top + MAP.H + 220) a++;
+  while (b > 1 && pts[b - 1].y < top - 220) b--;
+  if (a === MAP.a && b === MAP.b) return;
+  MAP.a = a; MAP.b = b;
+  var d = '';
+  for (i = Math.max(1, a - 1); i <= Math.min(N, b + 1); i++) {
+    var p = pts[i - 1];
+    if (!d) d = 'M' + p.x + ' ' + p.y;
+    else { var q = pts[i - 2], my = (q.y + p.y) / 2; d += ' C' + q.x + ' ' + my + ' ' + p.x + ' ' + my + ' ' + p.x + ' ' + p.y; }
+  }
+  var h = '<svg width="' + W + '" height="' + MAP.total + '"><path d="' + d + '" fill="none" stroke="rgba(8,14,28,.75)" stroke-width="12" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#C9A24B" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/></svg>';
+  for (i = a; i <= b; i++) {
+    var p2 = pts[i - 1], cls = i < S.level ? 'done' : i === S.level ? 'cur' : 'locked', def = LEVELS[(i - 1) % levelCount()];
+    if (i % 10 === 1) {
+      var ch = Math.floor((i - 1) / 10), e = ELEMENTS[ch % ELEMENTS.length];
+      h += '<div class="chapter" style="top:' + (p2.y + (i === 1 ? 62 : (STEP + GAP) / 2)) + 'px"><i></i><span>' + art(e[1]) + '<b>' + (ch + 1) + '. Kısım</b><small>' + e[2] + '</small></span><i></i></div>';
+    }
+    h += '<button class="node ' + cls + (i % 10 === 0 ? ' show' : '') + '" data-n="' + i + '" style="left:' + p2.x + 'px;top:' + p2.y + 'px">' + i + (def.hard ? '<span class="hard">' + (def.hard > 1 ? 'Çok Zor' : 'Zor') + '</span>' : '') + '</button>';
+    if (i % 5 === 0) h += '<img class="mchest" src="' + Art.url(i < S.level ? 'i_chestopen' : 'i_chest') + '" style="left:' + (p2.x + (p2.x > W / 2 ? -62 : 62)) + 'px;top:' + p2.y + 'px" alt="">';
+  }
+  $('mapPath').innerHTML = h;
+}
+function mapClick(ev) {
+  var n = ev.target.closest ? ev.target.closest('.node') : null; if (!n) return;
+  Sfx.play('tick');
+  var k = +n.getAttribute('data-n'); if (k === S.level && !allDone()) openPre(); else toast(k < S.level ? 'Bu bölümü tamamladınız' : 'Önceki bölümleri tamamlayın');
 }
 
 /* ---------------- Bölüm öncesi ---------------- */
@@ -245,10 +403,10 @@ function noLives() {
 function openPre() {
   tickLives();
   if (S.lives <= 0) { noLives(); return; }
-  var n = S.level, def = levelDef(n);
+  var usta = allDone(), n = usta ? ustaLevel() : S.level, def = levelDef(n, usta);
   var probe = Core.create(def, 1, {});
   picked = {};
-  var h = '<h2>' + (n > levelCount() ? 'Usta Turu ' : 'Bölüm ') + n + '</h2>' + hardTag(def) +
+  var h = '<h2>' + (usta ? 'Usta Turu ' + (S.usta + 1) : 'Bölüm ' + n) + '</h2>' + hardTag(def) +
     '<h3>Hedefler</h3><div class="row">' + probe.goals.map(function (g) { return '<div class="goal">' + art(goalArt(g)) + '<b>' + g.total + '</b></div>'; }).join('') + '</div>' +
     '<h3>Galibiyet serisi ' + Math.min(3, S.streak) + '/3</h3><div class="pips">' + ['arrow', 'bomb', 'orb'].map(function (k, i) { return '<img class="' + (S.streak > i ? 'on' : '') + '" src="' + Art.url(PRE[k].art) + '" alt="">'; }).join('') + '</div>' +
     '<h3>Başlangıç güçleri</h3><div class="row pre">' + Object.keys(PRE).map(function (k) { return '<button class="tile ' + (S.inv[k] ? '' : 'empty') + '" data-a="p" data-k="' + k + '">' + art(PRE[k].art) + '<span class="badge">' + (S.inv[k] || '+') + '</span></button>'; }).join('') + '</div>' +
@@ -259,7 +417,7 @@ function openPre() {
       if (!S.inv[k]) { buy(k, PRE[k], openPre); return; }
       picked[k] = !picked[k]; b.classList.toggle('sel', picked[k]);
     },
-    go: function () { startLevel(n); } } });
+    go: function () { startLevel(n, undefined, usta); } } });
 }
 function buy(k, item, back) {
   modal('<h2>' + item.name + '</h2><img class="portrait" style="height:96px" src="' + Art.url(item.art || 'bo_' + k) + '" alt=""><p>3 adet ' + item.price * 2 + ' altın. Kasanızda ' + S.coins + ' altın var.</p><div class="row" style="margin-top:14px"><button class="btn alt" data-a="no">Vazgeç</button><button class="btn primary" data-a="yes"' + (S.coins < item.price * 2 ? ' disabled' : '') + '>Al</button></div>',
@@ -268,23 +426,47 @@ function buy(k, item, back) {
 
 /* ---------------- Oyun ---------------- */
 var G = null, tipQueue = [], seedOverride = null;
-function startLevel(n, seed) {
-  closeModal(); closeSheet();
-  var def = levelDef(n);
+function startLevel(n, seed, usta) {
+  closeModal(); closeSheet(); closeGallery();
+  Sfx.theme(Math.floor((n - 1) / 10));
+  usta = !!usta;
+  var def = levelDef(n, usta);
   var pre = Object.keys(picked).filter(function (k) { return picked[k] && S.inv[k] > 0; });
   pre.forEach(function (k) { S.inv[k]--; });
   picked = {};
   if (seed === undefined) seed = seedOverride !== null ? seedOverride : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   var game = Core.create(def, seed, { pre: pre, streak: Math.min(3, S.streak) });
   save();
-  G = { n: n, def: def, game: game, extra: 0, over: false, started: false, shown: game.goals.map(function (g) { return g.left; }), startMoves: game.moves };
+  G = { n: n, usta: usta, def: def, game: game, extra: 0, over: false, started: false, shown: game.goals.map(function (g) { return g.left; }), startMoves: game.moves };
   show('game');
-  $('lvlName').textContent = (n > levelCount() ? 'Usta Turu ' : 'Bölüm ') + n + (def.hard ? (def.hard > 1 ? ' · Çok Zor' : ' · Zor') : '');
+  $('lvlName').textContent = (usta ? 'Usta Turu ' + (S.usta + 1) : 'Bölüm ' + n) + (def.hard ? (def.hard > 1 ? ' · Çok Zor' : ' · Zor') : '');
   $('goals').innerHTML = game.goals.map(function (g, i) { return '<div class="goal" id="goal' + i + '">' + art(goalArt(g)) + '<b>' + g.left + '</b></div>'; }).join('');
   setMoves(game.moves); setFace('idle'); renderBoosters();
   $('tip').classList.remove('on'); $('praise').className = '';
   Board.load(game);
   queueTips(n, game);
+}
+/* Yeni parça kartı: her parça ilk görüldüğünde bir kez */
+function newElements(game) {
+  var f = {};
+  game.goals.forEach(function (g) { f[g.type] = 1; });
+  (game.big || []).forEach(function (b) { f[b.type] = 1; });
+  game.cells.forEach(function (row) { row.forEach(function (c) {
+    if (!c) return;
+    if (c.block) f[c.block.type] = 1; if (c.web) f.web = 1; if (c.glass) f.glass = 1; if (c.turn !== undefined && c.turn !== null) f.turn = 1; if (c.belt) f.belt = 1; if (c.veil) f.veil = 1; if (c.cat) f.cat = 1; if (c.portal) f.portal = 1; if (c.block && c.block.type === 'valve') f.flood = 1;
+    if (c.piece && c.piece.kind === 'key') f.key = 1; if (c.piece && c.piece.timer !== undefined && c.piece.timer !== null) f.clock = 1;
+  }); });
+  if (game.level && game.level.flood) f.flood = 1;
+  if (game.mosaics && game.mosaics.length) f.mosaic = 1;
+  return ELEMENTS.filter(function (e) { return f[e[0]] && !S.seen['n' + e[0]]; });
+}
+function introCards(list, done) {
+  var e = list.shift();
+  if (!e) { done(); return; }
+  S.seen['n' + e[0]] = 1; save(); Sfx.play('newcard');
+  var next = function () { introCards(list, done); };
+  var lines = DIALOGS.elements[e[0]] || ['S|' + e[3]];
+  Dialog.play(lines, next, { art: e[1], title: e[2], note: e[3] });
 }
 function queueTips(n, game) {
   tipQueue = [];
@@ -292,7 +474,9 @@ function queueTips(n, game) {
   var found = {};
   game.cells.forEach(function (row) { row.forEach(function (c) { if (!c) return; if (c.block) found[c.block.type] = 1; if (c.ivy) found.ivy = 1; if (c.dust) found.dust = 1; }); });
   Object.keys(found).forEach(function (k) { if (!S.seen['b' + k] && BLOCKS[k]) tipQueue.push({ key: 'b' + k, tip: BLOCKS[k] }); });
-  setTimeout(nextTip, 700);
+  var g0 = G, cards = newElements(game);
+  setTimeout(function () { if (G !== g0 || g0.over) return; var boss = (game.big || []).some(function (b) { return b.type === 'chandelier' || b.type === 'tower'; }), go = function () { setTimeout(nextTip, 200); };
+    if (cards.length) introCards(cards, go); else if (boss) Dialog.play(pick('bossPre'), go); else nextTip(); }, 700);
 }
 function nextTip() {
   var t = $('tip'), g = G;
@@ -313,7 +497,7 @@ function setFace(f) {
   if (G) G.face = f;
   var img = $('face');
   /* üç ruh hali de aynı kadrajdan: bel üstü görselin yüz kesiti */
-  img.src = Art.url('selin_' + f); img.style.cssText = 'width:180%;height:auto;max-width:none;margin-left:-45%;margin-top:0';
+  img.src = Art.url('salih_' + f); img.style.cssText = 'width:180%;height:auto;max-width:none;margin-left:-40%;margin-top:0';
 }
 function renderBoosters() {
   var b = $('boosters');
@@ -348,18 +532,19 @@ function flyImg(src, from, to, size, dur, done) {
 }
 var flying = 0;
 var hooks = {
-  goal: function (i, left, client) {
+  goal: function (i, left, client, src) {
     var g = G, box = $('goal' + i); if (!g || !box) return;
     var apply = function () {
       if (G !== g) return;
-      g.shown[i] = Math.min(g.shown[i], left);
+      /* ağ yayılınca sayaç artabilir: motorun güncel değeri gösterilir */
+      g.shown[i] = g.game.goals[i].type === 'web' ? g.game.goals[i].left : Math.min(g.shown[i], left);
       var b = box.querySelector('b'); b.innerHTML = g.shown[i] ? g.shown[i] : '&#10003;';
       box.classList.toggle('done', !g.shown[i]);
       box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
       Sfx.play('goal');
     };
     var r = box.querySelector('img').getBoundingClientRect();
-    if (client && flying < 14) { flying++; flyImg(box.querySelector('img').src, client, [r.left + r.width / 2, r.top + r.height / 2], 34, 480, function () { flying--; apply(); }); }
+    if (client && left <= g.shown[i] && flying < 14) { flying++; flyImg(src || box.querySelector('img').src, client, [r.left + r.width / 2, r.top + r.height / 2], 34, 480, function () { flying--; apply(); }); }
     else apply();
   },
   moves: setMoves,
@@ -380,15 +565,21 @@ function word(w, small) { var p = $('praise'); p.textContent = w; p.className = 
 /* ---------------- Sonuç ---------------- */
 function win(g) {
   g.over = true; Board.locked = true; Board.setGuide(null); $('tip').classList.remove('on'); Board.setBooster(null);
+  var stats = Board.stats(), movesLeft = g.game.moves;
   var steps = g.game.finale();
   var coins = 40 + g.game.coins, stars = g.def.hard ? 2 : 1;
-  var firstChest = g.n % 5 === 0 && !S.chests[g.n];
+  var num = g.usta ? S.usta + 1 : g.n, ck = g.usta ? 'u' + num : num;
+  var firstChest = num % 5 === 0 && !S.chests[ck];
   S.coins += coins; S.stars += stars; S.streak = Math.min(3, S.streak + 1);
-  if (g.n === S.level) S.level++;
-  if (firstChest) S.chests[g.n] = 1;
-  var reward = firstChest ? chestReward(g.n) : null;
+  if (g.usta) S.usta++; else if (g.n === S.level) S.level++;
+  if (firstChest) S.chests[ck] = 1;
+  var reward = firstChest ? chestReward(num) : null;
   if (reward) give(reward);
   save();
+  var info = { level: g.n, hard: g.def.hard || 0, movesLeft: movesLeft, coins: coins, stats: stats };
+  social('onWin', info);
+  var mats = army('onWin', info); g.mats = mats; S.lossRun = 0;
+  g.boss = (g.def.map || []).join('').search(/[XY]/) >= 0; save();
   setFace('happy'); word('Tebrikler'); Sfx.play('win');
   setTimeout(function () {
     if (G !== g) return;
@@ -399,11 +590,12 @@ function winCard(g, coins, stars, reward) {
   var st = ''; for (var i = 0; i < stars; i++) st += art('i_star');
   var done = function () {
     if (reward) {
-      modal('<h2>Köşk Sandığı</h2><img class="portrait" style="height:120px" src="' + Art.url('i_chestopen') + '" alt="">' + prizes(reward) + '<div class="col"><button class="btn primary" data-a="ok" id="chestOk">Al</button></div>', { back: goHome, a: { ok: goHome } });
+      modal('<h2>Kışla Sandığı</h2><img class="portrait" style="height:120px" src="' + Art.url('i_chestopen') + '" alt="">' + prizes(reward) + '<div class="col"><button class="btn primary" data-a="ok" id="chestOk">Al</button></div>', { back: goHome, a: { ok: goHome } });
       Sfx.play('star');
     } else goHome();
   };
-  modal('<h2>Bölüm ' + g.n + ' Tamam</h2><div class="bigstar">' + st + '</div>' + bust('happy') + '<div class="rule"></div><div class="reward">' + art('i_coin') + '<span id="cnt">0</span></div><div class="col"><button class="btn primary" data-a="ok" id="winOk">Devam</button></div>', { back: done, a: { ok: done } });
+  if (g.boss) { var d0 = done; done = function () { closeModal(); Dialog.play(pick('bossPost'), d0); }; }
+  modal('<h2>' + (g.usta ? 'Usta Turu' : 'Bölüm ' + g.n) + ' Tamam</h2><div class="bigstar">' + st + '</div>' + bust('happy') + (!g.usta && g.n === levelCount() ? '<p><b>Bütün bölümleri bitirdiniz. Yeni bölümler yolda.</b></p>' : '') + '<div class="rule"></div><div class="reward">' + art('i_coin') + '<span id="cnt">0</span></div>' + matRow(g.mats) + '<div class="col"><button class="btn primary" data-a="ok" id="winOk">Devam</button></div>', { back: done, a: { ok: done } });
   Sfx.play('star', 150);
   var t0 = Date.now();
   (function count() { var e = $('cnt'); if (!e) return; var k = Math.min(1, (Date.now() - t0) / 900); e.textContent = '+' + Math.round(coins * k); if (k < 1) requestAnimationFrame(count); })();
@@ -421,9 +613,11 @@ function offerMoves(g) {
     } } });
 }
 function fail(g) {
-  loseLife(); Sfx.play('lose');
+  loseLife(); Sfx.play('lose'); social('onLose', { level: g.n }); army('onLose', { level: g.n });
+  S.lossRun = (S.lossRun || 0) + 1; save(); var cheer = S.lossRun % 2 === 0;
   var again = function () { goHome(); openPre(); };
-  modal('<h2>Bu sefer olmadı</h2>' + bust('worry') + '<p>Bir can gitti. Kalan can: ' + S.lives + '</p><div class="col"><button class="btn primary" data-a="again" id="againBtn">Tekrar Dene</button><button class="btn alt" data-a="home" id="homeBtn">Ana Ekran</button></div>', { back: goHome, a: { again: again, home: goHome } });
+  var card = function () { modal('<h2>Bu sefer olmadı</h2>' + bust('worry') + '<p>Bir can gitti. Kalan can: ' + S.lives + '</p><div class="col"><button class="btn primary" data-a="again" id="againBtn">Tekrar Dene</button><button class="btn alt" data-a="home" id="homeBtn">Ana Ekran</button></div>', { back: goHome, a: { again: again, home: goHome } }); };
+  if (cheer) { closeModal(); Dialog.play(pick('lose'), card); } else card();
 }
 function askQuit() {
   var g = G; if (!g || g.over) return;
@@ -433,11 +627,111 @@ function askQuit() {
     { back: closeModal, a: { no: closeModal, yes: function () { loseLife(); goHome(); } } });
 }
 
+/* ---------------- Sosyal ve etkinlikler (events.js, club.js) ---------------- */
+function social(fn, arg) { try { if (root.Social && typeof root.Social[fn] === 'function') return root.Social[fn](arg); } catch (e) { if (root.console) console.warn('Social.' + fn, e); } }
+function army(fn, arg) { try { if (root.Army && typeof root.Army[fn] === 'function') return root.Army[fn](arg); } catch (e) { if (root.console) console.warn('Army.' + fn, e); } }
+var MAT_NAMES = { demir: 'Demir', ahsap: 'Ahşap', pirinc: 'Pirinç', deri: 'Deri' };
+function matRow(m) {
+  if (!m) return '';
+  var h = Object.keys(MAT_NAMES).filter(function (k) { return m[k]; }).map(function (k) { return '<span><img src="img/m_' + k + '.webp" alt="" onerror="this.style.display=\'none\'">' + MAT_NAMES[k] + ' +' + m[k] + '</span>'; }).join('');
+  return h ? '<div class="mats">' + h + '</div>' : '';
+}
+function refresh() { if (screen === 'home' && !cine) renderHome(); }
+function initSocial() {
+  var api = {
+    get save() { return S; }, persist: save,
+    coins: function (n) { S.coins = Math.max(0, S.coins + n); save(); refresh(); },
+    life: function (n) { tickLives(); S.lives = Math.max(0, Math.min(5, S.lives + n)); if (S.lives >= 5) S.lifeAt = 0; save(); refresh(); },
+    booster: function (name, n) { if (S.inv[name] !== undefined) { S.inv[name] += n === undefined ? 1 : n; save(); } },
+    toast: toast,
+    /* panel kapanınca rozetler ve altın yenilenir */
+    goHome: function () { if (screen === 'home') refresh(); else goHome(); }
+  };
+  social('init', api); army('init', api);
+}
+function renderSocial() {
+  var list = (social('homeButtons') || []).slice(0, 4), box = $('sideL'), ar = army('homeButton');
+  if (ar) { ar.main = true; ar.label = 'Silahhane'; list.unshift(ar); }
+  box.innerHTML = list.map(function (b) { return '<button id="soc_' + b.key + '" class="' + (b.main ? 'main' : '') + (b.locked ? ' locked' : '') + '"><span class="round"><img alt="">' + (b.badge ? '<span class="badge">' + b.badge + '</span>' : '') + '</span><span class="lbl">' + b.label + '</span></button>'; }).join('');
+  Array.prototype.forEach.call(box.children, function (el2, i) {
+    var b = list[i], img = el2.querySelector('img');
+    var fallback = function () { Art.load(b.img, function () { img.onerror = null; img.src = Art.url(b.img); }); };
+    if (b.src) { img.onerror = fallback; img.src = b.src; } else fallback();
+    on(el2, function () {
+      if (b.locked) { toast('Silahhane 5. bölümden sonra açılır'); return; }
+      try { b.open(); } catch (e) { toast('Bu bölüm şu an açılamıyor'); }
+    });
+  });
+}
+
+/* ---------------- İki kişilik sahneler ---------------- */
+var dlg = null, homeVisits = 0;
+var WHO = { salih: 'Yüzbaşı Salih', muaz: 'Teğmen Muaz' };
+function parseLine(l) {
+  if (typeof l !== 'string') return l;
+  var i = l.indexOf('|'), tag = l.slice(0, i);
+  return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
+}
+function pick(group) { var a = DIALOGS[group]; return a[Math.floor(Math.random() * a.length)]; }
+/* play(kimlik | satırlar, bitince, {art, title, note, clear}) */
+var Dialog = {
+  queue: [],
+  get active() { return !!dlg; },
+  play: function (what, done, opts) {
+    var lines = typeof what === 'string' ? DIALOGS[what] : what;
+    if (!lines || !lines.length) { if (done) done(); return; }
+    if (dlg) { Dialog.queue.push([what, done, opts]); return; }
+    opts = opts || {};
+    dlg = { lines: lines.map(parseLine), i: 0, done: done, at: 0 };
+    $('app').classList.add('talking');
+    var box = $('dlg');
+    box.className = 'on' + (opts.clear ? ' clear' : '');
+    $('dlgArt').innerHTML = opts.art ? '<div class="ribbon">Yeni</div><div class="newart">' + art(opts.art) + '</div><h2>' + opts.title + '</h2><p>' + (opts.note || '') + '</p>' : '';
+    Art.load('muaz_idle'); Art.load('salih_idle');
+    Dialog.show();
+  },
+  show: function () {
+    var l = dlg.lines[dlg.i];
+    ['salih', 'muaz'].forEach(function (w) {
+      var img = $('dlg_' + w), talking = l.who === w, mood = talking ? l.mood || 'idle' : 'idle', name = w + '_' + mood;
+      img.parentNode.classList.toggle('talk', talking);
+      Art.load(name, function () { img.src = Art.url(name); });
+    });
+    var p = $('dlgText'); p.textContent = l.text; $('dlgName').textContent = WHO[l.who];
+    $('dlgPanel').className = 'panel ' + l.who; void p.offsetWidth; p.className = 'go';
+    $('dlgMore').textContent = dlg.i < dlg.lines.length - 1 ? 'Dokunun  ›' : 'Tamam';
+  },
+  next: function () {
+    if (!dlg || Date.now() - dlg.at < 140) return;
+    dlg.at = Date.now();
+    if (++dlg.i < dlg.lines.length) { Sfx.play('tick'); Dialog.show(); } else Dialog.close();
+  },
+  close: function () {
+    if (!dlg) return;
+    var done = dlg.done; dlg = null; $('dlg').className = ''; $('app').classList.remove('talking');
+    if (done) done();
+    if (!dlg && Dialog.queue.length) { var q = Dialog.queue.shift(); Dialog.play(q[0], q[1], q[2]); }
+  },
+  reset: function () { dlg = null; Dialog.queue = []; $('dlg').className = ''; $('app').classList.remove('talking'); }
+};
+/* Ana ekran sohbeti: hepsi kullanılmadan tekrar etmez */
+function chatter() {
+  if (screen !== 'home' || cine || dlg || $('modal').classList.contains('on') || $('sheet').classList.contains('on') || document.querySelector('.so') || gal) return;
+  if (!Array.isArray(S.chat) || S.chat.length >= DIALOGS.chat.length) S.chat = [];
+  var free = DIALOGS.chat.map(function (_, i) { return i; }).filter(function (i) { return S.chat.indexOf(i) < 0; });
+  var id = free[Math.floor(Math.random() * free.length)];
+  S.chat.push(id); save();
+  Dialog.play(DIALOGS.chat[id], null, { clear: true });
+}
+
 /* ---------------- Geri tuşu ---------------- */
 root.gameBack = function () {
+  if (dlg) { Dialog.close(); return 'ok'; }
   if (cine) { if (cineEnd) cineEnd(); return 'ok'; }
   if ($('modal').classList.contains('on')) { if (modalBack) modalBack(); return 'ok'; }
+  if (gal) { closeGallery(); return 'ok'; }
   if ($('sheet').classList.contains('on')) { closeSheet(); return 'ok'; }
+  if (army('back') === true || social('back') === true) return 'ok';
   if (screen === 'game') { if (Board.booster()) { Board.setBooster(null); renderBoosters(); } else askQuit(); return 'ok'; }
   if (screen === 'map') { goHome(); return 'ok'; }
   if (Date.now() - lastBack < 2000) return 'exit';
@@ -451,11 +745,20 @@ function boot() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-art]'), function (i) { i.src = Art.url(i.getAttribute('data-art')); });
     Board.init($('board'), hooks);
     Art.load('bg_map', function () { $('mapBg').style.backgroundImage = 'url(' + Art.url('bg_map') + ')'; });
+    $('mapScroll').addEventListener('scroll', renderMap);
+    $('mapPath').addEventListener('click', mapClick);
+    $('dlg').addEventListener('click', function (e) { if (e.target.id === 'dlgSkip') { Sfx.play('tick'); Dialog.close(); } else Dialog.next(); });
+    on($('homeSalih').parentNode, chatter); on($('speech'), chatter);
+    on($('roomChip'), openGallery); on($('galX'), closeGallery); on($('galPrev'), function () { galStep(-1); }); on($('galNext'), function () { galStep(1); });
+    var gx = null;
+    $('gallery').addEventListener('pointerdown', function (e) { gx = e.clientX; });
+    $('gallery').addEventListener('pointerup', function (e) { if (gx !== null && Math.abs(e.clientX - gx) > 50) galStep(e.clientX < gx ? 1 : -1); gx = null; });
     $('gameBg').style.backgroundImage = 'url(' + Art.url('bg_board') + ')';
     on($('playBtn'), openPre); on($('quitBtn'), askQuit); on($('gameSet'), openSettings); on($('mapBack'), goHome);
-    show('home'); renderHome();
+    show('home'); initSocial(); renderHome();
     setInterval(function () { if (screen === 'home' && !cine && S.lives < 5) renderTop(); }, 1000);
     UI.ready = true;
+    if (!S.seen.intro) { S.seen.intro = 1; save(); Dialog.play('intro', null, { clear: true }); }
   });
 }
 var UI = {
@@ -468,5 +771,6 @@ var UI = {
   setSeed: function (s) { seedOverride = s; }
 };
 root.UI = UI;
+root.Dialog = Dialog;
 boot();
 })(window);

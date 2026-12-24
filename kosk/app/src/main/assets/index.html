@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Boğaz Köşkü</title>
+<title>Boğaz Kışlası</title>
 <link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/social.css">
 </head>
 <body>
 <div id="app">
@@ -13,10 +14,13 @@
     <div class="shade"></div>
     <div id="homeUI">
       <header class="topbar" id="topbar"></header>
-      <div class="logo"><img data-art="logo_plate" alt=""><h1>Boğaz Köşkü</h1></div>
-      <div class="selin"><img id="homeSelin" alt=""></div>
+      <div class="logo"><img data-art="logo_plate" alt=""><h1>Boğaz Kışlası</h1></div>
+      <button class="roomchip" id="roomChip"></button>
+      <div class="salih"><img id="homeSalih" alt=""></div>
       <p class="speech" id="speech"></p>
       <nav class="side" id="side"></nav>
+      <nav class="side left" id="sideL"></nav>
+      <p id="soon"></p>
       <button class="btn primary play" id="playBtn"></button>
     </div>
   </section>
@@ -38,11 +42,23 @@
   </section>
   <section id="map" class="screen">
     <div class="bg" id="mapBg"></div>
+    <div class="mapshade"></div>
     <div id="mapScroll"><div id="mapPath"></div></div>
     <header class="maphead"><button class="round" id="mapBack" aria-label="Geri">&#8249;</button><h2>Bölümler</h2><span></span></header>
   </section>
+  <div id="gallery"><div id="galArt"></div>
+    <header><button class="round" id="galX" aria-label="Kapat">&times;</button></header>
+    <footer><button class="round" id="galPrev" aria-label="Önceki mekân">&#8249;</button><div class="panel"><h2 id="galName"></h2><small id="galInfo"></small></div><button class="round" id="galNext" aria-label="Sonraki mekân">&#8250;</button></footer>
+  </div>
   <div id="sheet"><div class="veil"></div><div class="body" id="sheetBody"></div></div>
   <div id="modal"><div class="veil"></div><div class="card" id="card"></div></div>
+  <div id="dlg"><div class="veil"></div>
+    <div id="dlgArt" class="card"></div>
+    <div class="who left"><img id="dlg_salih" alt=""></div>
+    <div class="who right"><img id="dlg_muaz" alt=""></div>
+    <div id="dlgPanel" class="panel"><b id="dlgName"></b><p id="dlgText"></p><small id="dlgMore"></small></div>
+    <button id="dlgSkip">Geç</button>
+  </div>
   <div id="fly"></div>
   <div id="toast"></div>
 </div>
@@ -50,6 +66,10 @@
 <script src="js/levels.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/board.js"></script>
+<script src="js/events.js"></script>
+<script src="js/club.js"></script>
+<script src="js/army.js"></script>
+<script src="js/dialogs.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
