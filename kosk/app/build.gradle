@@ -17,7 +17,22 @@ android {
         versionName "1.0.${runNo}"
     }
 
+    signingConfigs {
+        // Yalnızca deneme APK'ları için; anahtar repoda değil, GitHub Actions önbelleğindedir (kosk-apk.yml).
+        deneme {
+            storeFile rootProject.file('deneme.keystore')
+            storeType 'pkcs12'
+            storePassword 'android'
+            keyAlias 'deneme'
+            keyPassword 'android'
+        }
+    }
+
     buildTypes {
+        debug {
+            applicationIdSuffix '.deneme'
+            signingConfig signingConfigs.deneme
+        }
         release {
             minifyEnabled false
         }

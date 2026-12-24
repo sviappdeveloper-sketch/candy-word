@@ -25,8 +25,12 @@ jobs:
       - name: Deneme anahtarını sakla (yeni deneme eskisinin üstüne kurulsun)
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: kosk-deneme-anahtari-v1
+          path: kosk/deneme.keystore
+          key: kosk-deneme-anahtari-v2
+      - name: Anahtar yoksa üret
+        run: |
+          [ -f kosk/deneme.keystore ] || keytool -genkeypair -keystore kosk/deneme.keystore -storetype PKCS12 -storepass android -keypass android -alias deneme -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Bogaz Kosku Deneme, O=Svi App Developer"
+          keytool -list -keystore kosk/deneme.keystore -storepass android
       - run: gradle assembleDebug --no-daemon
         working-directory: kosk
       - run: cp kosk/app/build/outputs/apk/debug/*.apk BogazKosku.apk
