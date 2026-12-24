@@ -312,9 +312,8 @@ function setMoves(n) { $('moves').textContent = n; $('moves').parentNode.classLi
 function setFace(f) {
   if (G) G.face = f;
   var img = $('face');
-  /* selin_head tek görsel; ruh hali tam boy görselin yüz kesitinden alınır */
-  if (f === 'idle') { img.src = Art.url('selin_head'); img.style.cssText = ''; }
-  else { img.src = Art.url('selin_' + f); img.style.cssText = 'width:300%;height:auto;max-width:none;margin-left:-101%;margin-top:-10%'; }
+  /* üç ruh hali de aynı kadrajdan: bel üstü görselin yüz kesiti */
+  img.src = Art.url('selin_' + f); img.style.cssText = 'width:180%;height:auto;max-width:none;margin-left:-45%;margin-top:0';
 }
 function renderBoosters() {
   var b = $('boosters');

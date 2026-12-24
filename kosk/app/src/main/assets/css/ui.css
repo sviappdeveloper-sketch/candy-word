@@ -49,7 +49,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 .logo{position:absolute;left:50%;top:calc(var(--sat) + 56px);width:236px;margin-left:-118px;height:99px}
 .logo img{width:100%;height:100%}
 .logo h1,.gold{position:absolute;left:0;right:0;top:50%;margin-top:-18px;text-align:center;font-size:29px;line-height:36px;background:linear-gradient(180deg,#FFF3C8 10%,#D9B45C 55%,#A77F30);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
-.selin{position:absolute;left:-7%;bottom:calc(var(--sab) + 52px);height:49%;max-height:460px}
+.selin{position:absolute;left:-7%;bottom:calc(var(--sab) + 52px);height:46%;max-height:430px}
 .selin img{height:100%;width:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 .speech{position:absolute;left:14px;bottom:calc(var(--sab) + 52px + min(49%,460px) - 4px);max-width:238px;padding:10px 14px;background:rgba(244,235,220,.96);color:#33201A;border-radius:14px 14px 14px 3px;font-size:13.5px;line-height:1.35;border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .side{position:absolute;right:8px;bottom:calc(var(--sab) + 92px)}
@@ -134,7 +134,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 .pre .tile.sel{box-shadow:0 0 0 2px var(--goldl),0 0 16px rgba(235,207,138,.75);background:linear-gradient(180deg,#2A9470,#12533C)}
 .portrait{width:128px;height:160px;margin:6px auto 0;object-fit:contain}
 .bust{width:176px;height:172px;margin:8px auto 0;overflow:hidden;border-radius:88px 88px 16px 16px;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 35%,#3A5A8E,#13233F 75%)}
-.bust img{width:340px;max-width:none;margin:2px 0 0 -84px}
+.bust img{width:270px;max-width:none;margin:4px 0 0 -56px}
 .bigstar{display:flex;justify-content:center;height:76px;margin-top:6px}
 .bigstar img{width:74px;height:74px;margin:0 3px;animation:starin .6s cubic-bezier(.2,1.5,.4,1) both}
 .bigstar img:nth-child(2){animation-delay:.25s}
@@ -196,7 +196,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
  .subbar{margin-top:8px}
  .tile{width:54px;height:54px}.tile img{width:40px;height:40px}
  .portrait{width:96px;height:120px}
- .bust{width:132px;height:126px;border-radius:66px 66px 14px 14px}.bust img{width:256px;margin-left:-63px}
+ .bust{width:132px;height:126px;border-radius:66px 66px 14px 14px}.bust img{width:203px;margin-left:-42px}
  .card{padding:14px 16px}.card h2{font-size:23px}.card h3{margin:8px 0 5px}
  .col .btn{margin-top:10px}.btn{padding:11px 22px;font-size:18px}
  .play{padding:13px 0;font-size:21px}

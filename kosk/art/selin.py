@@ -123,7 +123,7 @@ def smoothpath(pts,n=8):
 # ---------- head ----------
 EX,EY,EZ,ER=.143,-.256,.476,.0845
 def mouth_curve(pose):
-    lift={'idle':.047,'happy':.064,'worry':-.004}[pose]; opn={'idle':0,'happy':.017,'worry':0}[pose]
+    lift={'idle':.041,'happy':.066,'worry':-.004}[pose]; opn={'idle':0,'happy':.022,'worry':0}[pose]
     return lift,opn
 
 def lid_h(pose):
@@ -150,10 +150,11 @@ def head_fn(pose):
         d=ssub(d,ell(M,(EX+.004,-.366,EZ+.006),(.104,.070,.070)),.05)
         # lids: thin shell around the eyeball with an almond opening
         q=M-np.array((EX,EY,EZ),F); r=norm(q)
-        lid=np.maximum(np.abs(r-(ER+.0085))-.0095, q[...,1]+.012)
+        low=np.clip(.5-(q[...,2]-q[...,0]*.11)/.03,0,1)
+        lid=np.maximum(np.abs(r-(ER+.0085-.004*low))-(.0095-.004*low), q[...,1]+.012)
         lid=np.maximum(lid, aperture(q[...,0],q[...,2],1,pose))
         lid=np.maximum(lid, ell(q,(0,-.03,.004),(.108,.102,.078)))
-        d=su(d,lid,.022)
+        d=su(d,lid,.026)
         d=ssub(d,np.maximum(r-(ER+.002),-aperture(q[...,0],q[...,2],1,pose)+0*r) if False else np.maximum(np.maximum(-aperture(q[...,0],q[...,2],1,pose),q[...,1]+.0),r-.14),.004)
         d=np.maximum(d,-(r-ER*.985))
         # nose
@@ -213,9 +214,9 @@ def skin_col(pose):
         bot=cz-.046-opn*(1-x*x)+lift*x*x+.046*x**2.4
         inside=np.minimum(np.minimum(top-v[:,2],v[:,2]-bot),.098-axm)
         lip=np.clip(inside/.006+.5,0,1)*(v[:,1]<-.29)
-        paint(lip*.95,'bd4f55')
+        paint(lip*.95,'b4484f')
         paint(lip*np.exp(-((v[:,2]-(cz-.02-opn))/.011)**2)*np.exp(-(ax/.04)**2)*.45,'e0827e')
-        rough=rough*(1-lip)+.20*lip
+        rough=rough*(1-lip)+.27*lip
         mid=cz-opn*.35+lift*x*x*.75
         paint(lip*np.exp(-((v[:,2]-mid)/.005)**2)*.85,'6a2328')
         paint(g3(v,(.108,-.33,cz+lift*.9),(.012,.05,.012))*.35,'a85a4c')
@@ -237,7 +238,7 @@ def eyeball(s,pose,look=(0,0)):
     axis=np.array((-s*.012+look[0],-1,look[1]),F); axis/=np.linalg.norm(axis)
     r_=np.cross(axis,(0,0,1)); r_/=np.linalg.norm(r_); u_=np.cross(r_,axis)
     verts=[]; cols=[]; R_IRIS=.585
-    white,dark,iris,limb,pup=lin3('ece6e0'),lin3('a8857c'),lin3('824a20'),lin3('2a150a'),lin3('0a0504')
+    white,dark,iris,limb,pup=lin3('ece6e0'),lin3('a8857c'),lin3('6e3c19'),lin3('2a150a'),lin3('0a0504')
     for i in range(n_v+1):
         th=pi*(i/n_v)**1.35            # denser at the front
         for j in range(n_u):
@@ -318,8 +319,8 @@ def teeth():
     pts=[]; rr=[]
     for i in range(-12,13):
         x=i*.0062; u=abs(x)/.075
-        pts.append(V((x,-.347+.034*u*u,.1795+lift*.55*u*u)))
-        rr.append(.0092*(1-.45*u**3))
+        pts.append(V((x,-.355+.036*u*u,.1795+lift*.55*u*u)))
+        rr.append(.0112*(1-.45*u**3))
     curves([(pts,rr)],m,res=4)
     for i in range(-3,4):
         x=(i+.5-.5)*.0150+.0075; u=abs(x)/.075
@@ -427,13 +428,17 @@ def hair(pose):
             return V((x_,yy-off,z_))
         L=r.uniform(.03,.085)
         baby.append(([at_(x,z),at_(x+s_*L*.6,z+L*.25,.01),at_(x+s_*L,z-L*.1+r.uniform(-.01,.01),.012)],[.0008,.0006,.0001]))
+    for x0,x1,z0,z1 in ((PART,.27,.93,.66),(PART+.01,.30,.90,.60),(PART,-.29,.91,.63),(PART,.20,.95,.74)):
+        g=[V((x0,-.335,z0)),V(((x0+x1)/2,-.40,(z0+z1)/2+.07)),V((x1,-.33,z1)),V((x1*1.12,-.27,z1-.14))]
+        clump(g,16,.016,.0010,2,.006,r.random()*6)
+    for i,b in enumerate(bk[:0]): pass
     curves(baby,ms[2],res=0,name='baby')
     for i,b in enumerate(bk): curves(b,ms[i],res=0,name='hair%d'%i)
 
 def head(pose):
     skin=rough_attr(mat('skin','d9a382',.46,sss=.042,attr=True,spec=.45))
     sdf_mesh(head_fn(pose),(-.4,-.45,-.45),(.4,.45,1.03),.0058,skin,skin_col(pose),smooth_it=3,name='head')
-    look={'idle':(-.10,0),'happy':(-.10,0),'worry':(-.09,.05)}[pose]
+    look={'idle':(-.055,0),'happy':(-.055,0),'worry':(-.045,.05)}[pose]
     for s in (-1,1): eyeball(s,pose,look)
     lids_lashes(pose)
     if pose=='happy': teeth()
@@ -672,7 +677,7 @@ def build(pose):
     area((-2.4,2.4,.8),(0,0,-.3),105,'ffc868',.8)
     area((-.5,-5,-.9),(0,0,.1),32,'fff0e6',1.5)
 
-HS,HYAW=1.31,6
+HS,HYAW=1.31,3
 def cam(cx,cz,height,wpx,hpx,dist=18):
     c=bpy.data.cameras.new('c'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=36*dist/height
     o=link(bpy.data.objects.new('c',c)); o.location=(cx,-dist,cz); o.rotation_euler=(rad(90),0,0)
