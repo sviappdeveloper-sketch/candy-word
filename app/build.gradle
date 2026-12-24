@@ -30,6 +30,11 @@ android {
     }
 
     buildTypes {
+        // Deneme sürümü: asıl uygulamanın yanına ayrı kurulur, mağaza imzası kullanmaz.
+        debug {
+            applicationIdSuffix '.deneme'
+            versionNameSuffix '-deneme'
+        }
         release {
             minifyEnabled false
             signingConfig signingConfigs.candy
