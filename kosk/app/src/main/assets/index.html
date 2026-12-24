@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Boğaz Köşkü</title>
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <div class="bg" id="homeBg"></div>
+    <div class="shade"></div>
+    <div id="homeUI">
+      <header class="topbar" id="topbar"></header>
+      <div class="logo"><img data-art="logo_plate" alt=""><h1>Boğaz Köşkü</h1></div>
+      <div class="selin"><img id="homeSelin" alt=""></div>
+      <p class="speech" id="speech"></p>
+      <nav class="side" id="side"></nav>
+      <button class="btn primary play" id="playBtn"></button>
+    </div>
+  </section>
+  <section id="game" class="screen">
+    <div class="bg" id="gameBg"></div>
+    <div class="hud">
+      <div class="panel movesbox"><small>Hamle</small><b id="moves">0</b></div>
+      <div class="panel goals" id="goals"></div>
+      <div class="medallion"><img id="face" alt=""></div>
+    </div>
+    <div class="subbar">
+      <button class="round sm" id="quitBtn" aria-label="Çık">&#8249;</button>
+      <span id="lvlName"></span>
+      <button class="round sm" id="gameSet" aria-label="Ayarlar"><img data-art="i_settings" alt=""></button>
+    </div>
+    <div id="boardWrap"><canvas id="board"></canvas><div id="praise"></div></div>
+    <div class="boosters" id="boosters"></div>
+    <div id="tip" class="panel"></div>
+  </section>
+  <section id="map" class="screen">
+    <div class="bg" id="mapBg"></div>
+    <div id="mapScroll"><div id="mapPath"></div></div>
+    <header class="maphead"><button class="round" id="mapBack" aria-label="Geri">&#8249;</button><h2>Bölümler</h2><span></span></header>
+  </section>
+  <div id="sheet"><div class="veil"></div><div class="body" id="sheetBody"></div></div>
+  <div id="modal"><div class="veil"></div><div class="card" id="card"></div></div>
+  <div id="fly"></div>
+  <div id="toast"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/board.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

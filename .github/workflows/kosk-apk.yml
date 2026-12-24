@@ -1,0 +1,39 @@
+name: Boğaz Köşkü APK
+
+on:
+  push:
+    branches: [bogaz-kosku]
+    paths: ['kosk/app/**', 'kosk/*.gradle', '.github/workflows/kosk-apk.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Motor testleri
+        run: node kosk/tool/test_core.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Deneme anahtarını sakla (yeni deneme eskisinin üstüne kurulsun)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: kosk-deneme-anahtari-v1
+      - run: gradle assembleDebug --no-daemon
+        working-directory: kosk
+      - run: cp kosk/app/build/outputs/apk/debug/*.apk BogazKosku.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kosk-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Boğaz Köşkü deneme ${{ github.run_number }}
+          prerelease: true
+          files: BogazKosku.apk

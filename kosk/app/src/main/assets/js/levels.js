@@ -1,0 +1,72 @@
+/* Boğaz Köşkü levels.
+ * Map legend (one char per cell):
+ *   -  hole (not part of the board)      .  random gem
+ *   1 2 3  crate with that many hits     v  vase (2 hits)          M  marble (indestructible)
+ *   R S E G A  drawer keyed to colour 0 ruby, 1 sapphire, 2 emerald, 3 gold, 4 amethyst (3 hits)
+ *   i  gem locked by ivy                 d  gem on dust (1 layer)  D  gem on dust (2 layers)
+ *   j  ivy-locked gem on dust
+ * Goals: {type:'color',color,n} or {type:'crate'|'vase'|'ivy'|'dust'|'drawer'} (count taken from the map).
+ */
+var LEVELS = [
+  { n: 1, moves: 18, colors: 4,
+    map: ['.......', '.......', '.......', '.......', '.......', '.......', '.......'],
+    goals: [{ type: 'color', color: 0, n: 40 }] },
+  { n: 2, moves: 20, colors: 4,
+    map: ['-.....-', '.......', '.......', '.......', '.......', '.......', '.......', '-.....-'],
+    goals: [{ type: 'color', color: 1, n: 45 }, { type: 'color', color: 2, n: 45 }] },
+  { n: 3, moves: 27, colors: 4,
+    map: ['...-...', '.......', '.......', '-.....-', '.......', '.......', '...-...'],
+    goals: [{ type: 'color', color: 3, n: 55 }, { type: 'color', color: 0, n: 55 }] },
+  { n: 4, moves: 25, colors: 4,
+    map: ['--....--', '-......-', '........', '........', '........', '........', '-......-', '--....--'],
+    goals: [{ type: 'color', color: 0, n: 70 }, { type: 'color', color: 2, n: 70 }] },
+  { n: 5, moves: 29, colors: 4,
+    map: ['.........', '.........', '.........', '....-....', '.........', '.........', '.........'],
+    goals: [{ type: 'color', color: 1, n: 90 }, { type: 'color', color: 3, n: 90 }] },
+  { n: 6, moves: 32, colors: 5,
+    map: ['........', '........', '........', '..1111..', '..1111..', '11111111', '11111111', '22222222'],
+    goals: [{ type: 'crate' }, { type: 'color', color: 0, n: 20 }] },
+  { n: 7, moves: 29, colors: 5,
+    map: ['22.....22', '2.......2', '.........', '...1M1...', '.........', '2.......2', '22.....22'],
+    goals: [{ type: 'crate' }, { type: 'color', color: 0, n: 45 }] },
+  { n: 8, moves: 23, colors: 5,
+    map: ['-.......-', '.........', '..iiiii..', '..iiiii..', '..iiiii..', '.........', '-.......-'],
+    goals: [{ type: 'ivy' }, { type: 'color', color: 2, n: 35 }] },
+  { n: 9, moves: 30, colors: 5,
+    map: ['...--...', '........', '.ii..ii.', '..iiii..', '..iiii..', '........', '22....22', '22222222'],
+    goals: [{ type: 'ivy' }, { type: 'crate' }, { type: 'color', color: 1, n: 35 }] },
+  { n: 10, moves: 27, colors: 5, hard: 1,
+    map: ['--.....--', '-.......-', '..22222..', '..33333..', '..3iii3..', '..33333..', '..22222..', '-..111..-', '--.....--'],
+    goals: [{ type: 'crate' }, { type: 'ivy' }, { type: 'color', color: 3, n: 40 }] },
+  { n: 11, moves: 20, colors: 5,
+    map: ['........', '.DDDDDD.', '.DddddD.', '.DddddD.', '.DddddD.', '.DddddD.', '.DDDDDD.', '........'],
+    goals: [{ type: 'dust' }, { type: 'color', color: 4, n: 40 }] },
+  { n: 12, moves: 25, colors: 5,
+    map: ['.......', '.......', 'iiiiiii', 'ddddddd', 'DDDDDDD', 'DDDDDDD', '-DDDDD-', '--DDD--'],
+    goals: [{ type: 'dust' }, { type: 'color', color: 0, n: 35 }] },
+  { n: 13, moves: 23, colors: 5,
+    map: ['---...---', '.........', '.v.v.v.v.', 'v.v.v.v.v', '.........', '.vv...vv.', 'v.......v', 'vv.vvv.vv'],
+    goals: [{ type: 'vase' }, { type: 'color', color: 2, n: 30 }] },
+  { n: 14, moves: 22, colors: 5,
+    map: ['....-....', '..v...v..', '..v.v.v..', '.........', '-.DDDDD.-', '..DDDDD..', 'vDDDDDDDv', 'vvvvvvvvv'],
+    goals: [{ type: 'vase' }, { type: 'dust' }] },
+  { n: 15, moves: 25, colors: 5, hard: 1,
+    map: ['.........', '..v...v..', 'iii...iii', '..vMMMv..', '.........', 'DDD...DDD', 'DDD.v.DDD', '222vvv222'],
+    goals: [{ type: 'vase' }, { type: 'dust' }, { type: 'ivy' }, { type: 'crate' }] },
+  { n: 16, moves: 24, colors: 5,
+    map: ['........', '........', '........', '...--...', '........', '........', '........', '.RS..EG.'],
+    goals: [{ type: 'drawer' }] },
+  { n: 17, moves: 27, colors: 5,
+    map: ['-..---..-', '..R...S..', '.........', '.DDD.DDD.', '.DAD.DAD.', '.DDD.DDD.', '..E...G..', '22.....22'],
+    goals: [{ type: 'drawer' }, { type: 'dust' }] },
+  { n: 18, moves: 32, colors: 5,
+    map: ['.........', '.........', 'M.......M', 'MM.....MM', '.iiiiiii.', '.........', 'vvv...vvv', 'DD22.22DD', 'DD22222DD'],
+    goals: [{ type: 'crate' }, { type: 'vase' }, { type: 'ivy' }, { type: 'dust' }] },
+  { n: 19, moves: 27, colors: 5,
+    map: ['--.....--', '.........', '..R.A.S..', '.........', '.iiiiiii.', 'DDDDDDDDD', 'DDDDDDDDD', '-2222222-'],
+    goals: [{ type: 'drawer' }, { type: 'ivy' }, { type: 'dust' }, { type: 'crate' }] },
+  { n: 20, moves: 20, colors: 5, hard: 2,
+    map: ['.........', '.........', '..i...i..', 'MM.....MM', '.v..E..v.', '..DDDDD..', '.DDDADDD.', '22DDDDD22', '222...222'],
+    goals: [{ type: 'drawer' }, { type: 'vase' }, { type: 'crate' }, { type: 'ivy' }, { type: 'dust' }] }
+];
+if (typeof module !== 'undefined' && module.exports) module.exports = LEVELS;
