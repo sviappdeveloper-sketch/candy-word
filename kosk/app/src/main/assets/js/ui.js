@@ -467,6 +467,7 @@ function startLevel(n, seed, usta) {
   var game = Core.create(def, seed, { pre: pre, streak: Math.min(3, S.streak) });
   save();
   G = { n: n, usta: usta, def: def, game: game, extra: 0, over: false, started: false, shown: game.goals.map(function (g) { return g.left; }), startMoves: game.moves };
+  G.zorlu = def.hard > 1 || (def.map || []).join('').search(/[XY]/) >= 0;
   show('game');
   $('lvlName').textContent = (usta ? 'Usta Turu ' + (S.usta + 1) : 'Bölüm ' + n) + (def.hard ? (def.hard > 1 ? ' · Çok Zor' : ' · Zor') : '');
   $('goals').innerHTML = game.goals.map(function (g, i) { return '<div class="goal" id="goal' + i + '">' + art(goalArt(g)) + '<b>' + g.left + '</b></div>'; }).join('');
@@ -681,6 +682,16 @@ function matRow(m) {
   var h = Object.keys(MAT_NAMES).filter(function (k) { return m[k]; }).map(function (k) { return '<span><img src="img/m_' + k + '.webp" alt="" onerror="this.style.display=\'none\'">' + MAT_NAMES[k] + ' +' + m[k] + '</span>'; }).join('');
   return h ? '<div class="mats">' + h + '</div>' : '';
 }
+/* O an hangi müzik çalmalı: konuşma > bölük, ordu ve diğer sayfalar > gezinti > oyun > ana ekran (ezgiler sfx.js'te) */
+function musicScene() {
+  if (dlg) return dlg.ciddi ? 'tarih' : 'sohbet' + (dlg.lines[0].text.length % 2 ? '' : '2');
+  var v = root.Social && Social._kit && Social._kit.view();
+  if (v) return v.club ? 'boluk' : v.army ? 'ordu' : 'gezi';
+  if (gal || $('sheet').classList.contains('on')) return 'gezi';
+  if (screen !== 'home' && G) return G.zorlu ? 'buyuk' : 'oyun' + Math.floor((G.n - 1) / 10) % 4;
+  return '';
+}
+Sfx.scene(musicScene);
 function refresh() { if (screen === 'home' && !cine) renderHome(); }
 function initSocial() {
   var api = {
@@ -924,7 +935,7 @@ function boot() {
 }
 var UI = {
   ready: false,
-  get save() { return S; },
+  get save() { return S; }, scene: musicScene,
   get game() { return G && G.game; },
   get over() { return !!(G && G.over); },
   get screen() { return screen; },

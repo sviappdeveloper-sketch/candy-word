@@ -95,38 +95,73 @@ var SOUNDS = {
 
 /* piyanonun altı notası */
 [0, 2, 4, 5, 7, 9].forEach(function (d, i) { SOUNDS['note' + i] = function (t) { var f = 261.63 * Math.pow(2, d / 12); tone(f, t, .9, .28, 'triangle'); tone(f * 2, t, .5, .1, 'sine'); tone(f * 3, t, .25, .04, 'sine'); }; });
-var MELODY = [
-  4, -1, 5, 4, 2, -1, 1, 2, 0, -1, -1, -1, 2, 4, 5, 6,
-  7, -1, 6, 5, 4, -1, 5, 4, 2, -1, -1, -1, -1, -1, -1, -1,
-  7, -1, 8, 7, 6, 5, 4, -1, 5, -1, 4, 2, 1, -1, 2, -1,
-  4, 2, 1, 2, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-/* İkinci ezgi: her on bölümde bir sırayla; daha akıcı, majör tonda bir vals */
-var MELODY2 = [
-  0, -1, 4, 7, -1, 9, 7, -1, 4, 5, -1, 4, 2, -1, -1, -1,
-  2, -1, 5, 9, -1, 11, 9, -1, 5, 7, -1, 5, 4, -1, -1, -1,
-  4, -1, 7, 12, -1, 11, 9, -1, 7, 9, -1, 7, 5, -1, 4, -1,
-  2, -1, 4, 5, -1, 2, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-var MAJOR = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21];
-var theme = 0;
+/* ---------------- Müzik ----------------
+   Her sahnenin kendi ezgisi vardır. Hepsi 64 adımdır; harf dizisi: sayı = gamdaki derece, '.' = sus.
+   gam, kök (Hz), adım süresi, çalgı (tel, ney, kutu, kisa), bas kökleri (16 adımda bir), bas düzeni ve vurmalı (D düm, t tek). */
+var GAM = { hicaz: SCALE, major: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21], nihavend: [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19, 20], ussak: [0, 1.5, 3, 5, 7, 8, 10, 12, 13.5, 15, 17, 19, 20], penta: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28] };
+function ez(x) { return x.split(/\s+/).map(function (n) { return n === '.' ? -1 : +n; }); }
+var SARKI = {
+  /* ana ekran: kışlanın üç hâli */
+  ev0: { gam: 'hicaz', kok: 293.66, adim: .34, ses: .5, bas: [0, 0, 3, 0], duzen: 'B...5...', mel: ez('4 . 5 4 2 . 1 2 0 . . . 2 4 5 6 7 . 6 5 4 . 5 4 2 . . . . . . . 7 . 8 7 6 5 4 . 5 . 4 2 1 . 2 . 4 2 1 2 0 . . . . . . . . . . .') },
+  ev1: { gam: 'major', kok: 261.63, adim: .27, ses: .42, bas: [0, 3, 1, 4], duzen: 'B.5.5.B.5.5.B.5.', mel: ez('0 . 4 7 . 9 7 . 4 5 . 4 2 . . . 2 . 5 9 . 11 9 . 5 7 . 5 4 . . . 4 . 7 12 . 11 9 . 7 9 . 7 5 . 4 . 2 . 4 5 . 2 0 . . . . . . . . .') },
+  ev2: { gam: 'nihavend', kok: 293.66, adim: .31, ses: .45, bas: [0, 5, 3, 4], duzen: 'B...5.8.', mel: ez('4 . . 5 4 . 2 . 0 . 2 . 4 . . . 5 . . 7 5 . 4 . 2 . 4 . 5 . . . 7 . . 9 8 . 7 . 5 . 7 . 3 . . . 4 . 5 4 2 . 1 . 0 . . . . . . .') },
+  /* bölümler: her on bölümde değişir, darbukalı ve hareketli */
+  oyun0: { gam: 'hicaz', kok: 293.66, adim: .2, ses: .42, bas: [0, 3, 1, 0], duzen: 'B..5..B.', vur: 'D.tDt.t.', mel: ez('0 . 2 4 5 4 2 . 4 . 5 7 . 5 4 . 5 . 7 8 7 5 4 . 5 4 2 4 5 . . . 4 . 5 4 2 1 2 . 1 . 2 4 . 2 1 . 2 4 2 1 0 . 1 . 0 . 0 . 0 . . .') },
+  oyun1: { gam: 'major', kok: 293.66, adim: .19, ses: .4, bas: [0, 5, 3, 4], duzen: 'B.5.B.5.', vur: 'D.t.D.tt', mel: ez('4 4 . 5 7 . 5 4 2 . 4 . 0 . . . 5 5 . 7 9 . 7 5 4 . 5 . 2 . . . 3 . 5 7 9 . 7 . 5 . 3 . 5 . 7 . 8 . 6 4 6 . 4 . 7 . 4 . 7 . . .') },
+  oyun2: { gam: 'ussak', kok: 261.63, adim: .21, ses: .44, bas: [0, 0, 3, 0], duzen: 'B...5.B.', vur: 'D.t.t.D.t.', olcu: 10, mel: ez('0 . 1 2 . 3 4 . 3 2 . 3 4 . . . 4 . 5 6 . 7 6 . 5 4 . 5 4 . . . 7 . 6 5 . 6 5 . 4 3 . 4 5 . 3 . 4 3 2 . 3 2 1 . 0 . . . 0 . . .') },
+  oyun3: { gam: 'penta', kok: 261.63, adim: .2, ses: .4, calgi: 'kutu', bas: [0, 3, 1, 4], duzen: 'B...8...', vur: '..t...t.', mel: ez('5 . 4 . 3 . 4 5 . 3 . 2 0 . . . 7 . 6 . 5 . 6 7 . 5 . 4 3 . . . 6 . 5 . 6 7 8 . 7 . 6 . 5 . 4 . 7 . 5 . 4 . 3 . 5 . . . 0 . . .') },
+  /* büyük iş */
+  buyuk: { gam: 'hicaz', kok: 220, adim: .17, ses: .46, bas: [0, 0, 1, 0], duzen: 'B.B.B.BB', vur: 'D..DD.t.D..DD.tt', mel: ez('0 . . 1 0 . 4 . . . 5 4 2 . 1 . 0 . . 1 2 . 4 . 7 . 5 . 4 . . . 5 . . 7 8 . 7 . 5 . 4 . 5 . . . 4 . 2 . 1 . 2 . 1 . 0 . . . . .') },
+  /* Salih ile Muaz: seyrek, şakacı, kısık */
+  sohbet: { gam: 'major', kok: 392, adim: .24, ses: .55, calgi: 'kisa', bas: [0, 3, 4, 0], duzen: 'B...5...', vur: '......t.', mel: ez('0 . . 2 . . 4 . . . 2 . . . . . 3 . . 5 . . 4 . . . 2 . 1 . . . 4 . . 6 . . 7 . . . 6 4 . . . . 7 . 4 . 2 . 1 . 0 . . . 0 0 . .') },
+  sohbet2: { gam: 'ussak', kok: 349.23, adim: .26, ses: .55, calgi: 'kisa', bas: [0, 3, 0, 4], duzen: 'B.....5.', vur: '....t...', mel: ez('4 . 3 . 2 . 3 . 4 . . . . . . . 5 . 4 . 3 . 4 . 2 . . . . . . . 7 . . 6 5 . 4 . 5 . 4 . . . . . 4 3 2 . 3 . 1 . 0 . . . . . . .') },
+  /* gerçek tarih sahneleri: ağırbaşlı, vurmalısız */
+  tarih: { gam: 'ussak', kok: 293.66, adim: .5, ses: .2, calgi: 'ney', bas: [0, 0, 3, 0], duzen: 'B.......', mel: ez('4 . . 3 . . 2 . 3 . . . . . . . 4 . 5 . 6 . 5 . 4 . . . . . . . 7 . . 6 . 5 . . 4 . 3 . 4 . . . 3 . 2 . 1 . . . 0 . . . . . . .') },
+  /* bölük */
+  boluk: { gam: 'major', kok: 261.63, adim: .24, ses: .4, bas: [0, 3, 4, 0], duzen: 'B.5.B.5.', vur: 'D...t...', mel: ez('0 0 2 4 . 4 5 . 4 . 2 . 4 . . . 3 3 5 7 . 7 8 . 7 . 5 . 3 . . . 4 4 6 8 . 8 9 . 8 . 6 . 4 . . . 7 . 5 . 4 . 2 . 0 . 0 . 0 . . .') },
+  /* orduya hazırlık: yürüyüş */
+  ordu: { gam: 'nihavend', kok: 261.63, adim: .23, ses: .44, bas: [0, 0, 3, 4], duzen: 'B...B.5.', vur: 'D..tD.t.D.D.t.tt', mel: ez('0 . 0 2 4 . 4 . 5 . 4 . 2 . . . 4 . 4 5 7 . 7 . 8 . 7 . 5 . . . 9 . 8 7 8 . 7 5 7 . 5 4 5 . . . 4 . 5 4 3 . 2 1 0 . 0 . 0 . . .') },
+  /* gezinti: galeri, harita, görev ve koleksiyon sayfaları */
+  gezi: { gam: 'penta', kok: 293.66, adim: .33, ses: .45, calgi: 'kutu', bas: [0, 4, 3, 0], duzen: 'B...5...', mel: ez('5 . 7 . 6 . 4 . 5 . . . 3 . . . 4 . 6 . 5 . 3 . 4 . . . 2 . . . 5 . 7 . 9 . 8 . 7 . 5 . 6 . . . 4 . 3 . 2 . 3 . 0 . . . . . . .') }
+};
+function nota(calgi, f, t, v, bus) {
+  if (calgi === 'kutu') { tone(f * 2, t, .7, v * .5, 'sine', null, bus); tone(f * 5.5, t, .12, v * .08, 'sine', null, bus); return; }
+  if (calgi === 'ney') {
+    var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), d = 1.25;
+    o.type = 'sine'; o.frequency.value = f; o2.type = 'triangle'; o2.frequency.value = f; g2.gain.value = .25; l.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .008, t + .7); l.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .16); g.gain.setValueAtTime(v, t + d - .45); g.gain.linearRampToValueAtTime(.0001, t + d);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus); [o, o2, l].forEach(function (x) { x.start(t); x.stop(t + d + .02); }); return;
+  }
+  var s = ac.createBufferSource(), k = ac.createGain(); s.buffer = pluck(f); k.gain.setValueAtTime(v, t); if (calgi === 'kisa') { k.gain.setValueAtTime(v, t + .16); k.gain.exponentialRampToValueAtTime(.0001, t + .42); }
+  s.connect(k); k.connect(bus); if (calgi !== 'kisa') k.connect(sEcho); s.start(t); if (calgi === 'kisa') s.stop(t + .44);
+}
+function vurus(c, t, bus) {
+  if (c === 'D') { tone(118, t, .2, .5, 'sine', 62, bus); return; }
+  var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 1.6; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.0001, t + .06); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t + .08);
+}
+/* Sahne: ui.js sorulunca adını söyler. Değişince eski ezgi kısılır, yenisi girer; dönünce kaldığı yerden sürer. */
+var theme = 0, sahne = null, calan = '', sBus = null, sEcho = null, yer = {};
+function gec(ad) {
+  var t = ac.currentTime;
+  if (calan) yer[calan] = step - step % 16;
+  if (sBus) { [sBus, sEcho].forEach(function (b) { b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + .45); }); (function (a, b) { setTimeout(function () { a.disconnect(); b.disconnect(); }, 900); })(sBus, sEcho); }
+  sBus = ac.createGain(); sBus.connect(musicBus); sEcho = ac.createGain(); sEcho.connect(echo);
+  sBus.gain.setValueAtTime(calan ? 0 : 1, t); sBus.gain.linearRampToValueAtTime(1, t + .5);
+  nextT = t + (calan ? .3 : .08); step = yer[ad] || 0; calan = ad;
+}
 function schedule() {
   if (!ac || !cfg.music || hidden) return;
+  var ad = 'ev' + theme; try { if (sahne) ad = sahne() || ad; } catch (e) {}
+  if (!SARKI[ad]) ad = 'ev0';
+  if (ad !== calan) gec(ad);
   if (nextT < ac.currentTime) nextT = ac.currentTime + .08;
+  var s = SARKI[ad], g = GAM[s.gam], f = function (d, k) { return k * Math.pow(2, g[d] / 12); };
   while (nextT < ac.currentTime + .5) {
-    if (!theme) {
-      var i = step % MELODY.length, n = MELODY[i];
-      if (n >= 0) string(hz(n), nextT, .5, musicBus, true);
-      if (i % 8 === 0) string(hz(i % 32 === 16 ? 3 : 0, 146.83), nextT, .55, musicBus);
-      if (i % 8 === 4) string(hz(4, 146.83), nextT + .01, .3, musicBus);
-      nextT += .34;
-    } else {
-      var j = step % MELODY2.length, m = MELODY2[j], f = function (d, base) { return base * Math.pow(2, MAJOR[d] / 12); };
-      if (m >= 0) string(f(m, 261.63), nextT, .42, musicBus, true);
-      var root0 = [0, 3, 1, 4][(j / 16) | 0];
-      if (j % 6 === 0) string(f(root0, 130.81), nextT, .55, musicBus);
-      else if (j % 2 === 0) string(f(root0 + 4, 130.81), nextT, .2, musicBus);
-      nextT += .27;
-    }
-    step++;
+    var i = step % 64, m = s.mel[i], b = s.duzen.charAt(i % s.duzen.length), r = s.bas[(i / 16) | 0], kb = s.kok > 230 ? s.kok / 2 : s.kok;
+    if (m >= 0) nota(s.calgi, f(m, s.kok), nextT, s.ses, sBus);
+    if (b !== '.') nota(s.calgi === 'kisa' ? 'kisa' : 'tel', b === 'B' ? f(r, kb) : f(Math.min(12, r + (b === '5' ? 4 : 7)), kb), nextT, b === 'B' ? s.ses * 1.1 : s.ses * .5, sBus);
+    if (s.vur) { var c = s.vur.charAt(step % s.vur.length); if (c !== '.') vurus(c, nextT, sBus); }
+    nextT += s.adim; step++;
   }
 }
 var Sfx = {
@@ -147,7 +182,10 @@ var Sfx = {
     if (name === 'bomb') Sfx.vibrate(35); else if (name === 'orb') Sfx.vibrate([20, 30, 40]); else if (name === 'bad') Sfx.vibrate(15);
   },
   depth: function (n) { depth = n; },
-  theme: function (n) { if (n === undefined) return theme; if ((n % 2) !== theme) { theme = n % 2; step = 0; } return theme; },
+  theme: function (n) { if (n !== undefined) theme = n % 3; return theme; },
+  /* f() o anki sahnenin adını döndürür */
+  scene: function (f) { sahne = f; },
+  get playing() { return calan; }, songs: SARKI,
   gem: function (delayMs) {
     if (!ac || !cfg.sfx || hidden) return;
     var t = ac.currentTime + (delayMs || 0) / 1000 + .005;

@@ -99,6 +99,10 @@ def main():
         pg.evaluate("Dialog.reset(); Dialog.play('intro', null, {clear: true})")
         pg.click('#dlgSkip')
 
+        muzik = pg.evaluate("""() => { const r = {}, T = UI.scene; Dialog.reset(); r.ev = T(); Dialog.play(['S:idle|Selam'], null, {}); r.konus = T(); Dialog.reset(); Dialog.play(['S:idle|Selam'], null, {ciddi: true}); r.tarih = T(); Dialog.reset();
+          Social.homeButtons().filter(b => b.key === 'quests')[0].open(); r.gorev = T(); Social.back(); r.adimlar = Object.values(Sfx.songs).every(s => s.mel.length === 64 && s.mel.every(n => n < 13)); return r; }""")
+        check('her alanın müziği ayrı', muzik['ev'] == '' and muzik['konus'].startswith('sohbet') and muzik['tarih'] == 'tarih' and muzik['gorev'] == 'gezi' and muzik['adimlar'], muzik)
+
         # 1. bölümü gerçek fare kaydırmalarıyla kazan (ipucu hamleleriyle kazanılan bir tohum seçilir)
         seed = pg.evaluate('''(()=>{for(var s=1;s<300;s++){var g=Core.create(LEVELS[0],s,{});
             for(var i=0;i<40&&g.state==="play";i++){var h=g.hint(); h.shape==="tap"?g.tap(h.a):g.swap(h.a,h.b);}
