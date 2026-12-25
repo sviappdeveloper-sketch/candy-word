@@ -75,7 +75,7 @@ var DIALOGS = {
     ['M:angry|Taşlar bana bakıp gülüyor komutanım!', 'S:laugh|Sana değil, şapkana.'],
     ['S:think|Güçlü taşı sona saklamayın, erken vurun.', 'M:shy|Ben tatlıyı da sona saklarım, hep kedi yer.'],
     ['M:sleepy|Bir mola versek mi komutanım?', 'S:explain|Bir nefeslik. Sonra kaldığımız yerden.']],
-  /* İkinci tur: chat ile aynı sırada; aynı şaka tekrarlanmaz, geçen sefer olana gönderme yapılır */
+  /* chat ile aynı sırada: o sahneler duyulduktan sonra gelir, geçen sefer olana gönderme yapar */
   again: [
     ['M:serve|Komutanım, çay demledim. Bu sefer kaşığı baştan çıkardım.', 'S:doubt|Geçen seferki kaşık duruyor mu?', 'M:shy|Yarısı duruyor.'],
     ['M:serve|Geçen “açık çay” dedim, kızdınız. Bugün hiç çay koymadım.', 'S:shocked|Bu yalnız sıcak su Muaz!', 'M:proud|En açığı bu komutanım.'],
@@ -136,9 +136,6 @@ var DIALOGS = {
     ['M:proud|Başardınız! Bu kez masanın üstündeydim.', 'S:doubt|Neden üstünde?', 'M:shy|Altında kedi vardı.'],
     ['M:laugh|Memlekete bunu da yazıyorum komutanım!', 'S:smirk|Geçenkinde kimin adını yazdın?', 'M:aside|Mürekkep oraya damlamış.'],
     ['S:proud|Bir büyük iş daha bitti. Elinize sağlık.', 'M:grin|“Hiç korkmadım” demiyorum artık, inanmıyorsunuz.']],
-  /* üçüncü tur ve sonrası: eski sohbet, daha önce anlatıldığını bilen bir giriş ve kapanışla döner */
-  replayOpen: ['M:think|Komutanım, bunu daha önce anlatmış mıydım?', 'S:smirk|Yine o hikâyeyi anlatacaksın, yüzünden belli Muaz.', 'M:grin|Komutanım, eski bir latifemiz vardı, tozunu aldım.', 'S:eyeroll|Dur, bu konuşmayı yapmıştık biz.', 'M:shy|Aynısı yine başıma geldi komutanım, inanmayacaksınız.', 'M:laugh|Çok sevilen bir hikâyem var, istek üzerine geliyor!'],
-  replayClose: ['S:laugh|Her anlatışında biraz daha uzuyor bu.', 'M:shy|Geçen sefer daha çok gülmüştünüz komutanım.', 'S:wink|Sonunu biliyordum ama yine dinledim.', 'M:proud|Bir dahakine kediyi de katacağım.', 'S:eyeroll|Bunu kedi bile ezberledi Muaz.'],
   chat: [
     ['M:serve|Komutanım, çay demledim.', 'S:cringe|Muaz, bu çayda kaşık ayakta duruyor.', 'M:wink|Uykunuz açılsın diye.', 'S:sleepy|Açıldı. Haftaya kadar.'],
     ['M:serve|Bugün çayı açık yaptım.', 'S:shocked|Bu mu açık? Koyusu nerede saklanıyor?'],

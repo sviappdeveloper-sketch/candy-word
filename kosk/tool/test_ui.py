@@ -68,7 +68,7 @@ def main():
             pg.evaluate("w => { UI.save; Dialog.reset(); Dialog.play([{who: w, mood: 'idle', text: 'Deneme'}], null, {clear: true}); }", who)
             check(who + ' konuşurken yazı kutusu görünür', pg.is_visible('#dlgPanel') and pg.is_visible('#dlgText') and pg.is_visible('#dlgName'))
         yuz = pg.evaluate("""async () => {
-          const D = DIALOGS, L = [].concat(D.intro, ...Object.values(D.elements), ...D.places, ...D.bossPre, ...D.bossPost, ...D.lose, ...D.chat, ...D.again, ...D.loseAgain, ...D.bossPreAgain, ...D.bossPostAgain, D.replayOpen, D.replayClose);
+          const D = DIALOGS, L = [].concat(D.intro, ...Object.values(D.elements), ...D.places, ...D.bossPre, ...D.bossPost, ...D.lose, ...D.chat, ...D.again, ...D.loseAgain, ...D.bossPreAgain, ...D.bossPostAgain, ...Object.values(D.yeni).flat());
           const bad = L.filter(l => !/^[SM]:[a-z]+\\|/.test(l) || D.moods.indexOf(l.slice(2, l.indexOf('|'))) < 0);
           const used = w => new Set(L.filter(l => l[0] === w).map(l => l.slice(2, l.indexOf('|')))).size;
           const miss = [];
@@ -86,11 +86,21 @@ def main():
         check('gizem: replikler, buluntular ve el görselleri tam', not gizem['bad'] and not gizem['miss'] and gizem['artOk'] and gizem['finds'] >= 30 and gizem['talks'] == 42, gizem)
         sinir = pg.evaluate("""() => { const r = []; for (let k = 0; k < 5; k++) { Dialog.reset(); document.querySelector('.salih').click(); r.push(document.getElementById('dlgMore').textContent === 'Tamam'); } Dialog.reset(); return r; }""")
         check('sohbet iki muhabbetten sonra tek cümleye iner', sinir == [False, False, True, True, True], sinir)
-        saka = pg.evaluate("""() => { const D = DIALOGS, n = D.chat.length, eski = JSON.stringify([UI.save.deck, UI.save.talk, UI.save.truth2, UI.save.tasks]), al = () => { let x; const p = Dialog.play; Dialog.play = l => { x = JSON.stringify(l); }; UI.save.talk = {t: UI.save.tasks, n: 0, told: 1}; document.querySelector('.salih').click(); Dialog.play = p; return x; };
-          Dialog.reset(); UI.save.deck = {}; const r = []; for (let i = 0; i < 3 * n; i++) r.push(al());
-          const t1 = new Set(r.slice(0, n)), t2 = new Set(r.slice(n, 2 * n)), e = JSON.parse(eski); UI.save.deck = e[0]; UI.save.talk = e[1];
-          return [D.again.length === n, t1.size === n, t2.size === n && [...t2].every(x => !t1.has(x)), r.slice(2 * n).every(x => { const l = JSON.parse(x); return D.replayOpen.includes(l[0]) && D.replayClose.includes(l[l.length - 1]); }), D.again.concat(D.loseAgain, D.bossPreAgain, D.bossPostAgain).flat().filter(x => x.split('|')[1].length > 90)]; }""")
-        check('şakalar tur bitmeden dönmez, dönünce göndermeli gelir', saka == [True, True, True, True, []], saka)
+        saka = pg.evaluate("""() => { const D = DIALOGS, U = UI.save, eski = JSON.stringify([U.duy, U.talk, U.homeTold]), al = () => { let x = null; const p = Dialog.play; Dialog.play = l => { x = l && JSON.stringify(l); }; document.querySelector('.salih').click(); Dialog.play = p; return x; };
+          Dialog.reset(); U.duy = {}; const n = D.yeni.chat.length + D.chat.length + D.again.length, r = [], w = []; let son;
+          for (let i = 0; i < n; i++) { U.talk = {t: U.tasks, n: 0, told: 1}; r.push(al()); }
+          const yeniOnce = r.slice(0, D.yeni.chat.length).every(x => D.yeni.chat.some(c => JSON.stringify(c) === x));
+          U.homeTold = -1; const m = STORY.wait.length + STORY.waitYeni.length + 1; for (let i = 0; i < m; i++) w.push(al());
+          son = [al(), al()]; document.getElementById('toast').className = '';
+          const e = JSON.parse(eski); U.duy = e[0]; U.talk = e[1]; U.homeTold = e[2];
+          const tek = new Set([].concat(D.yeni.chat, D.chat, D.again, D.yeni.lose, D.lose, D.loseAgain, D.bossPre, D.yeni.bossPre, D.bossPreAgain, D.bossPost, D.yeni.bossPost, D.bossPostAgain).map(x => JSON.stringify(x))).size;
+          return { n, tek, farkli: new Set(r).size === n && !r.includes(null), yeniOnce, w: new Set(w).size === m && !w.includes(null), son }; }""")
+        check('hiçbir sohbet ve söz ikinci kez gelmez, bitince susarlar', saka['farkli'] and saka['yeniOnce'] and saka['w'] and saka['son'] == [None, None] and saka['n'] >= 190, saka)
+        sir = pg.evaluate("""() => { const U = UI.save, e = [U.level, U.sir, U.seen.intro, U.usta], r = []; U.seen.intro = 1; const git = (l, u) => { Dialog.reset(); U.level = l; U.usta = u || 0; UI.goHome(); const t = (document.querySelector('#dlgArt .ribbon') || {}).textContent || ''; r.push(Dialog.active && t.startsWith('Sır') ? t : ''); Dialog.reset(); };
+          U.sir = 0; git(50); git(51); git(52); git(101); git(201); git(201); git(201); git(201, 50);
+          const son = STORY.truths.length; U.sir = son; git(201, 5000); [U.level, U.sir, U.seen.intro, U.usta] = e; U.talk = null; UI.goHome(true);
+          return { r, son, eyup: STORY.truths.every(t => t.src.includes('TDV') && t.lines.length === 8) }; }""")
+        check('her 50 bölümde bir sır, hepsi kaynaklı', sir['r'] == ['', 'Sır 1', '', 'Sır 2', 'Sır 3', 'Sır 4', '', 'Sır 5', ''] and sir['eyup'] and sir['son'] == 10, sir)
         check('ana ekranda konuşma balonu yok', pg.evaluate("!document.querySelector('.speech')"))
         oto = pg.evaluate("""() => { UI.save.talk = null; UI.goHome(); const p = document.getElementById('dlgPanel').getBoundingClientRect(), b = document.getElementById('playBtn'), r = b.getBoundingClientRect();
           const o = { on: Dialog.active, kapali: b.disabled, ust: p.top <= r.top && p.bottom >= r.bottom && p.left <= r.left && p.right >= r.right };
@@ -163,7 +173,7 @@ def main():
         check('+5 hamle satın alma', pg.evaluate('UI.game.moves===5 && UI.game.state==="play"'))
         pg.evaluate('UI.goHome(true)')
 
-        KAYIT = 'JSON.stringify(Object.assign({}, UI.save, { talk: 0, chat: 0, deck: 0 }))'
+        KAYIT = 'JSON.stringify(Object.assign({}, UI.save, { talk: 0, chat: 0, duy: 0, homeTold: 0 }))'
         before = pg.evaluate(KAYIT)
         pg.reload()
         pg.wait_for_function('window.UI && UI.ready')

@@ -356,7 +356,11 @@ function saveProfile(name, emblem) {
 }
 function newCode() { var c = '', a = 'ABCDEFGHJKLMNPRSTUVYZ23456789'; while (c.length < 6) c += a.charAt(Math.floor(Math.random() * a.length)); return c; }
 function memberDoc(role) { return { name: me.name, emblem: me.emblem, role: role, week: week(), wins: 0, joinedAt: A.ts }; }
+/* Bölük kurma şartı (kullanıcı: şimdilik 25 bölüm, sonra kademeli artacak). Katılmak herkese açıktır. */
+var KURMA = 25;
+function won() { var s = K.ctx.save || {}; return Math.max(0, K.int(s.level) - 1) + K.int(s.usta); }
 function createClub(name, desc, emblem, openJoin) {
+  if (won() < KURMA) { K.toast('Bölük kurmak için ' + KURMA + ' bölüm kazanın'); return; }
   name = clean(name); desc = clean(desc);
   var bad = problem(name, 3, 20) || (desc ? problem(desc, 1, 80) : '');
   if (bad) { K.toast(bad); return; }
@@ -671,7 +675,7 @@ function find(body) {
     box.textContent = '';
     if (!data.find) { add(box, h('p', 'so-note', 'Yükleniyor…')); return; }
     var f = lower(q.value.trim()), list = data.find.filter(function (c) { return !f || lower(c.name).indexOf(f) >= 0; });
-    if (!list.length) add(box, h('p', 'so-note', f ? 'Bu adda bölük bulunamadı.' : 'Henüz bölük yok. İlkini siz kurun.'));
+    if (!list.length) add(box, h('p', 'so-note', f ? 'Bu adda bölük bulunamadı.' : won() < KURMA ? 'Henüz bölük yok. ' + KURMA + ' bölüm kazanan bölük kurabilir.' : 'Henüz bölük yok. İlkini siz kurun.'));
     list.forEach(function (c) { add(box, clubRow(c, btn(c.open ? 'Katıl' : 'İste', 'primary', function () { run(function () { return apply(c); }); }, K.int(c.count) >= MAX))); });
   }
   q.addEventListener('input', function () { data.q = q.value; fill(); });
@@ -684,6 +688,10 @@ function find(body) {
   add(body, [q, box]); fill();
 }
 function createForm(body, foot) {
+  if (won() < KURMA) {
+    note(body, 'Bölük kurma kilitli', 'Bölük kurmak için ' + KURMA + ' bölüm kazanmanız gerekir. Şu ana kadar: ' + won() + ' / ' + KURMA + '. O zamana dek bir bölüğe katılabilirsiniz.', btn('Bölüklere bak', 'primary', function () { K.view().tab = 'find'; loadTab('find'); K.draw(); }));
+    return;
+  }
   var pick = 0, openJoin = true, name = field('Bölük adı', 20), desc = field('Kısa açıklama (isteğe bağlı)', 80);
   var mode = btn('Herkese açık', 'alt wide', function (b) { openJoin = !openJoin; b.textContent = openJoin ? 'Herkese açık' : 'Onay gerekli'; });
   add(body, h('div', 'so-box', h('h3', '', 'Yeni bölük'), name, desc, mode, h('h3', '', 'Bölük amblemi'), picker(0, function (i) { pick = i; })));

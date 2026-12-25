@@ -114,7 +114,7 @@ var GIFTS = [{ coins: 50 }, { hammer: 1 }, { coins: 80 }, { arrow: 1 }, { rowbla
 
 /* ---------------- Kayıt ---------------- */
 function fresh() {
-  return { relics: 0, relicAt: {}, relicScene: 0, v: 1, level: 1, stars: 0, coins: 300, lives: 5, lifeAt: 0, tasks: 0, streak: 0,
+  return { sir: 0, relics: 0, relicAt: {}, relicScene: 0, v: 1, level: 1, stars: 0, coins: 300, lives: 5, lifeAt: 0, tasks: 0, streak: 0,
     inv: { hammer: 2, glove: 2, rowblast: 2, shuffle: 2, arrow: 2, bomb: 2, orb: 1 },
     chests: {}, usta: 0, lossRun: 0, chat: [], daily: { last: '', i: 0 }, set: { music: true, sfx: true, vib: true }, seen: {} };
 }
@@ -251,6 +251,7 @@ function goHome(quiet) { if (G && G.over) adBreak(); closeGallery(); closeModal(
 function homeTalk() {
   if (!S.seen.intro) { S.seen.intro = 1; save(); Dialog.play('intro', null, { clear: true }); return; }
   if (root.Army && Army.pending && Army.pending()) { Army.homeButton().open(); return; } /* Muaz'ın terfi töreni */
+  if (sirScene()) return;
   relicScene(); if (!dlg) chatter(true); }
 
 /* ---------------- Onarım ---------------- */
@@ -293,8 +294,7 @@ function restore(i) {
       var end = function () { cine = false; $('home').classList.remove('cine'); bg.removeAttribute('data-room'); renderHome(); };
       var find = STORY.finds[i], after = function () {
         if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () {
-          if (S.tasks < TASKS.length) { roomDone(t.room, end); return; }
-          playTruth(0, function () { playTruth(2, function () { roomDone(t.room, end); }); });
+          roomDone(t.room, end);
         }, { clear: true });
         else end();
       };
@@ -618,7 +618,7 @@ function win(g) {
   S.coins += coins; S.stars += stars; S.streak = Math.min(3, S.streak + 1);
   if (g.usta) S.usta++; else if (g.n === S.level) S.level++;
   if (firstChest) S.chests[ck] = 1;
-  var ts = talkState(); ts.n = Math.max(0, ts.n - 1);
+  var ts = talkState(); if (num % 2 === 0) ts.n = Math.max(0, ts.n - 1);
   var reward = firstChest ? chestReward(num) : null;
   if (reward) give(reward);
   save();
@@ -736,19 +736,26 @@ function relicScene() {
 /* ---------------- Sır Defteri ---------------- */
 var LALE = { 13: 1, 25: 1, 30: 2, 34: 1, 38: 1 };
 function findList() { return Object.keys(STORY.finds).map(Number).sort(function (a, b) { return a - b; }); }
-function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length + (S.tasks >= TASKS.length ? STORY.truths.length : 0) + S.relics; }
+function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length + S.sir + S.relics; }
+/* Her SIR_ARA bölümde bir sır açılır (Usta Turu da sayılır); birikmiş olanlar ana ekrana her gelişte birer birer anlatılır */
+var SIR_ARA = 50;
+function sirDue() { return Math.min(STORY.truths.length, Math.floor((S.level - 1 + S.usta) / SIR_ARA)); }
+function sirScene() {
+  if (screen !== 'home' || cine || dlg || S.sir >= sirDue()) return false;
+  S.sir++; save(); playTruth(S.sir - 1); return true;
+}
 function playTruth(k, done) {
   var g = STORY.truths[k]; Sfx.play('star');
-  Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Gerçek Tarih', hold: g.art, ciddi: true });
+  Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Sır ' + (k + 1), hold: g.art, ciddi: true });
 }
 function openSecrets() {
-  var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0, end = S.tasks >= TASKS.length;
+  var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0;
   L.forEach(function (i) { if (i < S.tasks) lale += LALE[i] || 0; });
   S.sirSeen = foundCount(); save();
   $('sheetBody').innerHTML = '<button class="x" id="sheetX">&times;</button><h2>Sır Defteri</h2><p class="progt">' + n + ' / ' + L.length + ' buluntu · ' + lale + ' / 7 lale</p><div class="lale7">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<img src="img/s_lale.webp" alt=""' + (k < lale ? '' : ' class="no"') + '>'; }).join('') + '</div><div class="sir">' +
     L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? '<button data-f="' + i + '"><img src="img/s_' + f.art + '.webp" alt="">' + f.title + '</button>' : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div><h2 class="gt">Tahtadan Çıkanlar</h2><p class="progt">' + S.relics + ' / ' + RELICS.length + ' eşya</p>' + STORY.relics.map(function (s, k) {
-      return '<p class="say4">' + s.name + '</p><div class="sir">' + s.items.map(function (x, j) { var i = k * 6 + j; return i < S.relics ? '<button data-r="' + i + '"><img src="img/s_' + x[0] + '.webp" alt="">' + x[1] + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>'; }).join('') + '<h2 class="gt">Gerçek Tarih</h2><p class="progt">' + (end ? 'Bunlar kurgu değil; kaynağı olan bilgiler.' : 'Hikâyenin sonunda açılır.') + '</p><div class="sir">' +
-    STORY.truths.map(function (g, k) { return end ? '<button data-g="' + k + '"><img src="img/s_' + g.art + '.webp" alt="">' + g.title + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>';
+      return '<p class="say4">' + s.name + '</p><div class="sir">' + s.items.map(function (x, j) { var i = k * 6 + j; return i < S.relics ? '<button data-r="' + i + '"><img src="img/s_' + x[0] + '.webp" alt="">' + x[1] + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>'; }).join('') + '<h2 class="gt">Ebu Eyyub el-Ensari’nin İzinde</h2><p class="progt">Her ' + SIR_ARA + ' bölümde bir sır açılır. Bunlar kurgu değil; kaynağı olan bilgiler.</p><div class="sir">' +
+    STORY.truths.map(function (g, k) { return k < S.sir ? '<button data-g="' + k + '"><img src="img/s_' + g.art + '.webp" alt="">' + g.title + '</button>' : '<button class="no" disabled><b>?</b>Bölüm ' + (k + 1) * SIR_ARA + '</button>'; }).join('') + '</div>';
   $('sheet').classList.add('on');
   on($('sheetX'), closeSheet);
   Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-r]'), function (b) { on(b, function () {
@@ -774,22 +781,37 @@ function parseLine(l) {
   var i = l.indexOf('|'), tag = l.slice(0, i);
   return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === ':' ? tag.slice(2) : tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
 }
-/* Şaka destesi: bir turdaki sözlerin hepsi bitmeden hiçbiri dönmez, tur ve kullanılanlar kayıtta kalır.
-   2. tur geçmişe gönderme yapan yeni şakalardır (again, loseAgain...); sonrasında eski sohbet "bunu anlatmıştık" giriş ve kapanışıyla gelir. */
-function deal(name, n) {
-  if (!S.deck || typeof S.deck !== 'object') S.deck = {};
-  var d = S.deck[name] = S.deck[name] || { r: 0, u: [] }, size = typeof n === 'function' ? n(d.r) : n, prev;
-  if (d.u.length >= size) { prev = d.u[d.u.length - 1]; d.r++; d.u = []; size = typeof n === 'function' ? n(d.r) : n; }
-  var free = []; for (var i = 0; i < size; i++) if (d.u.indexOf(i) < 0 && (i !== prev || size < 2)) free.push(i);
-  i = free[Math.floor(Math.random() * free.length)]; d.u.push(i); save();
-  return { i: i, r: d.r };
+/* Duyulan söz BİR DAHA GELMEZ (kullanıcı kuralı): her listenin duyulan sıra numaraları S.duy'da tutulur.
+   Önce yeni sahneler (sohbet.js), sonra eskiler, en son onlara gönderme yapanlar gelir. Hepsi bitince boş döner, kimse konuşmaz. */
+function unheard(lists) {
+  if (!S.duy || typeof S.duy !== 'object') S.duy = {};
+  for (var k = 0; k < lists.length; k++) {
+    var u = S.duy[lists[k][0]] = S.duy[lists[k][0]] || [], a = lists[k][1] || [], free = [];
+    for (var i = 0; i < a.length; i++) if (u.indexOf(i) < 0) free.push(i);
+    if (free.length) { i = free[Math.floor(Math.random() * free.length)]; u.push(i); save(); return a[i]; }
+  }
+  return null;
 }
 function pick(group) {
-  var a = DIALOGS[group], b = DIALOGS[group === 'chat' ? 'again' : group + 'Again'];
-  var x = deal(group, function (r) { return r === 1 ? b.length : a.length; });
-  if (x.r === 0) return a[x.i];
-  if (x.r === 1) return b[x.i];
-  return [DIALOGS.replayOpen[deal('open', DIALOGS.replayOpen.length).i]].concat(a[x.i], DIALOGS.replayClose[deal('close', DIALOGS.replayClose.length).i]);
+  var again = group === 'chat' ? 'again' : group + 'Again';
+  return unheard([['y_' + group, DIALOGS.yeni[group]], [group, DIALOGS[group]], [again, DIALOGS[again]]]);
+}
+/* Eski sürümün kaydı: orada duyulanlar yeniden gelmez */
+function oldDecks() {
+  var d = S.deck, all = function (a) { return a.map(function (x, i) { return i; }); };
+  if (S.duy) return;
+  S.duy = {};
+  if (d && typeof d === 'object') {
+    ['chat', 'lose', 'bossPre', 'bossPost'].forEach(function (g) {
+      var x = d[g], b = g === 'chat' ? 'again' : g + 'Again'; if (!x || !Array.isArray(x.u)) return;
+      S.duy[g] = x.r > 0 ? all(DIALOGS[g]) : x.u.slice();
+      if (x.r > 0) S.duy[b] = x.r > 1 ? all(DIALOGS[b]) : x.u.slice();
+    });
+    ['wait', 'waitEnd'].forEach(function (g) {
+      var x = d[g]; if (x && Array.isArray(x.u)) S.duy[g] = x.r > 0 ? all(STORY[g]) : x.u.filter(function (i) { return i > 0; }).map(function (i) { return i - 1; });
+    });
+  } else if (Array.isArray(S.chat) && S.chat.length) S.duy.chat = S.chat.slice();
+  delete S.deck; S.chat = []; save();
 }
 /* Pozlar: yan duruş img/<kim>_<ruh>.webp; Salih tek başına konuşunca karşıdan (salih_on_<ruh>).
    Buluntuyu Muaz önce avucunda sunar (tut), sonra eşya Salih'in masasına geçer. Salih'in eli boştur. */
@@ -869,31 +891,29 @@ var Dialog = {
   skip: function () { skipping = true; try { while (dlg) Dialog.close(); } finally { skipping = false; Dialog.queue = []; } },
   reset: function () { dlg = null; Dialog.queue = []; $('dlg').className = ''; $('app').classList.remove('talking'); $('playBtn').disabled = false; }
 };
-/* Ana ekran sohbeti: hepsi kullanılmadan tekrar etmez */
-/* Her onarımdan sonra bir gizem sohbeti + bir latife; her kazanılan bölüm bir latife daha açar. Hak bitince yalnızca balon konuşur. */
+/* Ana ekran sohbeti: her onarımdan sonra bir gizem sohbeti + bir latife; her iki bölümde bir latife daha.
+   Hak bitince Salih'in daha önce duyulmamış tek cümlesi, o da bitince yalnızca bildirim. Aynı söz iki kez gelmez. */
 var TALKS = 2;
 function talkState() { if (!S.talk || S.talk.t !== S.tasks) S.talk = { t: S.tasks, n: 0, told: 0 }; return S.talk; }
+function quiet() {
+  var on2 = S.tasks < TASKS.length, w = on2 ? 'wait' : 'waitEnd', t;
+  if (S.homeTold !== S.tasks) { S.homeTold = S.tasks; save(); t = homeLine(); }
+  else t = unheard([['y_' + w, STORY[w + 'Yeni']], [w, STORY[w]]]);
+  if (t) { say(t.replace('{is}', on2 ? TASKS[S.tasks].name : '')); Sfx.play('tick'); }
+  else toast(on2 ? 'Yeni muhabbet sıradaki onarımdan sonra' : 'Bölüm kazandıkça yeni muhabbet açılır');
+}
 function chatter(auto) {
   if (screen !== 'home' || cine || dlg || $('modal').classList.contains('on') || $('sheet').classList.contains('on') || document.querySelector('.so') || gal) return;
-  var st = talkState(), story = STORY.talks[S.tasks];
-  if (st.n >= TALKS) {
-    if (auto === true) return;
-    var w = [homeLine()].concat(S.tasks < TASKS.length ? STORY.wait : STORY.waitEnd);
-    say(w[deal(S.tasks < TASKS.length ? 'wait' : 'waitEnd', w.length).i].replace('{is}', S.tasks < TASKS.length ? TASKS[S.tasks].name : '')); Sfx.play('tick');
-    return;
-  }
-  st.n++;
-  if (S.tasks >= TASKS.length && !S.truth2) { S.truth2 = 1; save(); playTruth(1); return; }
-  if (story && !st.told) {
-    st.told = 1; save();
+  var st = talkState(), story = STORY.talks[S.tasks], joke;
+  if (st.n < TALKS && story && !st.told) {
+    st.n++; st.told = 1; save();
     var last = STORY.finds[S.tasks - 1];
     Dialog.play(story, null, { clear: true, hold: last ? last.art : undefined });
     return;
   }
-  /* eski kayıttaki duyulmuş sohbetler desteye taşınır */
-  if (Array.isArray(S.chat) && S.chat.length && !(S.deck && S.deck.chat)) { S.deck = S.deck || {}; S.deck.chat = { r: 0, u: S.chat.slice() }; }
-  S.chat = [];
-  Dialog.play(pick('chat'), null, { clear: true });
+  joke = st.n < TALKS ? pick('chat') : null;
+  if (joke) { st.n++; save(); Dialog.play(joke, null, { clear: true }); }
+  else if (auto !== true) quiet();
 }
 
 /* ---------------- Geri tuşu ---------------- */
@@ -912,7 +932,7 @@ root.gameBack = function () {
 
 /* ---------------- Açılış ---------------- */
 function boot() {
-  load(); Sfx.config(S.set);
+  load(); oldDecks(); Sfx.config(S.set);
   Art.preload(function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-art]'), function (i) { i.src = Art.url(i.getAttribute('data-art')); });
     Board.init($('board'), hooks);

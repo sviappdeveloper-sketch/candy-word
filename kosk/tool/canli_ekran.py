@@ -52,7 +52,7 @@ with sync_playwright() as p:
             ts.check('gerçek profil ' + name, sees(pg, 'Meydan')); pages.append(pg)
             # Social.visit() burada çağrılmaz: gerçek günlük sayacı (daily) kirletir
         a, b = pages
-        click(a, 'Kur'); a.fill('.so-input >> nth=0', 'Deneme Bölüğü'); click(a, 'Herkese açık'); click(a, 'Bölüğü kur')
+        a.evaluate('T.u.save.level = 26'); click(a, 'Kur'); a.fill('.so-input >> nth=0', 'Deneme Bölüğü'); click(a, 'Herkese açık'); click(a, 'Bölüğü kur')
         a.locator('.so-compose').wait_for(timeout=15000)
         ts.check('gerçek bölük kuruldu', True)
         say(a, 'Bölük deneme mesajı'); ts.check('bölük mesajı', sees(a, 'Bölük deneme mesajı'))
