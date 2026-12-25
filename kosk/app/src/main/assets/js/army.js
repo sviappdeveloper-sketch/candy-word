@@ -24,7 +24,9 @@ var ORDERS = [
 ];
 /* sevkiyat maliyet katsayısı: ilki kolay, sonra sabit */
 var SCALE = [.6, .9, 1.15], BASE_SCALE = 1.39;
-var RANKS = [['Er', 0], ['Onbaşı', 2], ['Çavuş', 5], ['Teğmen', 8], ['Yüzbaşı', 12], ['Binbaşı', 16], ['Albay', 20], ['Paşa', 25]];
+/* Muaz'ın rütbesi: [ad, biten sevkiyat, Salih'in rütbesi (hep üstü), ödül altını, ödül Küresi] */
+var RANKS = [['Er', 0, 'Yüzbaşı', 0, 0], ['Onbaşı', 2, 'Yüzbaşı', 100, 1], ['Çavuş', 5, 'Yüzbaşı', 150, 1], ['Teğmen', 8, 'Yüzbaşı', 200, 2],
+  ['Yüzbaşı', 12, 'Binbaşı', 300, 2], ['Binbaşı', 16, 'Albay', 400, 3], ['Albay', 20, 'Paşa', 500, 3], ['Paşa', 25, 'Müşir', 1000, 5]];
 var ROOM = 6, ROOM_FIRST = 21, ROOM_TASKS = 4;
 
 var ctx = null;
@@ -37,6 +39,8 @@ function D() {
   if (!a.made || typeof a.made !== 'object') a.made = {};
   MATS.forEach(function (k) { a.m[k] = Math.min(CAP, int(a.m[k])); });
   a.done = int(a.done);
+  if (a.ranked === undefined) { a.ranked = 0; a.orbed = rankIndex(a.done); }
+  a.ranked = Math.min(RANKS.length - 1, int(a.ranked)); a.orbed = int(a.orbed);
   return a;
 }
 function persist() { try { if (ctx && ctx.persist) ctx.persist(); } catch (e) {} }
@@ -83,16 +87,28 @@ function order(i) {
     return { key: key, name: it.name, verb: it.verb, cost: cost };
   }) };
 }
-/* Muaz zamanla yükselir; Salih de yükselir ki hep komutanı kalsın. [biten sevkiyat, Muaz, Salih] */
-var CREW = [[0, 'Teğmen', 'Yüzbaşı'], [4, 'Üsteğmen', 'Yüzbaşı'], [10, 'Yüzbaşı', 'Binbaşı'], [18, 'Binbaşı', 'Yarbay'], [24, 'Yarbay', 'Albay']];
-function crewIndex(done) { var r = 0; CREW.forEach(function (x, i) { if (done >= x[0]) r = i; }); return r; }
-function crewName(who, done) { var c = CREW[crewIndex(done === undefined ? D().done : done)]; return who === 'salih' ? c[2] + ' Salih' : c[1] + ' Muaz'; }
+function crewName(who, done) { var c = RANKS[rankIndex(done === undefined ? D().done : done)]; return who === 'salih' ? c[2] + ' Salih' : c[0] + ' Muaz'; }
 var PROMO = [null,
-  ['S:explain|Muaz, hazır ol! Emir geldi: bugünden sonra Üsteğmen Muaz’sın.', 'M:surprised|Ben mi? Komutanım, kâğıdı ters tutmuyorsunuz değil mi?', 'S:laugh|Düz tutuyorum. Tebrikler. Çay yine de sende.'],
+  ['S:explain|Muaz, hazır ol! Emir geldi: bugünden sonra Onbaşı Muaz’sın.', 'M:surprised|Ben mi? Komutanım, kâğıdı ters tutmuyorsunuz değil mi?', 'S:laugh|Düz tutuyorum. Tebrikler. Çay yine de sende.'],
+  ['S:happy|Çavuş oldun Muaz. Artık sesin gür çıkacak.', 'M:shy|Dün denedim komutanım. Kedi bile dönüp bakmadı.', 'S:smirk|Kedi rütbeye değil, balığa bakar.'],
+  ['S:proud|Tebrikler Teğmen Muaz. Bunu alnının teriyle kazandın.', 'M:dream|Annem mahalleye çoktan haber salmıştır komutanım.', 'S:grin|Salmış. Tebrik telgrafı senden önce geldi.'],
   ['M:proud|Komutanım, emir geldi. Siz Binbaşı oldunuz, ben de Yüzbaşı!', 'S:proud|Yüzbaşı Muaz... Eski rütbemi sana emanet ediyorum.', 'M:shy|Çayın demini de emanet edin komutanım, onu hâlâ tutturamadım.'],
-  ['S:happy|Yine terfi var Muaz. Sen Binbaşı oldun, ben Yarbay.', 'M:laugh|Kedi hâlâ onbaşı komutanım. Çok bozuldu.', 'S:smirk|Ona da bir tabak süt yazdır. Resmî evrakla.'],
-  ['S:proud|Yarbay Muaz! Şapkasını at yiyen o teğmen nereye gitti?', 'M:dream|Bir yere gitmedi komutanım. Şapkayı hâlâ arıyor.', 'S:laugh|Rütben büyüdü, sen aynı kaldın. İyi ki.']];
+  ['S:happy|Yine terfi var Muaz. Sen Binbaşı oldun, ben Albay.', 'M:laugh|Kedi hâlâ onbaşı komutanım. Çok bozuldu.', 'S:smirk|Ona da bir tabak süt yazdır. Resmî evrakla.'],
+  ['S:proud|Albay Muaz! Şapkasını at yiyen o er nereye gitti?', 'M:dream|Bir yere gitmedi komutanım. Şapkayı hâlâ arıyor.', 'S:laugh|Rütben büyüdü, sen aynı kaldın. İyi ki.'],
+  ['S:proud|Paşa oldun Muaz. Bir gün olur muyum diye sormuştun.', 'M:shocked|Siz de o gün “çayı düzeltirsen” demiştiniz!', 'S:laugh|Çay hâlâ kötü. Ama yürek tamam, Muaz Paşa.']];
 function promoLines(k) { return PROMO[k].map(function (t) { var m = /^([SM]):(\w+)\|(.*)$/.exec(t); return { who: m[1] === 'S' ? 'salih' : 'muaz', mood: m[2], text: m[3] }; }); }
+/* Alınmamış terfi ödülü. a.ranked = ödülü alınmış son rütbe; a.orbed = eski sürümde 1 Küresi verilmiş son rütbe */
+function prize() {
+  var a = D(), k = rankIndex(a.done), c = 0, o = 0;
+  for (var i = a.ranked + 1; i <= k; i++) { c += RANKS[i][3]; o += RANKS[i][4] - (i <= a.orbed ? 1 : 0); }
+  return k > a.ranked ? { k: k, coins: c, orbs: o, text: prizeText(c, o) } : null;
+}
+function prizeText(c, o) { return [c ? c + ' altın' : '', o ? o + ' Küre' : ''].filter(String).join(' ve '); }
+function claim() {
+  var z = prize(); if (!z) return null;
+  D().ranked = z.k; if (z.coins) ctx.coins(z.coins); if (z.orbs) ctx.booster('orb', z.orbs);
+  persist(); return z;
+}
 function rankIndex(done) { var r = 0; RANKS.forEach(function (x, i) { if (done >= x[1]) r = i; }); return r; }
 function canMake(it) { var a = D(); return MATS.every(function (m) { return a.m[m] >= (it.cost[m] || 0); }); }
 /* parçayı üretir; sevkiyat tamamlandıysa ödül bilgisini döndürür */
@@ -111,8 +127,7 @@ function make(i) {
     ctx.coins(50); res.rewards.push('+50 altın');
     ctx.booster(boost, 1); res.rewards.push('+1 ' + names[boost]);
     if (a.done % 3 === 0 && K && K.addCard) { try { res.rewards.push(K.addCard().text); } catch (e) {} }
-    if (crewIndex(a.done) > crewIndex(a.done - 1)) res.crew = crewIndex(a.done);
-    if (rankIndex(a.done) > before) { res.rank = RANKS[rankIndex(a.done)][0]; ctx.booster('orb', 1); res.rewards.push('Rütbe ödülü: +1 Küre'); }
+    if (rankIndex(a.done) > before) { res.rank = rankIndex(a.done); }
   }
   persist();
   return res;
@@ -129,15 +144,14 @@ var SAY = {
   delivered: [
     ['Araba yola çıktı komutanım! Tek bir sandık bile düşmedi.', 'Aferin Muaz. Sizin de elinize sağlık, iyi iş çıkardık.', 'laugh', 'proud'],
     ['Teslim edildi komutanım. Arabacı selam söyledi.', 'Aleykümü sonra, sıradaki liste önce. Şaka Muaz, sağ olsun.', 'happy', 'wink'],
-    ['Komutanım, atölyede iğne ipliğine kadar yerli yerinde.', 'Gördüm. Siz de görün: bu kışla yeniden çalışıyor.', 'proud', 'happy']],
-  rank: ['Komutanım, müjde! Yeni rütbeniz {ad}. Tebrik ederim!', 'Hak ettiniz. Tebrikler {ad}. Muaz, bugün çaylar senden.', 'laugh', 'proud']
+    ['Komutanım, atölyede iğne ipliğine kadar yerli yerinde.', 'Gördüm. Siz de görün: bu kışla yeniden çalışıyor.', 'proud', 'happy']]
 };
 SAY.delivered[1][1] = 'Sağ olsun. Sıradaki listeye geçmeden bir soluklan Muaz.';
 function lines(pair, name, mood) {
   return [{ who: 'muaz', mood: pair[2] || mood || 'happy', text: pair[0].replace('{ad}', name) }, { who: 'salih', mood: pair[3] || (mood === 'idle' ? 'idle' : 'happy'), text: pair[1].replace('{ad}', name) }];
 }
 function hasDialog() { return !!(root.Dialog && typeof root.Dialog.play === 'function'); }
-function talk(list) { try { root.Dialog.play(list, function () {}); return true; } catch (e) { if (root.console) console.error(e); return false; } }
+function talk(list, then) { try { root.Dialog.play(list, then || function () {}); return true; } catch (e) { if (root.console) console.error(e); return false; } }
 function speech(list) {
   return K.h('div', 'ar-talk', list.map(function (l) {
     return K.h('div', 'ar-line ar-' + l.who, pic(l.who + '_head', 'ar-head', l.who === 'salih' ? 2 : 10), K.h('p', '', K.h('b', '', l.name || crewName(l.who)), l.text));
@@ -146,10 +160,9 @@ function speech(list) {
 function orderLines() { var a = D(); return lines(SAY.order[a.done % SAY.order.length], order(a.done).name, 'idle'); }
 function deliveryLines(res) {
   var list = lines(SAY.delivered[(res.number - 1) % SAY.delivered.length], res.order);
-  if (res.rank) list = list.concat(lines(SAY.rank, res.rank));
-  if (!res.crew) return list;
+  if (!res.rank) return list;
   list.forEach(function (l) { l.name = crewName(l.who, res.number - 1); }); /* terfi okunana dek eski rütbe yazar */
-  return list.concat(promoLines(res.crew));
+  return list.concat(promoLines(res.rank));
 }
 /* yeni sevkiyat bir kez duyurulur */
 function announce() {
@@ -184,10 +197,9 @@ function render(body) {
     K.add(body, h('div', 'so-hero', pic('e_araba', 'ar-cart', 10), h('h3', '', 'Atölye henüz kapalı'), h('p', '', UNLOCK + '. bölümü tamamlayınca demirhane açılır. Kazandığınız malzemeler şimdiden birikiyor.')));
     return;
   }
-  K.add(body, h('div', 'so-banner', rankMedal(r, 60), h('div', 'so-grow', h('h3', '', 'Rütbe: ' + RANKS[r][0]),
-    h('p', '', next ? next[0] + ' için ' + (next[1] - a.done) + ' sevkiyat' : 'En yüksek rütbedesiniz'), K.bar(a.done - RANKS[r][1], next ? next[1] - RANKS[r][1] : 1))));
-  var ci = crewIndex(a.done), cn = CREW[ci + 1];
-  K.add(body, h('div', 'so-row ar-crew', pic('muaz_head', 'ar-head', 10), h('div', 'so-grow', h('b', '', crewName('muaz')), h('small', '', cn ? cn[1] + ' için ' + (cn[0] - a.done) + ' sevkiyat' : 'Artık koca bir yarbay')), pic('salih_head', 'ar-head', 2), h('div', 'so-grow', h('b', '', crewName('salih')), h('small', '', 'Kışla Komutanı'))));
+  K.add(body, h('div', 'so-banner', rankMedal(r, 64), h('div', 'so-grow', h('h3', '', 'Muaz’ın rütbesi: ' + RANKS[r][0]),
+    h('p', '', next ? next[0] + ' için ' + (next[1] - a.done) + ' sevkiyat' : 'En yüksek rütbeye ulaştı'), K.bar(a.done - RANKS[r][1], next ? next[1] - RANKS[r][1] : 1),
+    h('small', '', next ? next[0] + ' ödülü: ' + prizeText(next[3], next[4]) : ''), h('small', '', 'Komutanı: ' + crewName('salih')))));
   K.add(body, h('div', 'ar-mats', MATS.map(function (m) { var c = matChip(m, a.m[m]); c.appendChild(h('small', '', MAT_NAME[m])); return c; })));
   if (!hasDialog()) K.add(body, speech(orderLines()));
   var o = order(a.done), made = o.items.filter(function (x, i) { return a.made[i]; }).length;
@@ -225,19 +237,29 @@ function deliver(res) {
   var h = K.h;
   var road = h('div', 'ar-road', pic('e_araba', 'ar-wagon', 10));
   var said = deliveryLines(res);
-  K.dialog('Sevkiyat yola çıktı', h('div', '', road, h('p', '', res.order + ' tamamlandı.'), res.rank ? h('p', 'ar-up', 'Yeni rütbe: ' + res.rank) : null,
-    res.crew ? h('p', 'ar-up', 'Muaz terfi etti: ' + CREW[res.crew][1]) : null,
+  K.dialog('Sevkiyat yola çıktı', h('div', '', road, h('p', '', res.order + ' tamamlandı.'), res.rank ? h('p', 'ar-up', 'Muaz terfi ediyor!') : null,
     res.rewards.map(function (t) { return h('p', 'ar-reward', t); }), hasDialog() ? null : speech(said)),
     [['Devam', 'primary', function () {
-      if (!hasDialog()) return;
       var a = D(); a.told = a.done + 1; persist();
-      talk(said.concat(orderLines()));
+      if (!hasDialog()) { if (res.rank) setTimeout(celebrate, 0); return; }
+      if (!res.rank) { talk(said.concat(orderLines())); return; }
+      talk(said, function () { celebrate(function () { talk(orderLines()); }); });
     }]]);
+}
+/* Terfi kutlaması: madalya, yeni rütbe, ödül */
+function celebrate(then) {
+  var z = prize(), v = K.view(), h = K.h;
+  if (!z || !v || !v.army) { if (typeof then === 'function') then(); return; }
+  if (root.Sfx) { try { root.Sfx.play('star'); } catch (e) {} }
+  var rays = h('div', 'ar-ceremony', h('i', 'ar-rays'), rankMedal(z.k, 128), pic('muaz_head', 'ar-face', 10));
+  K.dialog('Terfi!', h('div', '', rays, h('p', 'ar-newrank', RANKS[z.k][0] + ' Muaz'),
+    h('p', '', RANKS[z.k][2] !== RANKS[z.k - 1][2] ? 'Komutanı da yükseldi: ' + RANKS[z.k][2] + ' Salih' : 'Sevkiyatlardaki emeğinin karşılığı.'), h('p', 'ar-reward', '+' + z.text)),
+    [['Ödülünü al', 'primary', function () { var c = claim(); K.draw(); if (c) toast(c.text + ' hesabınıza eklendi'); if (typeof then === 'function') setTimeout(function () { if (K.view() === v) then(); }, 1900); }]]);
 }
 function open() {
   var v = K.open('Orduya Hazırlık', [], render);
   v.army = true; v.el.classList.add('ar'); background(v.el);
-  announce();
+  if (unlocked() && prize()) celebrate(announce); else announce();
 }
 function safe(f, fallback) { return function () { if (!ctx) return fallback; try { return f.apply(null, arguments); } catch (e) { if (root.console) console.error(e); return fallback; } }; }
 
@@ -253,10 +275,12 @@ var Army = {
   onLose: function () {},
   homeButton: safe(function () {
     var a = D(), ready = unlocked() ? order(a.done).items.filter(function (it, i) { return !a.made[i] && canMake(it); }).length : 0;
-    return { key: 'army', img: 'e_araba', src: 'img/e_araba.webp', label: 'Orduya Hazırlık', badge: ready ? String(ready) : '', locked: !unlocked(), open: safe(open) };
+    return { key: 'army', img: 'e_araba', src: 'img/e_araba.webp', label: 'Orduya Hazırlık', badge: unlocked() && prize() ? '!' : ready ? String(ready) : '', locked: !unlocked(), open: safe(open) };
   }, null),
   back: safe(function () { var v = K.view(); return v && v.army ? Social.back() : false; }, false),
-  _data: { MATS: MATS, ITEMS: ITEMS, ORDERS: ORDERS, RANKS: RANKS, UNLOCK: UNLOCK, order: order, gain: gain, make: make, rankIndex: rankIndex, crewIndex: crewIndex, CREW: CREW },
+  _data: { MATS: MATS, ITEMS: ITEMS, ORDERS: ORDERS, RANKS: RANKS, UNLOCK: UNLOCK, order: order, gain: gain, make: make, rankIndex: rankIndex, claim: claim, prize: prize },
+  /* alınmamış terfi ödülü var mı */
+  pending: function () { try { return !!ctx && unlocked() && !!prize(); } catch (e) { return false; } },
   crewName: function (who) { try { return crewName(who); } catch (e) { return ''; } }
 };
 root.Army = Army;

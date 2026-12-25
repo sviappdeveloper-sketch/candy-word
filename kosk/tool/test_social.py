@@ -242,7 +242,7 @@ def main():
         check('yeni sevkiyat konuşması bir kez: Muaz getirir, Salih onaylar', len(said) == 1 and [x['who'] for x in said[0]] == ['muaz', 'salih'], said)
         J('delete window.Dialog')
         J('Army.homeButton().open()')
-        check('Dialog yoksa düz konuşma', 'Teğmen Muaz' in pg.locator('.so').inner_text())
+        check('Dialog yoksa düz konuşma', 'Er Muaz' in pg.locator('.so').inner_text())
         check('eksik malzemede düğme kapalı', pg.locator('.ar-item .so-btn[disabled]').count() >= 1)
         J("for (var k in T.u.save.army.m) T.u.save.army.m[k] = 200; Social.back(); Army.homeButton().open()")
         shot('atolye')
@@ -265,7 +265,7 @@ def main():
         check('sıradaki sevkiyat', 'Sevkiyat 2' in pg.locator('.so').inner_text())
         check('44px (atölye)', not small_targets(), small_targets())
         J('Social.back()')
-        long = J('''(() => { var out = []; window.Dialog = {play: function (l) { out = out.concat(l); }}; for (var d = 1; d < 30; d++) { T.u.save.army.done = d; T.u.save.army.told = 0; Army.homeButton().open(); Social.back(); } delete window.Dialog; T.u.save.army.done = 1;
+        long = J('''(() => { var out = []; window.Dialog = {play: function (l) { out = out.concat(l); }}; for (var d = 1; d < 30; d++) { T.u.save.army.done = d; T.u.save.army.ranked = 7; T.u.save.army.told = 0; Army.homeButton().open(); Social.back(); } delete window.Dialog; T.u.save.army.done = 1;
           return {n: out.length, bad: out.filter(x => x.text.length > 90 || !/^(salih|muaz)$/.test(x.who) || !/^(idle|happy|worry|smile|grin|laugh|wink|surprised|shocked|scared|sad|shy|angry|stern|think|doubt|proud|sleepy|relief|talk|explain|ooh|aside|eyeroll|smirk|dream|cringe)$/.test(x.mood) || x.text.includes('{')).map(x => x.text)}; })()''')
         check('konuşma satırları biçimi ve uzunluğu', long['n'] >= 58 and not long['bad'], long)
         r = J('''(() => { var D = Army._data; return {orders: D.ORDERS.length, items: Object.keys(D.ITEMS).length,
@@ -274,10 +274,11 @@ def main():
         check('25 sevkiyat, 12 parça, 8 rütbe', r['orders'] == 25 and r['items'] == 12 and not r['bad'] and r['ranks'][-2] == 'Paşa' and r['far'].endswith(' 3'), r)
         J("for (var k in T.u.save.army.m) T.u.save.army.m[k] = 999; T.u.save.army.done = 1; T.u.save.army.made = {}; for (var i = 0; i < 3; i++) Army._data.make(i)")
         check('rütbe atlama', J('T.u.save.army.done') == 2 and J('Army._data.RANKS[Army._data.rankIndex(2)][0]') == 'Onbaşı')
-        terfi = J('''(() => { var D = Army._data, o = []; for (var d = 0; d < 30; d++) { T.u.save.army.done = d; var n = Army.crewName('muaz'); if (o.indexOf(n) < 0) o.push(n); }
-          var u = ['Teğmen', 'Üsteğmen', 'Yüzbaşı', 'Binbaşı', 'Yarbay', 'Albay']; var ust = D.CREW.every(c => u.indexOf(c[2]) > u.indexOf(c[1]));
-          T.u.save.army.done = 3; T.u.save.army.made = {}; for (var k in T.u.save.army.m) T.u.save.army.m[k] = 999; var r, i = 0; do { r = D.make(i++); } while (r && !r.complete); return [o, ust, r && r.crew, Army.crewName('muaz')]; })()''')
-        check('Muaz zamanla yükselir, Salih hep üstü kalır', terfi == [['Teğmen Muaz', 'Üsteğmen Muaz', 'Yüzbaşı Muaz', 'Binbaşı Muaz', 'Yarbay Muaz'], True, 1, 'Üsteğmen Muaz'], terfi)
+        terfi = J('''(() => { var D = Army._data, a = T.u.save.army, o = []; for (var d = 0; d < 30; d++) { a.done = d; var n = Army.crewName('muaz'); if (o.indexOf(n) < 0) o.push(n); }
+          var u = ['Er', 'Onbaşı', 'Çavuş', 'Teğmen', 'Yüzbaşı', 'Binbaşı', 'Albay', 'Paşa', 'Müşir']; var ust = D.RANKS.every(c => u.indexOf(c[2]) > u.indexOf(c[0]));
+          a.done = 2; delete a.ranked; delete a.orbed; var c = T.u.coins; var eski = D.claim(); var z = [eski.coins, eski.orbs, T.u.coins - c, D.claim()];
+          a.done = 5; var yeni = D.claim(); return [o, ust, z, yeni.coins, yeni.orbs, Army.pending()]; })()''')
+        check('Muaz erden paşaya yükselir, Salih hep üstü kalır, ödül bir kez verilir', terfi == [['Er Muaz', 'Onbaşı Muaz', 'Çavuş Muaz', 'Teğmen Muaz', 'Yüzbaşı Muaz', 'Binbaşı Muaz', 'Albay Muaz', 'Paşa Muaz'], True, [100, 0, 100, None], 150, 1, False], terfi)
         J("T.users.y = {save: {army: {m: 'x', done: -3, made: 7}}, coins: 0, lives: 0, boosts: 0, toasts: []}; use('y'); Army.onWin(); Army.onWin({stats: null})")
         check('atölye bozuk kayıtla çökmez', J('Army.homeButton().key') == 'army')
 

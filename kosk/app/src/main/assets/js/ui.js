@@ -250,6 +250,7 @@ function goHome(quiet) { if (G && G.over) adBreak(); closeGallery(); closeModal(
 /* Ana ekrana gelince bekleyen muhabbet hemen başlar (her gelişte en çok bir tane); konuşma kutusu Oyna düğmesini kaplar, düğme konuşma bitince açılır */
 function homeTalk() {
   if (!S.seen.intro) { S.seen.intro = 1; save(); Dialog.play('intro', null, { clear: true }); return; }
+  if (root.Army && Army.pending && Army.pending()) { Army.homeButton().open(); return; } /* Muaz'ın terfi töreni */
   relicScene(); if (!dlg) chatter(true); }
 
 /* ---------------- Onarım ---------------- */

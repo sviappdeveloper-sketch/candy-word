@@ -8,7 +8,7 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Testler: `node tool/test_core.js`, `python3 tool/test_ui.py`, `python3 tool/test_social.py`. `tool/test_rules.js` Firestore emülatörü ister, henüz ÇALIŞTIRILMADI.
 - APK: `kosk/app` değişip dala push gelince `kosk-apk.yml` derler, `kosk-N` ön sürümüne koyar. Deneme imzası Actions önbelleğinde (`kosk-deneme-anahtari-v2`); 7 gün kullanılmazsa silinebilir, o zaman eski deneme telefondan kaldırılmalı.
 ## Kullanıcı kararları
-- Çocuksu tasarım yok. Karakterler: Yüzbaşı Salih ve emrindeki Teğmen Muaz; kısa saçlı, tıraşlı, kurgusal yetişkinler. Gerçek kişilerin yüzü kullanılmaz.
+- Çocuksu tasarım yok. Karakterler: Salih (komutan) ve emrindeki Muaz; kısa saçlı, tıraşlı, kurgusal yetişkinler. Gerçek kişilerin yüzü kullanılmaz.
 - Kışla ve çevresi onarılır (10 yer, 41 görev); silah ve teçhizat hazırlanıp orduya gönderilir. Kan, düşman, gerçek birlik/ülke adı yok.
 - 2026-12-25: Salih ve Muaz görselleri yenilendi (kurgusal yetişkinler, metinden üretildi; Canva "Portrait Poster 18x24 in", DAHeuPXMfag). `art/characters.py` çizimleri artık kullanılmıyor; arka plan kesme `art/portre_kes.py`. `muaz_worry`, `muaz_idle` yüzünden türetildi.
 - Dikkat: `.salih` sınıfı ana ekran figürünündür ve konuşma sırasında gizlenir; konuşma kutusu `by-salih` / `by-muaz` kullanır.
@@ -24,7 +24,7 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Ana ekran muhabbeti (kullanıcı isteği): ana ekrana gelince bekleyen sohbet HEMEN başlar (`homeTalk`, her gelişte en çok bir tane); konuşma kutusu Oyna düğmesini tamamen kaplar, düğme konuşma/bilgi bitene dek kapalıdır. "Geç" bağlı konuşmaların hepsini kapatır (`Dialog.skip`).
 - Konuşma yazısı (kullanıcı isteği): Grandstander 600, 17px, duyguya göre emoji (`EMO`). `ciddi` sahnelerde (Gerçek Tarih, Eyüp Sultan) emoji ve şen yazı yok.
 - Görevler (kullanıcı isteği): "Al" düğmesi açık olanlar en üstte, alınanlar en altta; hazır Günün Sandığı en başta.
-- Terfi (kullanıcı isteği): Muaz sevkiyatlarla yükselir (4 Üsteğmen, 10 Yüzbaşı, 18 Binbaşı, 24 Yarbay), Salih de yükselir ve hep bir üstünde kalır (`CREW`, `PROMO`, army.js). Konuşmalarda ad `Army.crewName` ile yazılır; metinlere sabit "Teğmen Muaz" yazma.
+- Terfi (kullanıcı isteği): Orduya Hazırlık'taki rütbe MUAZ'ın rütbesidir, ayrı oyuncu rütbesi yok (`RANKS`, army.js): Er, 2 Onbaşı, 5 Çavuş, 8 Teğmen, 12 Yüzbaşı, 16 Binbaşı, 20 Albay, 25 Paşa. Salih hep üstünde kalır (Yüzbaşı ... Müşir). Her terfide sahne (`PROMO`) + madalyalı kutlama ve ödül (`celebrate`, `claim`; alınmamış ödül kayıtta bekler, ana ekrana gelince açılır). Adlar `Army.crewName` ile yazılır; metinlere sabit rütbe yazma.
 - Sohbet sınırı (kullanıcı isteği): onarım başına 1 gizem + 1 latife, kazanılan bölüm 1 hak daha verir; sonra Salih alttaki kutuda tek cümle söyler; ana ekranda balon YOK, kullanıcı istemedi (`chatter`, `TALKS`).
 - Eldeki eşyalar: `img/<kim>_e_<ad>.webp` katmanı, `img/s_<ad>.webp` kart. Üretim `art/yuz_ifadeleri/`: `esya.py` (Blender), `el.py` (LaMa ile el boşaltma), `ele.py` (ele yerleştirme). Salih'in şaşılığı `ifade.py` içindeki `ea`/`eb` ile düzeltildi; Salih'e yeni yüz üretirken koru.
 ## Bekleyen
