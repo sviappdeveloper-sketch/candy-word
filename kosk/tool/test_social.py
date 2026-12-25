@@ -27,13 +27,13 @@ function adapter(uid) {
     Object.keys(T.store).forEach(function (k) {
       if (k.indexOf(path + '/') !== 0 || k.slice(path.length + 1).indexOf('/') >= 0) return;
       var d = clone(T.store[k]); d.id = k.split('/').pop();
-      if (!o.where || d[o.where[0]] === o.where[1]) out.push(d);
+      var w = o.where, x = w && d[w[0]]; if (!w || (w[2] === 'array-contains' ? (x || []).indexOf(w[1]) >= 0 : w[2] === '>' ? x > w[1] : w[2] === '<' ? x < w[1] : x === w[1])) out.push(d);
     });
     if (o.order) out.sort(function (a, b) { var x = a[o.order[0]], y = b[o.order[0]]; return (x > y ? 1 : x < y ? -1 : 0) * (o.order[1] === 'desc' ? -1 : 1); });
     return out.slice(0, o.limit || 30);
   }
   return {
-    ts: {__ts: 1}, inc: function (n) { return {__inc: n}; }, union: function (x) { return {__union: x}; },
+    ts: {__ts: 1}, date: function (ms) { return ms; }, inc: function (n) { return {__inc: n}; }, union: function (x) { return {__union: x}; },
     id: function () { return 'id' + (++T.seq); },
     connect: function () { return Promise.resolve(uid); },
     get: function (p) { var d = clone(T.store[p]); if (d) d.id = p.split('/').pop(); return Promise.resolve(d); },
@@ -44,7 +44,7 @@ function adapter(uid) {
       ops.forEach(function (o) {
         if (o.op === 'delete') { delete T.store[o.path]; return; }
         var d = o.op === 'set' ? {} : T.store[o.path];
-        for (var k in o.data) d[k] = resolve(d[k], o.data[k]);
+        for (var k in o.data) { if (k.indexOf('.') > 0) { var q = k.split('.'); d[q[0]] = d[q[0]] || {}; d[q[0]][q[1]] = o.data[k]; } else d[k] = resolve(d[k], o.data[k]); }
         T.store[o.path] = d;
       });
       T.listeners.slice().forEach(function (l) { l.f(); });
@@ -408,13 +408,101 @@ def main():
         click('Oyuncuyu engelle')
         check('engellenenin mesajları gizlenir', pg.locator('.so-who', has_text='<b>Ali</b>').count() == 0)
         J("T.store['clubs/' + T.store['profiles/u2'].clubId].score = 50")
-        click('Hedef')
+        click('Ödüller')
         pg.wait_for_timeout(100)
         shot('hedef')
         c = J('T.u.coins')
-        click('Ödülü al')
-        check('haftalık sandık bir kez', J('T.u.coins') == c + 40 and pg.locator('.so button', has_text='Ödülü al').count() == 0)
-        click('Sıralama')
+        hazir = pg.locator('.so-row.ready .so-btn').count()
+        pg.locator('.so-row.ready .so-btn').first.click()
+        pg.locator('.so-row.ready .so-btn').first.click()
+        check('iki haftalık sandık birer kez', hazir == 2 and J('T.u.coins') == c + 80 and pg.locator('.so-row.ready').count() == 0, (hazir, J('T.u.coins') - c))
+        click('İstihkakı al')
+        check('günlük istihkak bir kez', J('T.u.coins') == c + 95 and pg.locator('.so button', has_text='İstihkakı al').count() == 0, J('T.u.coins') - c)
+        # geçen haftanın ligi: başka bölük önde
+        J("(() => { var w = T.store['clubs/' + T.store['profiles/u2'].clubId].week; T.store['clubs/zz'] = {name: 'Öncü', emblem: 1, count: 1, open: true, week: w, score: 90, rank: w * 100000 + 90, prank: 0, xp: 90}; T.now += 7 * 86400000; })()")
+        J("Social.back(); open('club')")
+        pg.wait_for_timeout(120)
+        click('Ödüller')
+        pg.wait_for_timeout(120)
+        check('lig ödülü: ikinci', 'geçen hafta 2. olduk' in pg.locator('.so').inner_text(), pg.locator('.so-body').inner_text()[:200])
+        shot('lig')
+        c = J('T.u.coins')
+        click('Lig ödülünü al')
+        check('lig ödülü bir kez', J('T.u.coins') == c + 200 and pg.locator('.so button', has_text='Lig ödülünü al').count() == 0)
+        J("delete T.store['clubs/zz']; T.now -= 7 * 86400000")
+        J("Social.back(); open('club')")
+        pg.wait_for_timeout(120)
+
+        # Meydan ve dostluk
+        click('Sohbet')
+        click('Meydan')
+        say('Meydandan herkese selam')
+        check('Meydan mesajı', J("Object.values(T.store).filter(d => d.text == 'Meydandan herkese selam').length") == 1 and J("Object.keys(T.store).some(k => k.startsWith('square/'))"))
+        for kotu in ['ara beni 0532 123 45 67', 'ali.veli@gmail.com', 'yaz ali gmail', 'beş yüz otuz iki yüz yirmi üç kırk beş']:
+            say(kotu)
+        check('numara ve e-posta gitmez, ceza yazılmaz', J("Object.keys(T.store).filter(k => k.startsWith('square/')).length") == 1 and not J("T.store['profiles/u2'].strikes"))
+        say('0532')
+        say('123')
+        check('parça parça numara gitmez', J("Object.values(T.store).filter(d => d.text == '123').length") == 0)
+        say('lan salak')
+        check('ilk ihlal uyarı', J("T.store['profiles/u2'].strikes") == 1 and 'ilk ihlaliniz' in pg.locator('.so').inner_text())
+        shot('ihlal')
+        click('Anladım')
+        say('iyi günler')
+        check('uyarıdan sonra yazabilir', J("Object.values(T.store).filter(d => d.text == 'iyi günler').length") == 1)
+        say('orospu')
+        click('Anladım')
+        say('susturuldum mu')
+        check('ikinci ihlal 10 dakika susturur', J("T.store['profiles/u2'].strikes") == 2 and J("Object.values(T.store).filter(d => d.text == 'susturuldum mu').length") == 0)
+        say('on dakika geçti', 601000)
+        check('ceza bitince yazar', J("Object.values(T.store).filter(d => d.text == 'on dakika geçti').length") == 1)
+        J("use('u3', true); open('club')")
+        pg.wait_for_timeout(100)
+        click('Kabul ediyorum')
+        pg.fill('.so-input', 'Zeynep')
+        click('Devam')
+        click('Meydan')
+        pg.wait_for_timeout(80)
+        shot('meydan')
+        pg.locator('.so-who', has_text='Veli').first.click()
+        click('Dost olarak ekle')
+        pg.wait_for_timeout(80)
+        check('dostluk isteği', J("T.store['friends/u2_u3'].ok") is False)
+        J("use('u2', true); open('club')")
+        pg.wait_for_timeout(100)
+        click('Dostlar')
+        pg.wait_for_timeout(80)
+        click('Kabul et')
+        pg.wait_for_timeout(80)
+        click('Can gönder')
+        pg.wait_for_timeout(80)
+        shot('dostlar')
+        check('44px (dostlar)', not small_targets(), small_targets())
+        J("use('u3', true); open('club')")
+        pg.wait_for_timeout(100)
+        click('Dostlar')
+        pg.wait_for_timeout(80)
+        click('Canı al')
+        pg.wait_for_timeout(60)
+        check('dosttan bir can, bir kez', J('T.u.lives') == 1 and pg.locator('.so button', has_text='Canı al').count() == 0, J('T.u.lives'))
+        kod = J("T.store['profiles/u1'].code")
+        J('T.now += 11000')
+        pg.fill('.so-code input', kod.lower())
+        click('Ekle')
+        pg.wait_for_timeout(100)
+        check('kodla dost ekleme', J("!!T.store['friends/u1_u3']"), kod)
+        J("T.store['square/f'] = {uid: 'u1', name: 'Ali', emblem: 1, type: 'text', text: 'gizlenecek mesaj', at: T.now, flags: ['a', 'b', 'c']}")
+        click('Meydan')
+        pg.wait_for_timeout(60)
+        check('üç şikâyet alan mesaj gizli', 'gizlenecek mesaj' not in pg.locator('.so').inner_text() and 'iyi günler' in pg.locator('.so').inner_text())
+        J("delete T.store['square/f']; T.store['square/eski'] = {uid: 'q', name: 'Q', emblem: 1, type: 'text', text: 'eski', at: T.now - 5 * 86400000}; T.now += 3700000; Social.back(); open('club')")
+        pg.wait_for_timeout(80)
+        click('Meydan')
+        pg.wait_for_timeout(80)
+        check('Meydan eski mesajı temizler', not J("T.store['square/eski']"))
+        J("use('u2', true); open('club')")
+        pg.wait_for_timeout(120)
+        click('Sıra')
         pg.wait_for_timeout(100)
         shot('siralama')
         J("use('u1', true); open('club')")
@@ -436,6 +524,7 @@ def main():
         click('Sil', 1) if pg.locator('.so button:visible', has_text='Sil').count() > 1 else click('Sil')
         pg.wait_for_timeout(200)
         left = J("Object.keys(T.store).filter(k => k == 'profiles/u2' || k.includes('/members/u2') || (k.startsWith('clubs/') && k.split('/').length == 2))")
+        left += J("Object.keys(T.store).filter(k => k.startsWith('friends/u2') || (k.startsWith('square/') && T.store[k].uid == 'u2'))")
         check('hesap ve veriler silinir', not left and J('T.deleted') == 'u2', left)
         check('XSS çalışmadı', not J('window.pwned') and J("document.querySelectorAll('.so img[src=x]').length") == 0)
 

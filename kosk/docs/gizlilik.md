@@ -12,12 +12,15 @@ Oyun ilerlemesi, altın, görevler, koleksiyon, atölye malzemeleri ve sevkiyatl
 Reklamları Google AdMob sunar. AdMob reklam kimliği, IP adresi, cihaz bilgisi ve reklam etkileşimi gibi verileri işleyebilir: https://policies.google.com/technologies/partner-sites . Reklam kimliğini telefonunuzun Google > Reklamlar ayarından silebilirsiniz.
 
 ## Bölük kullanırsanız sunucuda saklananlar
-Sunucu: Google Firebase (Authentication ve Cloud Firestore). [Proje bölgesi: kurulumda yazılacak]
+Sunucu: Google Firebase (Authentication ve Cloud Firestore). Bölge: eur3 (Avrupa).
 
 | Veri | İçerik | Kim görebilir |
 |---|---|---|
 | Adsız hesap | Firebase'in verdiği rastgele kullanıcı kimliği, oluşturma ve son giriş zamanı. E-posta, telefon, ad istenmez. | Geliştirici |
 | Profil | Takma ad, seçilen amblem, bölük kimliği, haftalık ve toplam galibiyet sayısı, son galibiyet / mesaj / can isteği / şikâyet zamanı ve son mesaj / şikâyet kimliği (kötüye kullanımı sınırlamak için) | Bölük özelliğini kullanan oyuncular |
+| Dost kodu, ihlaller | Rastgele 6 karakterlik dost kodu; son görülme zamanı; argo/küfür ihlali sayısı, zamanı ve yazma yasağının bitişi | Sohbet özelliğini kullanan oyuncular |
+| Meydan | Herkese açık mesaj metni, takma ad, amblem, zaman, şikâyet işaretleri. 3 günden eski mesajlar silinir. | Sohbet özelliğini kullanan bütün oyuncular |
+| Dostluk | İki oyuncunun kimliği, istek ve onay durumu, günlük can armağanı | Yalnızca o iki oyuncu |
 | Bölük | Ad, açıklama, amblem, katılım türü, komutanın kimliği, üye sayısı, haftalık puan, son çıkarılan üyenin kimliği, oluşturma zamanı | Bölük özelliğini kullanan oyuncular |
 | Üyelik | Takma ad, amblem, görev (Bölük Komutanı, Çavuş, Er), haftalık galibiyet, katılma ve son galibiyet zamanı, sandık alınan hafta | O bölüğün üyeleri |
 | Katılma isteği | Takma ad, amblem, onay durumu, zaman | İsteyen, komutan ve çavuşlar |
@@ -32,10 +35,10 @@ Veriler Google'ın yurt dışındaki sunucularında işlenebilir.
 Bölük, sohbet, can yardımlaşması, sıralama ve topluluk güvenliği. Bölük verileri satılmaz, reklam için kullanılmaz.
 
 ## Güvenlik ve sohbet
-Mesajlar uçtan uca şifreli değildir; bağlantı sırasında HTTPS ile korunur. Geliştirici, şikâyetleri incelemek için mesajlara erişebilir. Küfür, bağlantı ve telefon numarası süzgeci vardır; kesin değildir. Mesajı veya oyuncuyu şikâyet edebilir, oyuncuyu engelleyebilirsiniz.
+Mesajlar uçtan uca şifreli değildir; bağlantı sırasında HTTPS ile korunur. Geliştirici, şikâyetleri incelemek için mesajlara erişebilir. Argo, küfür, bağlantı, e-posta ve telefon numarası süzgeci vardır; kesin değildir. Argo ve küfürde uyarı, sonra 10 dakika, 1 saat, 1 gün ve 7 gün yazma yasağı uygulanır. Mesajı veya oyuncuyu şikâyet edebilir, oyuncuyu engelleyebilirsiniz.
 
 ## Silme
-Bölük > Üyeler veya Bölük bul > Profil > "Hesabımı ve verilerimi sil" ile: profiliniz, üyeliğiniz, katılma istekleriniz, bulunduğunuz bölükteki mesajlarınız ve adsız hesabınız silinir. Şunlar kalabilir ve istek üzerine silinir:
+Bölük > Üyeler veya Bölük bul > Profil > "Hesabımı ve verilerimi sil" ile: profiliniz, üyeliğiniz, katılma istekleriniz, bulunduğunuz bölükteki ve Meydan’daki mesajlarınız, dostluklarınız ve adsız hesabınız silinir. Şunlar kalabilir ve istek üzerine silinir:
 - daha önce ayrıldığınız bölüklerdeki eski mesajlar,
 - hakkınızda veya sizin yaptığınız şikâyet kayıtları,
 - çıkarılmış üye kayıtları ve can yardımlarındaki kimliğiniz,

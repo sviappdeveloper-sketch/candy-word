@@ -9,13 +9,24 @@
 var Social = root.Social, K = Social && Social._kit;
 if (!K) return;
 var h = K.h, add = K.add, btn = K.btn;
-var MAX = 30, GOAL = 50, TEXT_MAX = 200, MSG_GAP = 3000, REQ_GAP = 4 * 3600000, WIN_GAP = 20000, DONORS = 5, CHEST = { c: 40 };
+var MAX = 30, TEXT_MAX = 200, WK = 100000, FRIENDS = 50, MSG_GAP = 3000, REQ_GAP = 4 * 3600000, WIN_GAP = 20000, DONORS = 5;
+/* Haftalık bölük sandıkları: [bölük galibiyeti, altın, güçlendirici, adet] */
+var TIERS = [[20, 30], [50, 50, 'hammer', 1], [100, 80, 'rowblast', 1], [200, 150, 'bomb', 2], [350, 300, 'orb', 2]];
+/* Bölük seviyesi: toplam galibiyet eşikleri. Her seviye günlük istihkakı ve galibiyet desteğini büyütür. */
+var LEVELS = [0, 30, 100, 250, 500, 900, 1500, 2500, 4000, 6000];
+/* Haftalık lig: ilk 3 ve ilk 10 */
+var LEAGUE = [[300, 3], [200, 2], [150, 1]], LEAGUE_REST = [75, 0];
+var BOOST = { hammer: 'Çekiç', glove: 'Eldiven', rowblast: 'Sıra temizleyici', shuffle: 'Karıştır', arrow: 'Ok', bomb: 'Patlayıcı', orb: 'Küre' };
+/* İhlal basamakları (dakika): uyarı, 10 dk, 1 saat, 1 gün, 7 gün. 30 gün temiz kalınca sayaç sıfırlanır. */
+var MUTE = [0, 10, 60, 1440, 10080], CLEAN = 30 * 86400000;
+function level(xp) { var l = 1; LEVELS.forEach(function (n, i) { if (K.int(xp) >= n) l = i + 1; }); return l; }
 var ROLES = { owner: 'Bölük Komutanı', elder: 'Çavuş', member: 'Er' };
 
 /* ---------------- Metin süzgeci ----------------
    Kelime bazlıdır: "sık, götür, sikke, amin, amca" gibi sözcükler engellenmez.
    İstemci süzgecidir; kesin değildir, bu yüzden şikâyet/engelleme de vardır. */
 var EXACT = ('amk aq amq mk mq sg oç sik göt götü götün götüne götveren götlek pic piç bok salak aptal ibne puşt pust yavşak yavsak gavat kahpe kaltak ' +
+  'gerzek dangalak dallama lavuk kevaşe kevase sürtük surtuk haysiyetsiz ahlaksız beyinsiz embesil lan ulan amına amcık oruspu yarak dalyarak ' +
   'shit dick cunt slut whore porn porno sex seks').split(' ');
 var PREFIX = ('orospu orosbu orspu siktir siktiğ siktig siktim sikti sikey sikim siker sikiş sikis sikik sikiyim amcık amcik amına amina aminakoy ananısik ananisik ' +
   'yarrak yarak piçl pezevenk şerefsiz serefsiz gerizekal götver kahpe yavşak ibnel fuck motherfuck bitch asshole bastard nigger faggot').split(' ');
@@ -41,14 +52,32 @@ function profane(s) {
   });
 }
 var LINK = /(https?:|www\.|\bt\.me\b|[a-z0-9-]{2,}\s?(\.|\(dot\)|\[\.\])\s?(com|net|org|tr|io|me|co|ly|gg|xyz|info|app)(?![a-zçğıöşü])|@[a-z0-9_.]{3,})/i;
-var PHONE = /(\d[\s().+\-\/]{0,2}){7,}/;
+var PHONE = /(\d[\s().,_*+\-\/]{0,3}){7,}/;
+var MAIL = /(\S\s*@\s*\S|\(at\)|\[at\]|\b(g\s?mail|hotmail|outlook|yandex|icloud|yahoo|proton\s?mail|e-?posta(m|mı)|mailim)\b|nokta\s?com)/i;
+var NUMS = ' sıfır bir iki üç dört beş altı yedi sekiz dokuz on yirmi otuz kırk elli altmış yetmiş seksen doksan yüz ';
+/* yazıyla numara: art arda 6 sayı sözcüğü ya da rakam öbeği */
+function spoken(s) {
+  var run = 0;
+  return lower(s).split(/[^a-zçğıöşü0-9]+/).filter(Boolean).some(function (w) { run = NUMS.indexOf(' ' + w + ' ') >= 0 || /^\d+$/.test(w) ? run + 1 : 0; return run >= 6; });
+}
+/* numarayı parça parça gönderme: son 2 dakikadaki rakam mesajları birleştirilir */
+var bits = [];
+function pieces(s, t) {
+  bits = bits.filter(function (b) { return t - b[0] < 120000; });
+  var d = s.replace(/\D/g, ''), letters = s.replace(/[^a-zçğıöşü]/gi, '');
+  if (d.length < 2 || letters.length > 2) return false;
+  var all = bits.reduce(function (n, b) { return n + b[1]; }, d.length);
+  if (all >= 7) return true;
+  bits.push([t, d.length]); return false;
+}
 function clean(s) { return String(s === null || s === undefined ? '' : s).replace(/[\u0000-\u001F\u007F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim(); }
 /* sorun varsa açıklaması, yoksa '' */
 function problem(s, min, max) {
   if (s.length < min) return 'En az ' + min + ' karakter yazın';
   if (s.length > max) return 'En fazla ' + max + ' karakter';
+  if (MAIL.test(s)) return 'E-posta paylaşılamaz';
   if (LINK.test(s)) return 'Bağlantı paylaşılamaz';
-  if (PHONE.test(s)) return 'Telefon numarası paylaşılamaz';
+  if (PHONE.test(s) || spoken(s)) return 'Telefon numarası paylaşılamaz';
   if (profane(s)) return 'Uygunsuz ifade kullanılamaz';
   return '';
 }
@@ -68,7 +97,7 @@ function firestoreAdapter(cfg) {
   var fb, db, auth, FV;
   function q(path, o) {
     var r = db.collection(path);
-    if (o.where) r = r.where(o.where[0], '==', o.where[1]);
+    if (o.where) r = r.where(o.where[0], o.where[2] || '==', o.where[1]);
     if (o.order) r = r.orderBy(o.order[0], o.order[1]);
     return r.limit(o.limit || 30);
   }
@@ -78,7 +107,7 @@ function firestoreAdapter(cfg) {
       fb = root.firebase;
       if (!fb.apps.length) fb.initializeApp(cfg);
       db = fb.firestore(); auth = fb.auth(); FV = fb.firestore.FieldValue;
-      this.ts = FV.serverTimestamp(); this.inc = function (n) { return FV.increment(n); }; this.union = function (x) { return FV.arrayUnion(x); };
+      this.ts = FV.serverTimestamp(); this.inc = function (n) { return FV.increment(n); }; this.union = function (x) { return FV.arrayUnion(x); }; this.date = function (ms) { return fb.firestore.Timestamp.fromMillis(ms); };
       /* kayıtlı anonim oturum varsa onu kullan */
       return new Promise(function (ok, fail) {
         var off = auth.onAuthStateChanged(function (u) {
@@ -108,10 +137,12 @@ function config() {
 function timed(p) { return new Promise(function (ok, fail) { var t = setTimeout(function () { fail(new Error('zaman aşımı')); }, 12000); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); fail(e); }); }); }
 
 /* ---------------- Durum ---------------- */
-var A = null, uid = null, me = null, club = null, member = null, msgs = [], unsub = null, connecting = null, busy = false, data = {}, lastSend = 0, winT = 0, giftT = 0, draft = '';
+var A = null, uid = null, me = null, club = null, member = null, msgs = [], unsub = null, connecting = null, busy = false, data = {}, lastSend = 0, winT = 0, giftT = 0, draft = '', room = 'club';
 function now() { var c = K.ctx; return c && c.now ? c.now() : Date.now(); }
 function week() { return Math.floor((Math.floor(now() / 86400000) + 3) / 7); }
-function L() { var c = K.D().club; if (!c.gifts || typeof c.gifts !== 'object') c.gifts = {}; if (!Array.isArray(c.seen)) c.seen = []; return c; }
+function L() { var c = K.D().club; if (!c.gifts || typeof c.gifts !== 'object') c.gifts = {}; if (!Array.isArray(c.seen)) c.seen = []; if (!Array.isArray(c.tiers)) c.tiers = []; return c; }
+/* haftalık yerel sayaç: geçen haftanın katkısı lig ödülü için saklanır */
+function roll() { var l = L(), w = week(); if (l.wkW !== w) { l.prev = l.wkW === w - 1 && l.wkC ? { w: l.wkW, c: l.wkC, n: K.int(l.wkN) } : null; l.wkW = w; l.wkN = 0; l.tiers = []; } return l; }
 function isStaff() { return member && (member.role === 'owner' || member.role === 'elder'); }
 function err(e) {
   if (root.console) console.error(e);
@@ -150,22 +181,40 @@ function refresh() {
       if (!m) return timed(A.batch([{ op: 'update', path: profilePath(), data: { clubId: '' } }])).then(function () { me.clubId = ''; });
       return timed(A.get('clubs/' + p.clubId)).then(function (c) { club = c; member = m; });
     });
-  }).then(function () { if (me) { L().joined = !!club; K.persist(); flushWins(); flushGifts(); } });
+  }).then(function () { if (me) { var l = roll(); l.joined = !!club; l.lvl = club ? level(club.xp) : 0; l.wkC = club ? club.id : ''; K.persist(); seen(); flushWins(); flushGifts(); } });
 }
 function stop() { if (unsub) { unsub(); unsub = null; } msgs = []; }
+function seen() { if (now() - K.int(me.seenAt) < 300000) return; me.seenAt = now(); A.batch([{ op: 'update', path: profilePath(), data: { seenAt: A.ts } }]).catch(function () {}); }
+function online(p) { return p && now() - K.int(p.seenAt) < 420000; }
+function square() { return room === 'sq' || !club; }
+function mpath() { return square() ? 'square' : cp() + '/msgs'; }
 function listen() {
-  if (unsub || !club) return;
-  var cid = club.id;
-  unsub = A.listen(cp() + '/msgs', { order: ['at', 'desc'], limit: 50 }, function (list) {
-    if (!club || club.id !== cid) return;
-    msgs = list.slice().reverse(); collectLives(); redraw(true);
+  if (unsub || !me) return;
+  var path = mpath(), sq = square();
+  if (sq) sweep();
+  unsub = A.listen(path, { order: ['at', 'desc'], limit: sq ? 30 : 50 }, function (list) {
+    if (mpath() !== path) return;
+    msgs = list.slice().reverse(); if (!sq) collectLives(); redraw(true);
   }, function (e) { stop(); err(e); });
+}
+
+/* Meydan'da 3 günden eski mesajları ilk giren temizler */
+var swept = 0;
+function sweep() {
+  if (now() - swept < 3600000) return;
+  swept = now();
+  A.query('square', { order: ['at', 'asc'], limit: 20 }).then(function (list) {
+    var old = list.filter(function (m) { return now() - K.int(m.at) > 3 * 86400000 + 600000; });
+    if (old.length) return A.batch(old.map(function (m) { return { op: 'delete', path: 'square/' + m.id }; }));
+  }).catch(function () {});
 }
 
 /* ---------------- Galibiyet ve armağan ---------------- */
 function win() {
   var l = L();
   if (!l.accepted) return;
+  roll();
+  if (l.joined) { l.wkN = K.int(l.wkN) + 1; K.ctx.coins(2 * K.int(l.lvl)); }
   if (l.week !== week()) { l.week = week(); l.pending = 0; }
   l.pending = Math.min(20, K.int(l.pending) + 1);
   flushWins(); flushGifts();
@@ -178,7 +227,7 @@ function flushWins() {
   if (l.week !== week()) { l.pending = 0; return Promise.resolve(); }
   var n = Math.min(5, l.pending), wait = K.int(me.lastWinAt) + WIN_GAP * n + 1000 - now();
   if (wait > 0) { winT = setTimeout(flushWins, wait); return Promise.resolve(); }
-  var w = week(), same = me.week === w, ops = [{ op: 'update', path: profilePath(), data: { week: w, wins: (same ? K.int(me.wins) : 0) + n, total: K.int(me.total) + n, lastWinAt: A.ts } }];
+  var w = week(), same = me.week === w, ops = [{ op: 'update', path: profilePath(), data: { week: w, wins: (same ? K.int(me.wins) : 0) + n, rank: w * WK + (same ? K.int(me.wins) : 0) + n, total: K.int(me.total) + n, lastWinAt: A.ts } }];
   var c = club, m = member, mw = 0;
   l.pending -= n; K.persist();
   return (c ? timed(A.get('clubs/' + c.id)).then(function (fresh) {
@@ -186,8 +235,10 @@ function flushWins() {
     mw = (m.week === w ? K.int(m.wins) : 0) + n;
     var score = (fresh.week === w ? K.int(fresh.score) : 0) + n;
     ops.push({ op: 'update', path: 'clubs/' + c.id + '/members/' + uid, data: { week: w, wins: mw, lastWinAt: A.ts } });
-    ops.push({ op: 'update', path: 'clubs/' + c.id, data: { week: w, score: fresh.week === w ? A.inc(n) : n } });
-    c.week = w; c.score = score;
+    var up = { week: w, xp: A.inc(n), score: fresh.week === w ? A.inc(n) : n, rank: fresh.week === w ? A.inc(n) : w * WK + n };
+    if (fresh.week !== w) up.prank = K.int(fresh.rank);
+    ops.push({ op: 'update', path: 'clubs/' + c.id, data: up });
+    c.week = w; c.score = score; c.xp = K.int(fresh.xp) + n; l.lvl = level(c.xp);
   }) : Promise.resolve()).then(function () { return timed(A.batch(ops)); }).then(function () {
     me.week = w; me.wins = ops[0].data.wins; me.total = ops[0].data.total; me.lastWinAt = now();
     if (m && mw) { m.week = w; m.wins = mw; }
@@ -208,27 +259,42 @@ function flushGifts() {
   l.gifts[k] = 2; K.persist();
   post('gift', '', { place: +k }).catch(function (e) { l.gifts[k] = 1; if (root.console) console.error(e); });
 }
-function post(type, text, extra) {
+function post(type, text, extra, path) {
   var id = A.id(), d = { uid: uid, name: me.name, emblem: me.emblem, type: type, text: text, at: A.ts };
   for (var k in extra) d[k] = extra[k];
-  var p = { lastMsgId: id, lastMsgAt: A.ts };
+  var p = { lastMsgId: id, lastMsgAt: A.ts, seenAt: A.ts };
   if (type === 'life') p.lastReqAt = A.ts;
   lastSend = now();
-  return timed(A.batch([{ op: 'set', path: cp() + '/msgs/' + id, data: d }, { op: 'update', path: profilePath(), data: p }])).then(function () {
+  return timed(A.batch([{ op: 'set', path: (path || cp() + '/msgs') + '/' + id, data: d }, { op: 'update', path: profilePath(), data: p }])).then(function () {
     me.lastMsgId = id; if (type === 'life') me.lastReqAt = now();
   });
+}
+function mutedMs() { return Math.max(K.int(me && me.mutedUntil), K.int(L().mute)) - now(); }
+function span(ms) { var m = Math.ceil(ms / 60000); return m < 60 ? m + ' dakika' : m < 1440 ? Math.ceil(m / 60) + ' saat' : Math.ceil(m / 1440) + ' gün'; }
+/* argo ve küfür: mesaj gitmez, ihlal yazılır, tekrarında yazma hakkı durur */
+function strike() {
+  var n = (now() - K.int(me.strikeAt) > CLEAN ? 0 : K.int(me.strikes)) + 1, mins = MUTE[Math.min(n, MUTE.length) - 1], old = K.int(me.mutedUntil);
+  var until = mins ? Math.max(old, now() + mins * 60000) : old, next = MUTE[Math.min(n + 1, MUTE.length) - 1];
+  me.strikes = n; me.strikeAt = now(); me.mutedUntil = until; L().mute = until; K.persist();
+  A.batch([{ op: 'update', path: profilePath(), data: { strikes: n, strikeAt: A.ts, mutedUntil: A.date(until) } }]).catch(function (e) { if (root.console) console.error(e); });
+  var v = K.view(); if (v && v.input) v.input.blur(); typing(false);
+  K.dialog(mins ? 'Yazma hakkınız durduruldu' : 'Uyarı', h('div', '', h('p', '', 'Mesajınız argo ya da küfür içeriyor, gönderilmedi.'),
+    h('p', 'ar-up', mins ? span(mins * 60000) + ' boyunca yazamazsınız' : 'Bu ilk ihlaliniz'), h('p', '', 'Tekrarında ceza: ' + span(next * 60000) + '. 30 gün temiz kalırsanız ihlaller silinir.')), [['Anladım', 'primary']]);
 }
 function send(text) {
   text = clean(text);
   if (!text) return;
-  var bad = problem(text, 1, TEXT_MAX);
+  if (mutedMs() > 0) { K.toast('Yazma hakkınız ' + span(mutedMs()) + ' sonra açılır'); return; }
+  if (profane(text)) { draft = ''; var w = K.view(); if (w && w.input) w.input.value = ''; strike(); return; }
+  var bad = problem(text, 1, TEXT_MAX) || (pieces(text, now()) ? 'Telefon numarası paylaşılamaz' : '');
   if (bad) { K.toast(bad); return; }
   if (now() - lastSend < MSG_GAP + 100) { K.toast('Biraz bekleyin'); return; }
   draft = '';
   var v = K.view(); if (v && v.input) v.input.value = '';
-  post('text', text).catch(function (e) { draft = text; err(e); });
+  post('text', text, null, mpath()).catch(function (e) { draft = text; err(e); });
 }
 function askLife() {
+  if (square()) return;
   if (now() - K.int(me.lastReqAt) < REQ_GAP || now() - lastSend < MSG_GAP) { K.toast('Can isteği 4 saatte bir gönderilir'); return; }
   run(function () { return post('life', '', { donors: [], got: 0 }).then(function () { K.toast('Can isteğiniz gönderildi'); }); });
 }
@@ -264,11 +330,12 @@ function saveProfile(name, emblem) {
   if (bad) { K.toast(bad); return; }
   run(function () {
     var ops = [me ? { op: 'update', path: profilePath(), data: { name: name, emblem: emblem } } :
-      { op: 'set', path: profilePath(), data: { name: name, emblem: emblem, clubId: '', week: week(), wins: 0, total: 0 } }];
+      { op: 'set', path: profilePath(), data: { name: name, emblem: emblem, clubId: '', week: week(), wins: 0, total: 0, rank: week() * WK, code: newCode() } }];
     if (me && club) ops.push({ op: 'update', path: cp() + '/members/' + uid, data: { name: name, emblem: emblem } });
     return timed(A.batch(ops)).then(refresh).then(function () { var v = K.view(); if (v) v.editing = false; return toChat(); });
   });
 }
+function newCode() { var c = '', a = 'ABCDEFGHJKLMNPRSTUVYZ23456789'; while (c.length < 6) c += a.charAt(Math.floor(Math.random() * a.length)); return c; }
 function memberDoc(role) { return { name: me.name, emblem: me.emblem, role: role, week: week(), wins: 0, joinedAt: A.ts }; }
 function createClub(name, desc, emblem, openJoin) {
   name = clean(name); desc = clean(desc);
@@ -277,7 +344,7 @@ function createClub(name, desc, emblem, openJoin) {
   run(function () {
     var id = A.id();
     return timed(A.batch([
-      { op: 'set', path: 'clubs/' + id, data: { name: name, desc: desc, emblem: emblem, open: !!openJoin, ownerId: uid, count: 1, week: week(), score: 0, lastKick: '', createdAt: A.ts } },
+      { op: 'set', path: 'clubs/' + id, data: { name: name, desc: desc, emblem: emblem, open: !!openJoin, ownerId: uid, count: 1, week: week(), score: 0, rank: week() * WK, prank: 0, xp: 0, lastKick: '', createdAt: A.ts } },
       { op: 'set', path: 'clubs/' + id + '/members/' + uid, data: memberDoc('owner') },
       { op: 'update', path: profilePath(), data: { clubId: id } }])).then(refresh).then(toChat);
   });
@@ -336,13 +403,16 @@ function kick(id) {
   });
 }
 function setRole(id, role) { run(function () { return timed(A.batch([{ op: 'update', path: cp() + '/members/' + id, data: { role: role } }])).then(function () { return loadTab('mem'); }); }); }
-function delMsg(m) { run(function () { return timed(A.batch([{ op: 'delete', path: cp() + '/msgs/' + m.id }])); }); }
-function block(id, name) { K.D().blocked[id] = clean(name).slice(0, 16); K.persist(); K.toast('Oyuncu engellendi'); redraw(); }
+function delMsg(m) { var path = mpath() + '/' + m.id; run(function () { return timed(A.batch([{ op: 'delete', path: path }])); }); }
+function block(id, name) { unfriend(id, true); K.D().blocked[id] = clean(name).slice(0, 16); K.persist(); K.toast('Oyuncu engellendi'); redraw(); }
 function report(kind, target, m) {
   if (now() - K.int(me.lastReportAt) < 10500) { K.toast('Biraz bekleyin'); return; }
   run(function () {
     var id = A.id(), d = { by: uid, kind: kind, target: target, clubId: club ? club.id : '', msgId: m && m.msg || '', text: clean(m && m.text).slice(0, TEXT_MAX), at: A.ts };
-    return timed(A.batch([{ op: 'set', path: 'reports/' + id, data: d }, { op: 'update', path: profilePath(), data: { lastReportId: id, lastReportAt: A.ts } }])).then(function () { me.lastReportAt = now(); K.toast('Şikâyetiniz iletildi'); });
+    var ops = [{ op: 'set', path: 'reports/' + id, data: d }, { op: 'update', path: profilePath(), data: { lastReportId: id, lastReportAt: A.ts } }];
+    /* 3 ayrı oyuncu şikâyet edince mesaj herkeste gizlenir */
+    if (kind === 'msg' && (m.flags || []).indexOf(uid) < 0 && (m.flags || []).length < 5) ops.push({ op: 'update', path: m.path, data: { flags: A.union(uid) } });
+    return timed(A.batch(ops)).then(function () { me.lastReportAt = now(); K.toast('Şikâyetiniz iletildi'); });
   });
 }
 function deleteAccount() {
@@ -350,6 +420,10 @@ function deleteAccount() {
     var mine = club ? timed(A.query(cp() + '/msgs', { where: ['uid', uid], limit: 400 })) : Promise.resolve([]);
     return mine.then(function (list) {
       return list.length ? timed(A.batch(list.map(function (m) { return { op: 'delete', path: cp() + '/msgs/' + m.id }; }))) : null;
+    }).then(function () {
+      return timed(A.query('square', { where: ['uid', uid], limit: 400 })).then(function (list) { return list.length ? timed(A.batch(list.map(function (m) { return { op: 'delete', path: 'square/' + m.id }; }))) : null; });
+    }).then(function () {
+      return timed(A.query('friends', { where: ['users', uid, 'array-contains'], limit: 100 })).then(function (list) { return list.length ? timed(A.batch(list.map(function (f) { return { op: 'delete', path: 'friends/' + f.id }; }))) : null; });
     }).then(function () {
       return Promise.all(Object.keys(L().requests).map(function (cid) { return timed(A.batch([{ op: 'delete', path: cp(cid) + '/requests/' + uid }])).catch(function () {}); }));
     }).then(leave).then(function () { return timed(A.batch([{ op: 'delete', path: profilePath() }])); })
@@ -360,13 +434,96 @@ function deleteAccount() {
       });
   });
 }
-function claimChest() {
-  var l = L(), w = week();
-  if (l.chestWeek === w || !club || club.week !== w || club.score < GOAL || member.week !== w || !member.wins) return;
+/* ---------------- Dostlar ----------------
+   friends/{küçükKimlik_büyükKimlik}: iki kişinin ortak belgesi. sent/took: günlük can armağanı (UTC gün). */
+function pair(o) { return 'friends/' + (uid < o ? uid + '_' + o : o + '_' + uid); }
+function utcDay() { return Math.floor(now() / 86400000); }
+function other(f) { return f.users[0] === uid ? f.users[1] : f.users[0]; }
+function befriend(id, name) {
+  if (id === uid) { K.toast('Bu sizsiniz'); return; }
+  if (K.D().blocked[id]) { K.toast('Önce engeli kaldırın'); return; }
   run(function () {
-    return timed(A.batch([{ op: 'update', path: cp() + '/members/' + uid, data: { claimedWeek: w } }])).then(function () {
-      l.chestWeek = w; K.ctx.coins(CHEST.c); K.ctx.booster('hammer', 1); K.persist(); K.toast('+' + CHEST.c + ' altın · +1 Çekiç');
+    return timed(A.query('friends', { where: ['users', uid, 'array-contains'], limit: 100 })).then(function (list) {
+      var f = list.filter(function (x) { return other(x) === id; })[0];
+      if (f && f.ok) { K.toast('Zaten dostsunuz'); return; }
+      if (f && f.from === uid) { K.toast('İsteğiniz yanıt bekliyor'); return; }
+      if (f) return accept(f);
+      if (list.length >= FRIENDS) { K.toast('En fazla ' + FRIENDS + ' dost'); return; }
+      if (now() - K.int(me.lastFrAt) < 11000) { K.toast('Biraz bekleyin'); return; }
+      var path = pair(id);
+      return timed(A.batch([{ op: 'set', path: path, data: { users: [uid, id].sort(), from: uid, to: id, ok: false, at: A.ts, sent: {}, took: {} } },
+        { op: 'update', path: profilePath(), data: { lastFrAt: A.ts, lastFrId: path.slice(8) } }])).then(function () { me.lastFrAt = now(); K.toast((name || 'Oyuncu') + ' için dostluk isteği gönderildi'); return loadTab('fr'); });
     });
+  });
+}
+function accept(f) { return timed(A.batch([{ op: 'update', path: 'friends/' + f.id, data: { ok: true } }])).then(function () { K.toast('Artık dostsunuz'); return loadTab('fr'); }); }
+function unfriend(id, quiet) {
+  if (quiet) { A.batch([{ op: 'delete', path: pair(id) }]).catch(function () {}); if (data.fr) data.fr = data.fr.filter(function (f) { return other(f) !== id; }); return; }
+  run(function () { return timed(A.batch([{ op: 'delete', path: pair(id) }])).then(function () { return loadTab('fr'); }); });
+}
+function byCode(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) { K.toast('Kod 6 karakterdir'); return; }
+  timed(A.query('profiles', { where: ['code', code], limit: 1 })).then(function (r) { if (r.length) befriend(r[0].id, r[0].name); else K.toast('Bu kodla oyuncu bulunamadı'); }, err);
+}
+function sendLife(f) {
+  run(function () { var d = {}; d['sent.' + uid] = utcDay(); return timed(A.batch([{ op: 'update', path: 'friends/' + f.id, data: d }])).then(function () { f.sent = f.sent || {}; f.sent[uid] = utcDay(); K.toast('Can gönderildi'); }); });
+}
+function takeLife(f) {
+  run(function () { var d = {}, n = K.int((f.sent || {})[other(f)]); d['took.' + uid] = n; return timed(A.batch([{ op: 'update', path: 'friends/' + f.id, data: d }])).then(function () { f.took = f.took || {}; f.took[uid] = n; K.ctx.life(1); K.persist(); K.toast('+1 can'); }); });
+}
+function friends(body) {
+  var code = field('Dostunuzun kodu', 8);
+  add(body, h('div', 'so-box so-code', h('small', '', 'Sizin dost kodunuz'), h('b', '', me.code || ''), h('div', 'so-compose', code, btn('Ekle', 'primary', function () { byCode(code.value); }))));
+  if (!data.fr) { add(body, h('p', 'so-note', 'Yükleniyor…')); return; }
+  var blocked = K.D().blocked, day = utcDay(), w = week(), pf = data.fp || {};
+  var list = data.fr.filter(function (f) { return !blocked[other(f)] && pf[other(f)]; });
+  list.filter(function (f) { return !f.ok && f.to === uid; }).forEach(function (f) {
+    var p = pf[other(f)];
+    add(body, h('div', 'so-row ready', K.emblem(p.emblem, 38), h('div', 'so-grow', h('b', '', p.name), h('small', '', 'Dost olmak istiyor')), btn('Kabul et', 'primary', function () { run(function () { return accept(f); }); }), btn('Ret', 'alt', function () { unfriend(other(f)); })));
+  });
+  var ok = list.filter(function (f) { return f.ok; }).sort(function (a, b) { return online(pf[other(b)]) - online(pf[other(a)]) || K.int(pf[other(b)].rank) - K.int(pf[other(a)].rank); });
+  ok.forEach(function (f) {
+    var o = other(f), p = pf[o], got = K.int((f.sent || {})[o]) > K.int((f.took || {})[uid]), gave = K.int((f.sent || {})[uid]) >= day;
+    var who = h('button', 'so-friend', K.emblem(p.emblem, 38), h('span', 'so-grow', h('b', '', p.name), h('small', online(p) ? 'so-on' : '', online(p) ? 'Şimdi burada' : 'Bu hafta ' + (p.week === w ? K.int(p.wins) : 0) + ' galibiyet')));
+    who.type = 'button'; who.addEventListener('click', function () { friendMenu(f, p); });
+    add(body, h('div', 'so-row', who, got ? btn('Canı al', 'primary', function () { takeLife(f); }) : btn(gave ? 'Gönderildi' : 'Can gönder', 'alt', function () { sendLife(f); }, gave)));
+  });
+  list.filter(function (f) { return !f.ok && f.from === uid; }).forEach(function (f) { var p = pf[other(f)]; add(body, h('div', 'so-row', K.emblem(p.emblem, 38), h('div', 'so-grow', h('b', '', p.name), h('small', '', 'Yanıt bekleniyor')), btn('Geri al', 'alt', function () { unfriend(other(f)); }))); });
+  if (!list.length) add(body, h('p', 'so-note', 'Henüz dostunuz yok. Sohbette bir ada dokunup “Dost olarak ekle” deyin ya da kodunuzu arkadaşınıza verin.'));
+  else add(body, h('p', 'so-note', 'Dostlar her gün birbirine 1 can gönderebilir.'));
+}
+function friendMenu(f, p) {
+  var o = other(f), box = h('div', 'so-col'), name = String(p.name || '').slice(0, 16);
+  function item(text, cls, fn) { add(box, btn(text, cls + ' wide', function () { K.closeDialog(); fn(); })); }
+  if (p.clubId && !club) item('Bölüğüne katıl', 'primary', function () { run(function () { return timed(A.get('clubs/' + p.clubId)).then(function (c) { if (!c) { K.toast('Bölük bulunamadı'); return; } if (K.int(c.count) >= MAX) { K.toast('Bölük dolu'); return; } return apply(c); }); }); });
+  item('Dostluktan çıkar', 'alt', function () { unfriend(o); });
+  item('Şikâyet et', 'alt', function () { report('user', o, { text: name }); });
+  item('Engelle', 'warn', function () { block(o, name); });
+  K.dialog(name, box, [['Kapat', 'alt']]);
+}
+
+/* ---------------- Bölük ödülleri (yerel oyun altını; gerçek değeri yoktur) ---------------- */
+function give(c, b, n) { K.ctx.coins(c); if (b && n) K.ctx.booster(b, n); K.persist(); K.toast('+' + c + ' altın' + (b && n ? ' · +' + n + ' ' + BOOST[b] : '')); redraw(); }
+function prizeText(c, b, n) { return c + ' altın' + (b && n ? ' + ' + n + ' ' + BOOST[b] : ''); }
+function claimTier(i) {
+  var l = roll(), w = week(), t = TIERS[i];
+  if (!club || l.tiers.indexOf(i) >= 0 || club.week !== w || club.score < t[0] || member.week !== w || !member.wins) return;
+  l.tiers.push(i); give(t[1], t[2], t[3]);
+}
+function ration() { var v = level(club.xp), kinds = ['shuffle', 'hammer', 'arrow', 'glove', 'rowblast', 'bomb']; return { c: 10 + 5 * v, b: v >= 3 ? kinds[K.today() % kinds.length] : '', n: v >= 7 ? 2 : 1 }; }
+function claimRation() { var l = L(); if (!club || l.ration === K.today()) return; l.ration = K.today(); var r = ration(); give(r.c, r.b, r.n); }
+function leaguePrize(place) { return LEAGUE[place - 1] || LEAGUE_REST; }
+function claimLeague() { var l = L(), g = data.league; if (!g || l.leagueW === g.w) return; l.leagueW = g.w; data.league = null; var z = leaguePrize(g.place); give(z[0], 'orb', z[1]); }
+/* geçen haftanın sırası: bu hafta henüz oynamamış bölüklerde rank, oynamışlarda prank */
+function loadLeague() {
+  var l = roll(), w = week() - 1;
+  data.league = null;
+  if (!l.prev || l.prev.w !== w || !l.prev.n || l.leagueW === w || !club || l.prev.c !== club.id) return Promise.resolve();
+  var q = function (f) { return timed(A.query('clubs', { where: [f, w * WK + WK, '<'], order: [f, 'desc'], limit: 10 })).then(function (list) { return list.filter(function (c) { return c[f] > w * WK; }).map(function (c) { return [c.id, c[f]]; }); }); };
+  return Promise.all([q('rank'), q('prank')]).then(function (r) {
+    var all = r[0].concat(r[1]).sort(function (a, b) { return b[1] - a[1]; }), place = all.map(function (x) { return x[0]; }).indexOf(club.id) + 1;
+    if (place >= 1 && place <= 10) data.league = { w: w, place: place };
   });
 }
 
@@ -376,10 +533,14 @@ function loadTab(tab) {
   var w = week(), p;
   if (tab === 'mem' && club) p = Promise.all([timed(A.query(cp() + '/members', { limit: MAX })), isStaff() && !club.open ? timed(A.query(cp() + '/requests', { where: ['ok', false], limit: 20 })) : Promise.resolve([]), timed(A.get(cp()))])
     .then(function (r) { data.mem = r[0]; data.req = r[1]; if (r[2]) club = r[2]; });
-  else if (tab === 'goal' && club) p = Promise.all([timed(A.get(cp())), timed(A.get(cp() + '/members/' + uid))]).then(function (r) { if (r[0]) club = r[0]; if (r[1]) member = r[1]; });
-  else if (tab === 'top') p = Promise.all([timed(A.query('profiles', { where: ['week', w], order: ['wins', 'desc'], limit: 30 })), timed(A.query('clubs', { where: ['week', w], order: ['score', 'desc'], limit: 20 }))])
+  else if (tab === 'goal' && club) p = Promise.all([timed(A.get(cp())), timed(A.get(cp() + '/members/' + uid)), loadLeague()]).then(function (r) { if (r[0]) club = r[0]; if (r[1]) member = r[1]; });
+  else if (tab === 'top') p = Promise.all([timed(A.query('profiles', { where: ['rank', w * WK, '>'], order: ['rank', 'desc'], limit: 30 })), timed(A.query('clubs', { where: ['rank', w * WK, '>'], order: ['rank', 'desc'], limit: 20 }))])
     .then(function (r) { data.players = r[0]; data.clubs = r[1]; });
   else if (tab === 'find') p = timed(A.query('clubs', { order: ['count', 'desc'], limit: 30 })).then(function (r) { data.find = r; });
+  else if (tab === 'fr') p = timed(A.query('friends', { where: ['users', uid, 'array-contains'], limit: 100 })).then(function (list) {
+    var pf = data.fp || {};
+    return Promise.all(list.map(function (f) { var o = other(f); return timed(A.get('profiles/' + o)).then(function (x) { pf[o] = x; }, function () {}); })).then(function () { data.fr = list; data.fp = pf; });
+  });
   else return Promise.resolve();
   return p.then(function () { redraw(); }, err);
 }
@@ -395,11 +556,11 @@ function redraw(fromData) {
 }
 function setTabs() {
   var v = mine(); if (!v) return;
-  var tabs = club ? [['chat', 'Sohbet'], ['mem', 'Üyeler'], ['goal', 'Hedef'], ['top', 'Sıralama']] : [['find', 'Bölük bul'], ['new', 'Kur'], ['top', 'Sıralama']];
+  var tabs = club ? [['chat', 'Sohbet'], ['fr', 'Dostlar'], ['mem', 'Üyeler'], ['goal', 'Ödüller'], ['top', 'Sıra']] : [['find', 'Bölükler'], ['chat', 'Meydan'], ['fr', 'Dostlar'], ['new', 'Kur'], ['top', 'Sıra']];
   v.tabs = me ? tabs : [];
   if (me && !tabs.some(function (t) { return t[0] === v.tab; })) v.tab = tabs[0][0];
 }
-function toChat() { var v = mine(); if (!v) return; data = {}; setTabs(); v.tab = club ? 'chat' : 'find'; v.list = v.input = null; if (club) listen(); else return loadTab('find'); }
+function toChat() { var v = mine(); if (!v) return; data = {}; setTabs(); v.tab = club ? 'chat' : 'find'; v.list = v.input = null; room = 'club'; if (club) listen(); else return loadTab('find'); }
 function note(body, title, text, extra) { add(body, h('div', 'so-hero', K.emblem(0, 96), h('h3', '', title), h('p', '', text), extra)); }
 function open() {
   var v = K.open('Bölük', [], render, { onClose: function () { stop(); typing(false); } });
@@ -422,12 +583,12 @@ function enter(v) {
   }).then(function () {
     if (mine() !== v) { stop(); return; }
     if (!L().requests) L().requests = {};
-    v.state = 'ok'; setTabs(); K.draw();
+    room = 'club'; if (!club) v.tab = 'find'; v.state = 'ok'; setTabs(); K.draw();
     if (me) { if (club) listen(); else loadTab('find'); }
   }).catch(function (e) { if (root.console) console.error(e); if (mine() === v) { v.state = 'offline'; K.draw(); } });
 }
-var RULES = ['Saygılı olun: hakaret, küfür, taciz ve ayrımcılık yasaktır.', 'Gerçek adınızı, telefonunuzu, adresinizi ya da bağlantı paylaşmayın.', 'Siyaset, din tartışması ve reklam yapmayın.',
-  'Kurallara uymayan mesajı ya da oyuncuyu şikâyet edin veya engelleyin.', 'Komutan ve çavuşlar mesaj silebilir, oyuncu çıkarabilir.'];
+var RULES = ['Saygılı olun: argo, küfür, hakaret, taciz ve ayrımcılık yasaktır.', 'Argo ve küfürde önce uyarı, sonra 10 dakika, 1 saat, 1 gün ve 7 gün yazma yasağı gelir.', 'Telefon, e-posta, adres, gerçek ad ve bağlantı paylaşmayın; bu mesajlar gönderilmez.', 'Siyaset, din tartışması ve reklam yapmayın.',
+  'Kurallara uymayan mesajı ya da oyuncuyu şikâyet edin veya engelleyin. Üç şikâyet alan mesaj gizlenir.', 'Komutan ve çavuşlar mesaj silebilir, oyuncu çıkarabilir.'];
 function rulesList() { return h('ol', 'so-rules', RULES.map(function (r) { return h('li', '', r); })); }
 function render(body, tab, foot) {
   var v = K.view();
@@ -435,12 +596,13 @@ function render(body, tab, foot) {
   if (v.state === 'soon') { note(body, 'Bölükler yakında', 'Bölük kurma, sohbet ve sıralama çok yakında açılacak. Bu sırada görevler, koleksiyon ve etkinlikler sizi bekliyor.'); return; }
   if (v.state === 'offline') { note(body, 'Bağlantı yok', 'İnternet bağlantınızı kontrol edip yeniden deneyin. Oyun çevrim dışı da oynanır.', btn('Yeniden dene', 'primary', function () { enter(v); })); return; }
   if (v.state === 'rules') {
-    add(body, h('div', 'so-box', h('h3', '', 'Topluluk kuralları'), rulesList(), h('p', 'so-note', 'Devam ederseniz sizin için adsız bir hesap açılır; takma adınız, ambleminiz, puanlarınız ve mesajlarınız sunucuda saklanır. Bölük için 13 yaşından büyük olmalısınız.')));
+    add(body, h('div', 'so-box', h('h3', '', 'Topluluk kuralları'), rulesList(), h('p', 'so-note', 'Devam ederseniz sizin için adsız bir hesap açılır; takma adınız, ambleminiz, puanlarınız, dostlarınız ve mesajlarınız sunucuda saklanır. Meydan’daki mesajları bütün oyuncular görür. Bölük için 13 yaşından büyük olmalısınız.')));
     add(foot, btn('Kabul ediyorum', 'primary wide', function () { L().accepted = 1; K.persist(); enter(v); }));
     return;
   }
   if (!me || v.editing) { profileForm(body, foot); return; }
   if (tab === 'chat') chat(body, foot);
+  else if (tab === 'fr') friends(body);
   else if (tab === 'mem') members(body, foot);
   else if (tab === 'goal') goal(body);
   else if (tab === 'top') top(body);
@@ -511,7 +673,7 @@ function createForm(body, foot) {
 function fillChat(list) {
   var blocked = K.D().blocked, atEnd = !list.lastChild || list.scrollHeight - list.scrollTop - list.clientHeight < 60, l = day();
   list.textContent = '';
-  var shown = msgs.filter(function (m) { return !blocked[m.uid]; });
+  var shown = msgs.filter(function (m) { return !blocked[m.uid] && (m.uid === uid || (m.flags || []).length < 3); });
   if (!shown.length) add(list, h('p', 'so-note', 'Henüz mesaj yok. İlk selamı siz verin.'));
   shown.forEach(function (m) {
     var own = m.uid === uid, content;
@@ -529,16 +691,17 @@ function fillChat(list) {
   if (atEnd) list.scrollTop = list.scrollHeight;
 }
 function msgMenu(m) {
-  var own = m.uid === uid, name = String(m.name || '').slice(0, 16), acts = [];
+  var path = mpath() + '/' + m.id, own = m.uid === uid, name = String(m.name || '').slice(0, 16), acts = [];
   var box = h('div', 'so-col');
   if (m.type === 'text') add(box, h('p', 'so-quote', String(m.text || '').slice(0, TEXT_MAX)));
   function item(text, cls, fn) { add(box, btn(text, cls + ' wide', function () { K.closeDialog(); fn(); })); }
   if (!own) {
-    item('Mesajı şikâyet et', 'alt', function () { report('msg', m.uid, { msg: m.id, text: m.text }); });
+    item('Dost olarak ekle', 'primary', function () { befriend(m.uid, name); });
+    item('Mesajı şikâyet et', 'alt', function () { report('msg', m.uid, { msg: m.id, text: m.text, flags: m.flags, path: path }); });
     item('Oyuncuyu şikâyet et', 'alt', function () { report('user', m.uid, { text: name }); });
     item('Oyuncuyu engelle', 'alt', function () { block(m.uid, name); });
   }
-  if (own || isStaff()) item('Mesajı sil', 'warn', function () { delMsg(m); });
+  if (own || (!square() && isStaff())) item('Mesajı sil', 'warn', function () { delMsg(m); });
   acts.push(['Kapat', 'alt']);
   K.dialog(name, box, acts);
 }
@@ -564,12 +727,17 @@ function chat(body, foot) {
   input.addEventListener('focus', function () { typing(true); });
   input.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== input) typing(false); }, 200); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(input.value); } });
+  if (club) {
+    add(body, h('div', 'so-seg so-rooms', [['club', club.name], ['sq', 'Meydan']].map(function (x) { return btn(x[1], 'so-tab' + ((square() ? 'sq' : 'club') === x[0] ? ' on' : ''), function () { if (room === x[0]) return; room = x[0]; stop(); v.list = v.input = null; K.draw(); listen(); }); })));
+    list.classList.add('seg');
+  }
+  if (mutedMs() > 0) input.placeholder = 'Yazma hakkı ' + span(mutedMs()) + ' sonra açılır';
   add(body, list);
   var sendB = btn('Gönder', 'primary', function () { send(input.value); });
   /* düğmeye basınca klavye kapanmasın */
   sendB.addEventListener('pointerdown', function (e) { e.preventDefault(); });
   var life = btn('', 'alt so-life', askLife); life.appendChild(K.img('i_heart')); life.setAttribute('aria-label', 'Can iste');
-  add(foot, h('div', 'so-compose', life, input, sendB));
+  add(foot, h('div', 'so-compose', square() ? null : life, input, sendB));
   fillChat(list);
   setTimeout(function () { list.scrollTop = list.scrollHeight; }, 0);
 }
@@ -602,15 +770,24 @@ function memberMenu(m) {
     item('Komutanlığı devret', 'alt', function () { K.dialog('Komutanlık devredilsin mi?', h('p', '', name), [['Vazgeç', 'alt'], ['Devret', 'warn', function () { run(function () { return transfer(m.id).then(function () { return loadTab('mem'); }); }); }]]); });
   }
   if (member.role === 'owner' || (member.role === 'elder' && m.role === 'member')) item('Bölükten çıkar', 'warn', function () { kick(m.id); });
+  item('Dost olarak ekle', 'primary', function () { befriend(m.id, name); });
   item('Şikâyet et', 'alt', function () { report('user', m.id, { text: name }); });
   item(blocked ? 'Engeli kaldır' : 'Engelle', 'alt', function () { if (blocked) { delete K.D().blocked[m.id]; K.persist(); K.draw(); } else block(m.id, name); });
   K.dialog(blocked ? 'Engellenen oyuncu' : name, box, [['Kapat', 'alt']]);
 }
 function goal(body) {
-  var w = week(), score = club.week === w ? K.int(club.score) : 0, claimed = L().chestWeek === w, mineW = member.week === w ? K.int(member.wins) : 0;
-  add(body, h('div', 'so-hero', K.img(claimed ? 'i_chestopen' : 'i_chest', 'so-chest'), h('h3', '', 'Haftalık bölük sandığı'), h('p', '', 'Bölük bu hafta ' + GOAL + ' galibiyete ulaşınca, en az bir galibiyeti olan herkes ödül alır.'),
-    K.bar(score, GOAL), h('b', '', Math.min(score, GOAL) + ' / ' + GOAL), h('p', '', 'Sizin katkınız: ' + mineW + ' · Ödül: ' + CHEST.c + ' altın ve 1 Çekiç'),
-    claimed ? h('p', 'so-done', 'Bu haftanın ödülü alındı') : btn('Ödülü al', 'primary', claimChest, score < GOAL || !mineW)));
+  var l = roll(), w = week(), score = club.week === w ? K.int(club.score) : 0, mineW = member.week === w ? K.int(member.wins) : 0, v = level(club.xp), next = LEVELS[v], r = ration();
+  if (data.league) { var z = leaguePrize(data.league.place); add(body, h('div', 'so-hero ready', h('h3', '', 'Bölük Ligi: geçen hafta ' + data.league.place + '. olduk!'), h('p', '', 'Ödülünüz: ' + prizeText(z[0], 'orb', z[1])), btn('Lig ödülünü al', 'primary', claimLeague))); }
+  add(body, h('div', 'so-banner', K.emblem(club.emblem, 60), h('div', 'so-grow', h('h3', '', club.name + ' · Seviye ' + v), next ? K.bar(K.int(club.xp) - LEVELS[v - 1], next - LEVELS[v - 1]) : null,
+    h('small', '', next ? 'Seviye ' + (v + 1) + ' için ' + (next - K.int(club.xp)) + ' galibiyet' : 'En yüksek seviye'), h('small', '', 'Bölük desteği: kazandığınız her bölümde +' + 2 * v + ' altın'))));
+  add(body, h('div', 'so-row', K.img('i_chest', 'so-mini'), h('div', 'so-grow', h('b', '', 'Günlük istihkak'), h('small', '', prizeText(r.c, r.b, r.n))), l.ration === K.today() ? h('span', 'so-done', '\u2713') : btn('İstihkakı al', 'primary', claimRation)));
+  add(body, [h('div', 'ar-title', h('h3', 'so-grow', 'Haftalık sandıklar'), h('small', '', score + ' galibiyet · siz ' + mineW))]);
+  TIERS.map(function (t, i) { return [t, i, l.tiers.indexOf(i) >= 0]; }).sort(function (a, b) { var f = function (x) { return x[2] ? 2 : score >= x[0][0] && mineW ? 0 : 1; }; return f(a) - f(b) || a[1] - b[1]; }).forEach(function (x) {
+    var t = x[0], i = x[1], ready = score >= t[0] && mineW > 0;
+    add(body, h('div', 'so-row' + (ready && !x[2] ? ' ready' : ''), K.img(x[2] ? 'i_chestopen' : 'i_chest', 'so-mini'), h('div', 'so-grow', h('b', '', prizeText(t[1], t[2], t[3])), K.bar(Math.min(score, t[0]), t[0]), h('small', '', Math.min(score, t[0]) + ' / ' + t[0] + ' galibiyet')),
+      x[2] ? h('span', 'so-done', '\u2713') : btn('Al', 'primary', function () { claimTier(i); }, !ready)));
+  });
+  add(body, h('p', 'so-note', (mineW ? '' : 'Sandıklar için bu hafta en az bir bölüm kazanın. ') + 'Hafta sonunda ligde ilk 10 bölük ayrıca ödül alır: 1. ' + prizeText(300, 'orb', 3) + '.'));
 }
 function top(body) {
   if (!data.players) { add(body, h('p', 'so-note', 'Yükleniyor…')); return; }
@@ -625,9 +802,9 @@ function top(body) {
 }
 
 Social._club = {
-  init: function () { var l = L(); if (!l.requests) l.requests = {}; A = null; uid = null; me = null; club = null; member = null; data = {}; lastSend = 0; draft = ''; stop(); clearTimeout(winT); clearTimeout(giftT); },
+  init: function () { var l = L(); if (!l.requests) l.requests = {}; A = null; uid = null; me = null; club = null; member = null; data = {}; lastSend = 0; draft = ''; room = 'club'; bits = []; swept = 0; stop(); clearTimeout(winT); clearTimeout(giftT); },
   open: open, win: win, gift: gift,
   /* yalnızca testler için salt okunur yardımcılar */
-  filter: { profane: profane, problem: problem }, GOAL: GOAL
+  filter: { profane: profane, problem: problem }, level: level, TIERS: TIERS
 };
 })(window);
