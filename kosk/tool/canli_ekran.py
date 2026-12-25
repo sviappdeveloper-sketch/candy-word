@@ -68,6 +68,7 @@ with sync_playwright() as p:
         for i, pg in enumerate(pages): pg.screenshot(path=os.path.join(OUT, 'hata%d.png' % i))
     for i, pg in enumerate(pages):
         try:
+            pg.evaluate('document.activeElement && document.activeElement.blur()'); pg.wait_for_timeout(400)
             for t in ('Üyeler', 'Bölükler', 'Dostlar'):
                 if pg.locator('.so button:visible', has_text=t).count():
                     click(pg, t); pg.wait_for_timeout(1500)
