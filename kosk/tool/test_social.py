@@ -296,7 +296,7 @@ def main():
         check('bağlantı ve telefon engellenir', not m2 and not f2, (m2, f2))
 
         # ---- Bölük: yapılandırma yok ----
-        pg.route('**/fb/config.js', lambda r: r.fulfill(content_type='text/javascript', body='window.BK_FB=null;'))
+        J("(() => { var v; Object.defineProperty(window, 'BK_FB', {get: () => v, set: () => { v = null; }}); })()")
         at(2026, 12, 24)
         J("use('n')")
         check('açılmadan Firebase yüklenmez', not any('/fb/' in u for u in loaded), loaded)

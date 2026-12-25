@@ -1,7 +1,7 @@
 name: İstanbul Boğazı kural testi
 on:
   push:
-    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', 'kosk/tool/canli_test.js', 'kosk/app/src/main/assets/fb/config.js', '.github/workflows/kosk-kurallar.yml']
+    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', 'kosk/tool/canli_test.js', 'kosk/tool/canli_ekran.py', 'kosk/app/src/main/assets/fb/config.js', '.github/workflows/kosk-kurallar.yml']
 permissions:
   contents: read
 jobs:
@@ -19,3 +19,8 @@ jobs:
         working-directory: kosk
       - run: node tool/canli_test.js
         working-directory: kosk
+      - run: pip install -q playwright && mkdir -p ekran && python3 tool/canli_ekran.py ekran
+        working-directory: kosk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran, path: kosk/ekran, if-no-files-found: ignore }
