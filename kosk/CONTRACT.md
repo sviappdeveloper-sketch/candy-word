@@ -98,7 +98,7 @@ Chat safety: nickname and message Turkish/English profanity filter, 200-char lim
 
 # V4 (2026-12-24 19:20, overrides V1-V3 where they conflict)
 Owner: 200 levels, and the player restores a BARRACKS (kışla) instead of a mansion.
-**Name shown everywhere: "Boğaz Kışlası"** (folder, applicationId, localStorage key stay unchanged so saves survive). No text mentions köşk/yalı/salon as a mansion.
+**Name shown everywhere: "İstanbul Boğazı"** (folder, applicationId, localStorage key stay unchanged so saves survive). No text mentions köşk/yalı/salon as a mansion.
 Theme: a historic 19th-century stone barracks on the Bosphorus, abandoned for years; the player and young captain Kerem bring it back to life. Warm, dignified, nostalgic, peaceful: no combat, no weapons as focus, no real army insignia/unit names/real persons, no politics or religion. Plain burgundy-gold pennants, no national flags. Gems, blocks and palette stay as they are (antiques found in the barracks).
 KEREM: "Yüzbaşı Kerem", mid 20s, same chin-to-shoulder wavy hair as already specified (owner's explicit wish), now in an elegant historical-style fictional navy officer's tunic, brass buttons, burgundy stand-collar trim, thin gold piping, leather belt; jacket slightly open or sleeves neat; rolled plan under the arm in idle. File names unchanged.
 

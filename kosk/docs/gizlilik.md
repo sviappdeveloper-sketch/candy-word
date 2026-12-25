@@ -1,4 +1,4 @@
-# Boğaz Kışlası - Gizlilik Politikası (TASLAK)
+# İstanbul Boğazı - Gizlilik Politikası (TASLAK)
 
 Geliştirici: Svi App Developer · İletişim: iletisim@sviapp.com · Son güncelleme: [yayın tarihi]
 

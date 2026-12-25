@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - iki kişilik sahneler (yalnızca veri). Global: DIALOGS
+/* İstanbul Boğazı - iki kişilik sahneler (yalnızca veri). Global: DIALOGS
    Satır biçimi: "S|metin" Yüzbaşı Salih, "M|metin" Teğmen Muaz; "S:ad" yüz ifadesi (img/salih_ad.webp; adlar aşağıda MOODS). */
 (function (root) {
 'use strict';

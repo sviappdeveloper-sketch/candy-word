@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - Bölük, görevler, koleksiyon, etkinlik. ui.css'ten sonra yüklenir (renk değişkenleri oradan). */
+/* İstanbul Boğazı - Bölük, görevler, koleksiyon, etkinlik. ui.css'ten sonra yüklenir (renk değişkenleri oradan). */
 .so{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,#223a68,#0E1B33 55%,#0A1428);color:var(--ivory);animation:fade .22s}
 .so h2,.so h3{font-family:var(--serif);font-weight:400;color:var(--goldl)}
 .so h3{font-size:17px;line-height:1.3}

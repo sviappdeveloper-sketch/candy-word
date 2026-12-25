@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - Bölük (klan). events.js'den sonra yüklenir; Social._club olarak bağlanır.
+/* İstanbul Boğazı - Bölük (klan). events.js'den sonra yüklenir; Social._club olarak bağlanır.
    - fb/config.js ve Firebase SDK yalnızca oyuncu Bölük ekranını açınca yüklenir.
    - Kullanıcı metni yalnızca textContent ile yazılır.
    - DÜRÜSTLÜK NOTU: puanları istemci bildirir; değiştirilmiş bir istemci sahte galibiyet yazabilir.

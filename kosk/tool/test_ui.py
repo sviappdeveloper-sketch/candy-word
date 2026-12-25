@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boğaz Kışlası arayüz testi (Playwright). Kullanım: python3 tool/test_ui.py [--fuzz]
+"""İstanbul Boğazı arayüz testi (Playwright). Kullanım: python3 tool/test_ui.py [--fuzz]
 Fuzz parça parça: BK_FROM=1 BK_TO=50 python3 tool/test_ui.py --fuzz"""
 import os, sys, shutil
 from playwright.sync_api import sync_playwright
@@ -35,6 +35,11 @@ def skip_scenes(pg):
             break
         pg.click('#dlgSkip')
         pg.wait_for_timeout(200)
+
+
+def sus(pg):
+    """Ana ekranda kendiliğinden başlayan muhabbeti kapatır."""
+    pg.evaluate('Dialog.reset()')
 
 
 def synced(pg):
@@ -114,6 +119,7 @@ def main():
         check('kazanınca yıldız, altın ve sonraki bölüm', pg.evaluate('UI.save.stars>=1 && UI.save.level===2 && UI.save.coins>=340'))
         pg.click('#winOk')
         pg.wait_for_timeout(300)
+        sus(pg)
 
         # onarım görevi
         pg.click('#side_tasks')
@@ -133,6 +139,7 @@ def main():
         pg.click('#giveUp')
         pg.wait_for_selector('#homeBtn')
         pg.click('#homeBtn')
+        sus(pg)
         check('kaybedince bir can gider', pg.evaluate('UI.save.lives===4 && UI.screen==="home"'))
 
         # +5 hamle
@@ -147,10 +154,12 @@ def main():
         check('+5 hamle satın alma', pg.evaluate('UI.game.moves===5 && UI.game.state==="play"'))
         pg.evaluate('UI.goHome(true)')
 
-        before = pg.evaluate('JSON.stringify(UI.save)')
+        KAYIT = 'JSON.stringify(Object.assign({}, UI.save, { talk: 0, chat: 0 }))'
+        before = pg.evaluate(KAYIT)
         pg.reload()
         pg.wait_for_function('window.UI && UI.ready')
-        check('yeniden açınca kayıt duruyor', pg.evaluate('JSON.stringify(UI.save)') == before)
+        check('yeniden açınca kayıt duruyor', pg.evaluate(KAYIT) == before)
+        sus(pg)
 
         # geri tuşu
         check('ana ekran: ilk geri çıkarmaz, ikinci çıkarır', pg.evaluate('[gameBack(),gameBack()]') == ['ok', 'exit'])
@@ -197,6 +206,7 @@ def v2(pg, bad):
            'chests': {'5': 1}, 'daily': {'last': '', 'i': 0}, 'set': {'music': True, 'sfx': True, 'vib': True}, 'seen': {}}
     fresh_load(pg, old)
     pg.click('#dlgSkip')
+    sus(pg)
     check('eski kayıt taşındı', pg.evaluate('UI.save.level===21 && UI.save.coins===700 && UI.save.tasks===4 && UI.save.usta===0'))
     check('eski kayıt 21. bölümden sürer', '21' in pg.inner_text('#playBtn'))
 

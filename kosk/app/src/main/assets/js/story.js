@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - Yedi Lale gizemi (yalnızca veri). Global: STORY
+/* İstanbul Boğazı - Yedi Lale gizemi (yalnızca veri). Global: STORY
    finds[görev no] = onarımdan sonra çıkan buluntu: { art: eşya, title, note, lines }  (oda bitiren görevlerde buluntu yok, oranın DIALOGS.places sahnesi var)
    talks[biten görev sayısı] = o noktada Salih'e dokununca açılan gizem sohbeti. Satır biçimi dialogs.js ile aynı.
    Eşya adları: img/s_<ad>.webp (kart), img/salih_e_<ad>.webp ya da img/muaz_e_<ad>.webp (elde). */

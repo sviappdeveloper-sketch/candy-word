@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - günlük görevler, başarımlar, koleksiyon ve etkinlikler. Global: Social
+/* İstanbul Boğazı - günlük görevler, başarımlar, koleksiyon ve etkinlikler. Global: Social
    Tamamen çevrim dışı çalışır. Veriler save.social altındadır. js/club.js bunu genişletir.
    Ekrana yazılan her metin textContent ile yazılır; innerHTML yalnızca sabit SVG içindir. */
 (function (root) {
@@ -343,12 +343,18 @@ function ladder(body, ev, table, field, unit) {
 function dayTab(body) {
       var q = daily(), all = q.tasks.every(function (t) { return t.done; });
       add(body, h('p', 'so-note', 'İlerleme kazandığınız bölümlerden sayılır. Görevler her gece yenilenir.'));
-      q.tasks.forEach(function (t, i) {
-        var n = TASKS[t.id].n;
+      var chest = function () {
+        add(body, h('div', 'so-hero', img(q.bonus ? 'i_chestopen' : 'i_chest', 'so-chest'), h('h3', '', 'Günün Sandığı'), h('p', '', '20 altın, 1 güçlendirici ve 1 eski eser'),
+          q.bonus ? h('p', 'so-done', 'Bugünkü sandık açıldı') : btn('Sandığı aç', 'primary', function () { claimBonus(); draw(); }, !all)));
+      };
+      if (all && !q.bonus) chest();
+      /* alınabilecekler en üstte, alınmış olanlar en altta */
+      var rank = function (t) { return t.done ? 2 : t.p >= TASKS[t.id].n ? 0 : 1; };
+      q.tasks.map(function (t, i) { return [t, i]; }).sort(function (x, y) { return rank(x[0]) - rank(y[0]) || x[1] - y[1]; }).forEach(function (r) {
+        var t = r[0], i = r[1], n = TASKS[t.id].n;
         add(body, h('div', 'so-row', h('div', 'so-grow', h('b', '', taskText(t)), bar(t.p, n), h('small', '', t.p + ' / ' + n + ' · ' + TASK_C + ' altın')), claimBtn(t.p >= n, t.done, function () { claimTask(i); })));
       });
-      add(body, h('div', 'so-hero', img(q.bonus ? 'i_chestopen' : 'i_chest', 'so-chest'), h('h3', '', 'Günün Sandığı'), h('p', '', '20 altın, 1 güçlendirici ve 1 eski eser'),
-        q.bonus ? h('p', 'so-done', 'Bugünkü sandık açıldı') : btn('Sandığı aç', 'primary', function () { claimBonus(); draw(); }, !all)));
+      if (!all || q.bonus) chest();
 }
 function achTab(body) {
       ACH.map(function (a) { return [a, achState(a)]; }).sort(function (x, y) { return (y[1].ready - x[1].ready) || ((x[1].claimed === 3) - (y[1].claimed === 3)); }).forEach(function (p) {

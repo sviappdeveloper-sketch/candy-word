@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - tümü sentezlenen sesler. Global: Sfx */
+/* İstanbul Boğazı - tümü sentezlenen sesler. Global: Sfx */
 (function (root) {
 'use strict';
 var ac = null, master, fxBus, musicBus, echo, noise, timer = 0, nextT = 0, step = 0, depth = 0, hidden = false;

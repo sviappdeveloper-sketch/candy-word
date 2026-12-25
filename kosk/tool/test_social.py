@@ -121,6 +121,10 @@ def main():
         check('galibiyetlerle görevler dolar', J("Social.homeButtons()[1].badge") != '')
         J("open('quests')")
         shot('gorevler')
+        J('(() => { var q = T.u.save.social.daily.tasks; T._p = q.map(t => t.p); q[0].p = 0; q[1].done = true; q[2].p = 9999; })()'); J("Social.close && Social.close()"); J("open('quests')")
+        sira = J("[...document.querySelectorAll('.so-body .so-row')].map(r => r.querySelector('.so-claim:not([disabled])') ? 'al' : r.querySelector('.so-done') ? 'alindi' : 'suruyor')")
+        check('alınabilecek görev en üstte, alınmış en altta', sira == ['al', 'suruyor', 'alindi'], sira)
+        J('(() => { var q = T.u.save.social.daily.tasks; q.forEach((t, i) => { t.p = T._p[i]; }); q[1].done = false; })()'); J("Social.close && Social.close()"); J("open('quests')")
         check('sandık görevler alınmadan kapalı', pg.locator('.so-hero .so-btn').is_disabled())
         for i in range(3):
             pg.locator('.so-claim:not([disabled])').first.click()

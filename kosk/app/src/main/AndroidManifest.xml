@@ -10,7 +10,7 @@
         android:fullBackupContent="@xml/yedek_eski"
         android:dataExtractionRules="@xml/yedek"
         android:hardwareAccelerated="true">
-        <!-- AdMob: Boğaz Kışlası (Android) -->
+        <!-- AdMob: İstanbul Boğazı (Android) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-5425620592844224~4601689905" />

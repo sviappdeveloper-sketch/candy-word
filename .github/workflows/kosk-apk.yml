@@ -38,6 +38,6 @@ jobs:
         with:
           tag_name: kosk-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Boğaz Köşkü deneme ${{ github.run_number }}
+          name: İstanbul Boğazı deneme ${{ github.run_number }}
           prerelease: true
           files: BogazKosku.apk

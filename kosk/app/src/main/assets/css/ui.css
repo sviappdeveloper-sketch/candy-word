@@ -321,3 +321,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 #dlgText .emo{display:inline-block;margin-left:6px;font-size:21px;line-height:1;vertical-align:-3px;font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;animation:emo .5s .12s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes emo{from{opacity:0;transform:scale(.2) rotate(-25deg)}to{opacity:1;transform:none}}
 #dlg.ciddi #dlgText{font:600 15.5px/1.42 'Nunito',sans-serif}
+/* Uzun ad tabelaya sığsın */
+.logo h1{font-size:25px}
+@media (max-height:700px){.logo h1{font-size:20px}}

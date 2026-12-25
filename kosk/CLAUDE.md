@@ -1,4 +1,6 @@
-# Boğaz Kışlası - devir notu
+# İstanbul Boğazı - devir notu
+
+Oyunun adı 2026-12-25'te (kullanıcı isteği) "Boğaz Kışlası" yerine "İstanbul Boğazı" oldu. Paket adı, klasör ve kayıt anahtarı değişmedi.
 Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (Svi App Developer). Candy Word'den bağımsız; `bogaz-kosku` dalında, `kosk/` klasöründe (eski adı Boğaz Köşkü). Kimlik `com.sviapp.bogazkosku`; deneme APK'sı `.deneme` ekli.
 - Sözleşme: `CONTRACT.md` (sonraki sürüm başlıkları öncekileri geçersiz kılar: V7 > V6 > ... ). Core/V3 notları da orada.
 - Kod: `js/core.js` kurallar, `js/levels.js` 200 bölüm, `js/board.js` çizim, `js/ui.js` ekranlar, `js/dialogs.js` konuşmalar, `js/events.js` görev/koleksiyon/etkinlik, `js/army.js` Orduya Hazırlık, `js/club.js` Bölük (Firebase). Görseller `art/*.py` ile Blender'da üretilir.
@@ -21,6 +23,7 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Reklam (kullanıcı kuralı): 5 dakikada en fazla 1 geçiş reklamı, yalnız bölüm bitip ana ekrana dönerken (`Reklam.java`). Gerçek AdMob kimlikleri 2026-12-25'te yazıldı: uygulama ca-app-pub-5425620592844224~4601689905, birim /6156288037 ("Bolum sonu gecis"). Oyun mağazada olmadığı için AdMob "sınırlı reklam sunumu" diyor; yayından sonra AdMob'da mağaza bağlanacak. Kendi reklamına tıklanmaz. Yayından önce AB için rıza penceresi (UMP) ve Play veri güvenliği formu gerekir.
 - Ana ekran muhabbeti (kullanıcı isteği): ana ekrana gelince bekleyen sohbet HEMEN başlar (`homeTalk`, her gelişte en çok bir tane); konuşma kutusu Oyna düğmesini tamamen kaplar, düğme konuşma/bilgi bitene dek kapalıdır. "Geç" bağlı konuşmaların hepsini kapatır (`Dialog.skip`).
 - Konuşma yazısı (kullanıcı isteği): Grandstander 600, 17px, duyguya göre emoji (`EMO`). `ciddi` sahnelerde (Gerçek Tarih, Eyüp Sultan) emoji ve şen yazı yok.
+- Görevler (kullanıcı isteği): "Al" düğmesi açık olanlar en üstte, alınanlar en altta; hazır Günün Sandığı en başta.
 - Sohbet sınırı (kullanıcı isteği): onarım başına 1 gizem + 1 latife, kazanılan bölüm 1 hak daha verir; sonra Salih alttaki kutuda tek cümle söyler; ana ekranda balon YOK, kullanıcı istemedi (`chatter`, `TALKS`).
 - Eldeki eşyalar: `img/<kim>_e_<ad>.webp` katmanı, `img/s_<ad>.webp` kart. Üretim `art/yuz_ifadeleri/`: `esya.py` (Blender), `el.py` (LaMa ile el boşaltma), `ele.py` (ele yerleştirme). Salih'in şaşılığı `ifade.py` içindeki `ea`/`eb` ile düzeltildi; Salih'e yeni yüz üretirken koru.
 ## Bekleyen

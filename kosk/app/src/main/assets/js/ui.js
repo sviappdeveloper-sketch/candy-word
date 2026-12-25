@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - ekranlar, ekonomi ve kayıt. Global: UI */
+/* İstanbul Boğazı - ekranlar, ekonomi ve kayıt. Global: UI */
 (function (root) {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };

@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - "Orduya Hazırlık" atölyesi. Global: Army. Yükleme sırası: events.js, club.js, army.js.
+/* İstanbul Boğazı - "Orduya Hazırlık" atölyesi. Global: Army. Yükleme sırası: events.js, club.js, army.js.
    Galibiyet malzeme verir; malzemeyle sevkiyat parçaları hazırlanır. Bekleme süresi ve ödeme yoktur.
    Kurgusal dönem eşyaları; her şey aşağıdaki tablolardan gelir (yeni parça/sevkiyat/rütbe = tabloya satır).
    Veri: save.army. Denge: tool/sim_army.js (yaklaşık 8 bölümde bir sevkiyat). */

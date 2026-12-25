@@ -1,4 +1,4 @@
-/* Boğaz Kışlası - tahta çizimi ve animasyonlar. Globaller: Art, Board */
+/* İstanbul Boğazı - tahta çizimi ve animasyonlar. Globaller: Art, Board */
 (function (root) {
 'use strict';
 
