@@ -1,7 +1,7 @@
 name: İstanbul Boğazı kural testi
 on:
   push:
-    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', 'kosk/tool/canli_test.js', 'kosk/tool/canli_ekran.py', 'kosk/app/src/main/assets/fb/config.js', '.github/workflows/kosk-kurallar.yml']
+    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', 'kosk/tool/canli_test.js', 'kosk/tool/canli_ekran.py', 'kosk/tool/test_social.py', 'kosk/app/src/main/assets/fb/config.js', '.github/workflows/kosk-kurallar.yml']
 permissions:
   contents: read
 jobs:
