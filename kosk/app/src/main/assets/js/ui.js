@@ -280,7 +280,7 @@ function restore(i) {
       var find = STORY.finds[i], after = function () {
         if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () {
           if (S.tasks < TASKS.length) { roomDone(t.room, end); return; }
-          playTruth(0, function () { roomDone(t.room, end); });
+          playTruth(0, function () { playTruth(2, function () { roomDone(t.room, end); }); });
         }, { clear: true });
         else end();
       };
@@ -712,6 +712,7 @@ function foundCount() { return findList().filter(function (i) { return i < S.tas
 function playTruth(k, done) {
   var g = STORY.truths[k]; Sfx.play('star');
   Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Gerçek Tarih', hold: g.art });
+  if (k === 2) holdImg($('hold_salih'), 'salih', 'mum');
 }
 function openSecrets() {
   var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0, end = S.tasks >= TASKS.length;
@@ -719,8 +720,8 @@ function openSecrets() {
   S.sirSeen = foundCount(); save();
   $('sheetBody').innerHTML = '<button class="x" id="sheetX">&times;</button><h2>Sır Defteri</h2><p class="progt">' + n + ' / ' + L.length + ' buluntu · ' + lale + ' / 7 lale</p><div class="lale7">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<img src="img/s_lale.webp" alt=""' + (k < lale ? '' : ' class="no"') + '>'; }).join('') + '</div><div class="sir">' +
     L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? '<button data-f="' + i + '"><img src="img/s_' + f.art + '.webp" alt="">' + f.title + '</button>' : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div><h2 class="gt">Tahtadan Çıkanlar</h2><p class="progt">' + S.relics + ' / ' + RELICS.length + ' eşya</p>' + STORY.relics.map(function (s, k) {
-      return '<p class="say4">' + s.name + '</p><div class="sir">' + s.items.map(function (x, j) { var i = k * 6 + j; return i < S.relics ? '<button data-r="' + i + '"><img src="img/s_' + x[0] + '.webp" alt="">' + x[1] + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>'; }).join('') + '<h2 class="gt">Gerçek Tarih</h2><p class="progt">' + (end ? 'Bunlar kurgu değil; 1453’te yaşandı.' : 'Hikâyenin sonunda açılır.') + '</p><div class="sir">' +
-    STORY.truths.map(function (g, k) { return end ? '<button data-g="' + k + '"><img src="img/s_' + g.art + '.webp" alt="">' + g.title + '</button>' : '<button class="no" disabled><b>?</b>1453</button>'; }).join('') + '</div>';
+      return '<p class="say4">' + s.name + '</p><div class="sir">' + s.items.map(function (x, j) { var i = k * 6 + j; return i < S.relics ? '<button data-r="' + i + '"><img src="img/s_' + x[0] + '.webp" alt="">' + x[1] + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>'; }).join('') + '<h2 class="gt">Gerçek Tarih</h2><p class="progt">' + (end ? 'Bunlar kurgu değil; kaynağı olan bilgiler.' : 'Hikâyenin sonunda açılır.') + '</p><div class="sir">' +
+    STORY.truths.map(function (g, k) { return end ? '<button data-g="' + k + '"><img src="img/s_' + g.art + '.webp" alt="">' + g.title + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>';
   $('sheet').classList.add('on');
   on($('sheetX'), closeSheet);
   Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-r]'), function (b) { on(b, function () {
