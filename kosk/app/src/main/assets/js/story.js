@@ -165,7 +165,7 @@ var g = [
 root.STORY = {
   finds: f, talks: t, truths: g, relics: rel,
   /* kim neyi tutabilir (avuç ya da yumruk) */
-  hold: { salih: 'durbun ferman tokmak mum sise sancak cicek'.split(' '), muaz: 'mektup defter kutu fener pusula anahtar lale simit gemi cark kumsaati foto foto2 can'.split(' ') },
+  hold: { salih: 'durbun ferman tokmak mum sise sancak cicek'.split(' '), muaz: 'mektup defter kutu fener pusula anahtar lale simit gemi cark kumsaati foto foto2 can cay'.split(' ') },
   /* sohbet hakkı bitince konuşma balonu; {is} = sıradaki onarım */
   wait: ['Şimdilik bu kadar. Sırada “{is}” var; bakalım altından ne çıkacak.', 'Muaz delilleri sayıyor, sonra devam ederiz. Önce: “{is}”.', 'Bir iz daha lazım. “{is}” bitince konuşalım.', 'Duvarların da kulağı var. Gerisini “{is}” işinden sonra anlatırım.'],
   waitEnd: ['Dosya açık, yedinci lale kayıp. Bir bölüm daha kazanın, Muaz yeni bir şey anlatsın.']

@@ -1,10 +1,10 @@
 import sys;sys.path.insert(0,'/home/claude/w/lp')
 from lp import *;import ifade
 who=sys.argv[1].split(',');only=sys.argv[2].split(',') if len(sys.argv)>2 else list(ifade.M)
-P={'salih':(500,250),'muaz':(515,250)};BG=np.array([120,105,95])
+P={'salih':(500,250),'muaz':(490,262)};BG=np.array([120,105,95])
 os.makedirs(D+'out',exist_ok=True)
 for w in who:
-    A=cv2.imread(f'/home/claude/w/yuz/{w}_idle.png',-1);a=A[:,:,3:]/255.
+    A=cv2.imread(f'/home/claude/w/yuz/{w}'+('2' if w=='muaz' else '')+'_idle.png',-1);a=A[:,:,3:]/255.
     f=Face((A[:,:,:3]*a+BG*(1-a)).round().astype(np.uint8),*P[w],560)
     for n in only:
         k={**ifade.M[n],**(ifade.SALIH if w=='salih' else ifade.MUAZ).get(n,{})}

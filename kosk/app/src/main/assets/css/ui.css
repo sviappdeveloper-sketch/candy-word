@@ -71,7 +71,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 #dlg{position:absolute;left:0;top:0;right:0;bottom:0;display:none;z-index:25;overflow:hidden}
 #dlg.on{display:block;animation:fade .25s}
 #dlg.clear .veil{background:linear-gradient(180deg,rgba(6,11,24,.12),rgba(6,11,24,.25) 40%,rgba(6,11,24,.88))}
-#dlg .who{position:absolute;bottom:calc(var(--sab) + 112px);height:44%;max-height:420px;width:58%;transition:filter .25s,transform .25s;filter:brightness(.45) saturate(.7);transform:scale(.94);transform-origin:50% 100%}
+#dlg .who{position:absolute;bottom:calc(var(--sab) + 112px);height:44%;max-height:420px;width:58%;transition:filter .25s,transform .25s;filter:brightness(.6) saturate(.8);transform:scale(.97);transform-origin:50% 100%}
 #dlg .who.talk{filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));transform:none;z-index:1}
 #dlg .who.left{left:-6%}#dlg .who.right{right:-6%}
 #dlg .who img{width:100%;height:100%;object-fit:contain;object-position:bottom}
@@ -287,3 +287,26 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 #dlgArt .ribbon{white-space:nowrap;width:max-content;max-width:none;margin-left:auto;margin-right:auto}
 #toast.uzun{white-space:normal;width:300px;text-align:center;line-height:1.35}
 .say4{font-size:12px;opacity:.85;text-align:center;margin-top:4px}
+
+/* Salih makamında oturur (800x1136 tuval), Muaz yanında ayakta (800x1376). İkisi aynı ölçekte dursun diye yükseklikler tuvalle orantılıdır. */
+.salih{left:-4%;height:48%;max-height:470px}
+#dlg{--dh:min(56vh,500px)}#dlg.kart{--dh:min(47vh,430px)}
+#dlg .who{width:auto;max-height:none}
+#dlg .who.left{height:calc(var(--dh)*.8256);aspect-ratio:800/1136;left:-17%;z-index:1}
+#dlg .who.right{height:var(--dh);aspect-ratio:800/1376;right:-13%;left:auto}
+#dlg .who.talk{z-index:1}
+.bust img{margin-top:-10px}
+/* Duyguya göre küçük hareketler */
+@keyframes mTitre{0%,100%{translate:0}20%{translate:-3px 1px}40%{translate:3px 0}60%{translate:-3px 0}80%{translate:2px 1px}}
+@keyframes mGul{0%,100%{translate:0;rotate:0deg}25%{translate:0 -6px;rotate:-1.2deg}50%{translate:0 1px}75%{translate:0 -5px;rotate:1.2deg}}
+@keyframes mZipla{0%{translate:0}35%{translate:0 -14px}65%{translate:0 3px}100%{translate:0}}
+@keyframes mCok{0%{translate:0 -4px}100%{translate:0 5px}}
+@keyframes mSallan{0%,100%{rotate:0deg}50%{rotate:1.4deg}}
+@keyframes mAtil{0%{scale:1}40%{scale:1.05}100%{scale:1.025}}
+#dlg .who[data-m]{transform-origin:50% 100%}
+#dlg .talk[data-m=scared],#dlg .talk[data-m=cringe]{animation:mTitre .28s linear 4}
+#dlg .talk[data-m=laugh],#dlg .talk[data-m=grin]{animation:mGul .42s ease-in-out 3}
+#dlg .talk[data-m=surprised],#dlg .talk[data-m=shocked],#dlg .talk[data-m=ooh]{animation:mZipla .42s ease-out 1}
+#dlg .talk[data-m=sad],#dlg .talk[data-m=worry],#dlg .talk[data-m=shy],#dlg .talk[data-m=sleepy],#dlg .talk[data-m=relief]{animation:mCok .7s ease-out 1 both}
+#dlg .talk[data-m=think],#dlg .talk[data-m=doubt],#dlg .talk[data-m=dream],#dlg .talk[data-m=eyeroll]{animation:mSallan 1.6s ease-in-out 1}
+#dlg .talk[data-m=angry],#dlg .talk[data-m=stern],#dlg .talk[data-m=proud],#dlg .talk[data-m=explain]{animation:mAtil .45s ease-out 1 both}

@@ -5,7 +5,7 @@ def rot(p,y,r):
     p,y,r=[np.radians(float(np.ravel(v)[0])) for v in(p,y,r)]
     X=np.array([[1,0,0],[0,np.cos(p),-np.sin(p)],[0,np.sin(p),np.cos(p)]]);Y=np.array([[np.cos(y),0,np.sin(y)],[0,1,0],[-np.sin(y),0,np.cos(y)]]);Z=np.array([[np.cos(r),-np.sin(r),0],[np.sin(r),np.cos(r),0],[0,0,1]])
     return (Z@Y@X).T
-def delta(smile=0,brow=0,wink=0,aaa=0,eee=0,woo=0,gx=0,gy=0,blink=0,frown=0,inner=0,skew=0,ea=0,eb=0,**k):
+def delta(smile=0,brow=0,wink=0,aaa=0,eee=0,woo=0,gx=0,gy=0,blink=0,frown=0,inner=0,skew=0,ea=0,eb=0,low=0,**k):
     d=np.zeros((1,21,3),np.float32);a=lambda i,j,v:d.__setitem__((0,i,j),d[0,i,j]+v)
     s=smile
     a(20,1,s*-.01);a(14,1,s*-.02);a(17,1,s*.0065);a(17,2,s*.003)
@@ -22,7 +22,7 @@ def delta(smile=0,brow=0,wink=0,aaa=0,eee=0,woo=0,gx=0,gy=0,blink=0,frown=0,inne
     a(19,1,aaa*.001);a(19,2,aaa*.0001);a(17,1,aaa*-.0001)
     a(20,2,eee*-.001);a(20,1,eee*-.001);a(14,1,eee*-.001)
     a(14,1,woo*.001);a(3,1,woo*-.0005);a(7,1,woo*-.0005)
-    a(19,0,skew*.001);a(11,0,ea*.001);a(15,0,eb*.001)
+    a(1,1,low*-.001);a(2,1,low*.001);a(19,0,skew*.001);a(11,0,ea*.001);a(15,0,eb*.001)
     return d
 class Face:
     def __init__(s,I,cx,cy,size):
