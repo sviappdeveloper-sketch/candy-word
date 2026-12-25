@@ -1,7 +1,7 @@
 name: İstanbul Boğazı kural testi
 on:
   push:
-    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', '.github/workflows/kosk-kurallar.yml']
+    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', 'kosk/tool/canli_test.js', 'kosk/app/src/main/assets/fb/config.js', '.github/workflows/kosk-kurallar.yml']
 permissions:
   contents: read
 jobs:
@@ -16,4 +16,6 @@ jobs:
       - run: npm i --no-save --no-audit --no-fund firebase-tools @firebase/rules-unit-testing firebase
         working-directory: kosk
       - run: npx firebase emulators:exec --only firestore --project demo-kisla "node tool/test_rules.js"
+        working-directory: kosk
+      - run: node tool/canli_test.js
         working-directory: kosk

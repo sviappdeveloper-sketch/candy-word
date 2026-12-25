@@ -5,7 +5,7 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Sözleşme: `CONTRACT.md` (sonraki sürüm başlıkları öncekileri geçersiz kılar: V7 > V6 > ... ). Core/V3 notları da orada.
 - Kod: `js/core.js` kurallar, `js/levels.js` 200 bölüm, `js/board.js` çizim, `js/ui.js` ekranlar, `js/dialogs.js` konuşmalar, `js/events.js` görev/koleksiyon/etkinlik, `js/army.js` Orduya Hazırlık, `js/club.js` Bölük (Firebase). Görseller `art/*.py` ile Blender'da üretilir.
 - Yeni bölüm: `node tool/makelevels.js --from=201 --to=400` (açıklaması dosyanın başında). Hedef: zamanla 400, 800, 1000 bölüm.
-- Testler: `node tool/test_core.js`, `python3 tool/test_ui.py`, `python3 tool/test_social.py`. `tool/test_rules.js` Firestore emülatörü ister, henüz ÇALIŞTIRILMADI.
+- Testler: `node tool/test_core.js`, `python3 tool/test_ui.py`, `python3 tool/test_social.py`. `tool/test_rules.js` (78) GitHub Actions'ta emülatörde çalışır (`kosk-kurallar.yml`), `tool/canli_test.js` gerçek sunucuyu dener.
 - APK: `kosk/app` değişip dala push gelince `kosk-apk.yml` derler, `kosk-N` ön sürümüne koyar. Deneme imzası Actions önbelleğinde (`kosk-deneme-anahtari-v2`); 7 gün kullanılmazsa silinebilir, o zaman eski deneme telefondan kaldırılmalı.
 ## Kullanıcı kararları
 - Çocuksu tasarım yok. Karakterler: Salih (komutan) ve emrindeki Muaz; kısa saçlı, tıraşlı, kurgusal yetişkinler. Gerçek kişilerin yüzü kullanılmaz.
@@ -25,9 +25,11 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Konuşma yazısı (kullanıcı isteği): Grandstander 600, 17px, duyguya göre emoji (`EMO`). `ciddi` sahnelerde (Gerçek Tarih, Eyüp Sultan) emoji ve şen yazı yok.
 - Görevler (kullanıcı isteği): "Al" düğmesi açık olanlar en üstte, alınanlar en altta; hazır Günün Sandığı en başta.
 - Terfi (kullanıcı isteği): Orduya Hazırlık'taki rütbe MUAZ'ın rütbesidir, ayrı oyuncu rütbesi yok (`RANKS`, army.js): Er, 2 Onbaşı, 5 Çavuş, 8 Teğmen, 12 Yüzbaşı, 16 Binbaşı, 20 Albay, 25 Paşa. Salih hep üstünde kalır (Yüzbaşı ... Müşir). Her terfide sahne (`PROMO`) + madalyalı kutlama ve ödül (`celebrate`, `claim`; alınmamış ödül kayıtta bekler, ana ekrana gelince açılır). Adlar `Army.crewName` ile yazılır; metinlere sabit rütbe yazma.
+- Sohbet (kullanıcı isteği): bölük odası + herkese açık Meydan (`square`), özel mesaj YOK. Dostluk: sohbetten ya da 6 haneli kodla (`friends`), günde 1 can. Argo/küfür ihlali: uyarı, 10 dk, 1 saat, 1 gün, 7 gün. Numara, e-posta ve bağlantı istemcide ve sunucu kuralında engelli. 3 şikâyet alan mesaj gizlenir. Kurallar değişince `firestore.rules` Firebase konsolundan yeniden yayınlanır.
+- Bölük ödülleri (kullanıcı isteği): seviye (`LEVELS`), galibiyet başına altın desteği, günlük istihkak, 5 haftalık sandık (`TIERS`), haftalık lig (`LEAGUE`).
 - Sohbet sınırı (kullanıcı isteği): onarım başına 1 gizem + 1 latife, kazanılan bölüm 1 hak daha verir; sonra Salih alttaki kutuda tek cümle söyler; ana ekranda balon YOK, kullanıcı istemedi (`chatter`, `TALKS`).
 - Eldeki eşyalar: `img/<kim>_e_<ad>.webp` katmanı, `img/s_<ad>.webp` kart. Üretim `art/yuz_ifadeleri/`: `esya.py` (Blender), `el.py` (LaMa ile el boşaltma), `ele.py` (ele yerleştirme). Salih'in şaşılığı `ifade.py` içindeki `ea`/`eb` ile düzeltildi; Salih'e yeni yüz üretirken koru.
 ## Bekleyen
-- Bölük için ayrı Firebase projesi: Anonim giriş + Firestore, `firestore.rules` ve indeksler yayınlanacak, `fb/config.js` doldurulacak. Başka uygulamanın projesi kullanılmaz.
+- Firebase: hesap proje sınırında olduğundan boş duran `oyun-kutusu-953d6` projesi kullanıcının onayıyla bu oyuna ayrıldı (adı "Istanbul Bogazi"; Oyun Kutusu'nun projesi `oyun-kutusu-sviapp`, ona dokunma). Spark planı, Firestore eur3, adsız giriş açık, kurallar 2026-12-25'te yayınlandı. Web kaydı ("Register app") kullanıcıda; `fb/config.js` ondan sonra dolacak.
 - `docs/gizlilik.md` taslağı yayınlanacak; mağaza imzası oluşturulacak.
 - 400 bölümle: Revir, Bando Odası, köprü, değirmen, köy çarşısı.
