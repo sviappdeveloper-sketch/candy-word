@@ -223,7 +223,7 @@ def v2(pg, bad):
     pg.evaluate('UI.goHome()')
 
     # sosyal ve ordu kancaları, sahne oynatıcı
-    check('ana ekranda Silahhane ve sosyal düğmeler', pg.evaluate('document.querySelectorAll("#sideL button").length===4 && !!document.querySelector("#soc_army.main")'))
+    check('ana ekranda Silahhane ve sosyal düğmeler', pg.evaluate('document.querySelectorAll("#sideL button").length===5 && !!document.querySelector("#soc_sir") && !!document.querySelector("#soc_army.main")'))
     pg.evaluate('UI.save.level=57')
     pg.click('#soc_quests')
     check('sosyal panel açılır, geri kapatır', pg.is_visible('.so') and pg.evaluate('gameBack()') == 'ok')
@@ -234,7 +234,7 @@ def v2(pg, bad):
     pg.evaluate('while(Dialog.active) Dialog.close()')
     check('Silahhane açılır, geri kapatır', opened and pg.evaluate('gameBack()') == 'ok' and not pg.is_visible('.so'))
     pg.click('#homeSalih', force=True) if False else pg.evaluate('document.querySelector("#speech").click()')
-    check('sohbet açılır ve kaydedilir', pg.is_visible('#dlg') and pg.evaluate('UI.save.chat.length') == 1)
+    check('sohbet açılır ve kaydedilir', pg.is_visible('#dlg') and pg.evaluate("UI.save.talk.told === 1 && UI.save.talk.n === 1"))
     for _ in range(8):
         if pg.is_visible('#dlg'):
             pg.mouse.click(195, 760)
