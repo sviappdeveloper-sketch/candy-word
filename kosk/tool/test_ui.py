@@ -67,16 +67,16 @@ def main():
           const bad = L.filter(l => !/^[SM]:[a-z]+\\|/.test(l) || D.moods.indexOf(l.slice(2, l.indexOf('|'))) < 0);
           const used = w => new Set(L.filter(l => l[0] === w).map(l => l.slice(2, l.indexOf('|')))).size;
           const miss = [];
-          for (const w of ['salih', 'muaz']) for (const m of D.moods) await new Promise(r => { const i = new Image(); i.onload = r; i.onerror = () => { miss.push(w + '_' + m); r(); }; i.src = 'img/' + w + '_' + m + '.webp'; });
+          for (const w of ['salih', 'muaz']) for (const m0 of D.moods) await new Promise(r => { const m = (D.alias[w] || {})[m0] || m0, i = new Image(); i.onload = r; i.onerror = () => { miss.push(w + '_' + m); r(); }; i.src = 'img/' + w + '_' + m + '.webp'; });
           return { bad, miss, n: D.moods.length, tm: D.taskMoods.length === D.tasks.length && D.taskMoods.every(m => D.moods.indexOf(m) >= 0), s: used('S'), m: used('M') }; }""")
         check('her replikte geçerli yüz var, görseller tam', not yuz['bad'] and not yuz['miss'] and yuz['tm'] and yuz['n'] >= 24, yuz)
         check('iki karakter de en az 20 yüz kullanıyor', yuz['s'] >= 20 and yuz['m'] >= 20, yuz)
         gizem = pg.evaluate("""async () => {
           const bad = [], miss = new Set(), all = [].concat(...Object.values(STORY.finds).map(f => f.lines), ...STORY.truths.map(g => g.lines), ...STORY.relics.map(g => g.lines), ...STORY.talks);
           all.forEach(l => { const m = /^[SM]:([a-z]+)\\|(.+)$/.exec(l); if (!m || DIALOGS.moods.indexOf(m[1]) < 0 || m[2].length > 90) bad.push(l); });
-          const L = [...STORY.hold.salih.map(x => 'salih_e_' + x), ...STORY.hold.muaz.map(x => 'muaz_e_' + x), ...STORY.hold.salih.concat(STORY.hold.muaz).map(x => 's_' + x)];
+          const L = [...STORY.arts.map(x => 's_' + x), 'muaz_tut', 'muaz_tut2', 'muaz_tut3', 'salih_head', 'muaz_head', ...'idle smile happy grin laugh proud wink worry think doubt scared sad relief aside dream explain'.split(' ').map(x => 'salih_on_' + x)];
           for (const n of L) await new Promise(r => { const i = new Image(); i.onload = r; i.onerror = () => { miss.add(n); r(); }; i.src = 'img/' + n + '.webp'; });
-          const arts = STORY.hold.salih.concat(STORY.hold.muaz);
+          const arts = STORY.arts;
           return { bad, miss: [...miss], finds: Object.keys(STORY.finds).length, talks: STORY.talks.length, artOk: Object.values(STORY.finds).every(f => arts.indexOf(f.art) >= 0) }; }""")
         check('gizem: replikler, buluntular ve el görselleri tam', not gizem['bad'] and not gizem['miss'] and gizem['artOk'] and gizem['finds'] >= 30 and gizem['talks'] == 42, gizem)
         sinir = pg.evaluate("""() => { const r = []; for (let k = 0; k < 5; k++) { Dialog.reset(); document.querySelector('.salih').click(); r.push(document.getElementById('dlgMore').textContent === 'Tamam'); } Dialog.reset(); return r; }""")
@@ -231,6 +231,16 @@ def v2(pg, bad):
     pg.wait_for_timeout(500)
     check('gizemli eşya tahtadan çıkıp deftere girer', once['r'] and pg.evaluate("UI.save.relics") == once['n'] + 1, [once, pg.evaluate("UI.save.relics")])
     pg.evaluate("UI.goHome()")
+
+    # Google yedeğinden dönen kayıt ve reklam çağrısı (yerel köprü taklidi)
+    c2 = pg.context.browser.new_context(viewport={'width': 390, 'height': 844}); p2 = c2.new_page(); p2.route('http*://**/*', lambda r: r.abort())
+    p2.add_init_script("""(() => { let d = JSON.stringify(Object.assign({}, { v: 1, level: 37, tasks: 9, coins: 777, stars: 3, seen: { intro: 1 }, inv: {} })); window.Yerel = { n: 0, yaz: t => { d = t; }, oku: () => d, reklam: () => { window.Yerel.n++; }, get d() { return d; } }; })()""")
+    p2.goto(pg.url); p2.wait_for_function('window.UI && UI.ready')
+    check('yedekten dönen kayıt yüklenir', p2.evaluate('[UI.save.level, UI.save.tasks, UI.save.coins]') == [37, 9, 777])
+    p2.evaluate('UI.startLevel(1, 5)'); p2.wait_for_timeout(300); p2.evaluate('UI.goHome()')
+    once2 = p2.evaluate('Yerel.n')
+    check('bölüm bitmeden çıkınca reklam istenmez, kayıt köprüye yazılır', once2 == 0 and p2.evaluate('JSON.parse(Yerel.d).level') == 37, once2)
+    c2.close()
 
     # sosyal ve ordu kancaları, sahne oynatıcı
     check('ana ekranda Silahhane ve sosyal düğmeler', pg.evaluate('document.querySelectorAll("#sideL button").length===5 && !!document.querySelector("#soc_sir") && !!document.querySelector("#soc_army.main")'))

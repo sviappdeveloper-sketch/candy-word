@@ -272,10 +272,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
  .play{padding:13px 0;font-size:21px}
 }
 
-/* Elde tutulan eşya: yüz görselinin üstüne binen katman */
-.salih .hold{position:absolute;left:0;top:0;filter:none}
-#dlg .who .hold{position:absolute;left:0;top:0}
-.hold:not([src]),.hold[src=""]{display:none!important}
 /* Sır Defteri */
 .sir{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .sir button{padding:8px 4px 9px;border-radius:12px;border:1px solid rgba(201,162,75,.45);background:rgba(10,18,36,.55);color:inherit;font-size:11.5px;line-height:1.25;min-height:112px}
@@ -288,14 +284,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 #toast.uzun{white-space:normal;width:300px;text-align:center;line-height:1.35}
 .say4{font-size:12px;opacity:.85;text-align:center;margin-top:4px}
 
-/* Salih makamında oturur (800x1136 tuval), Muaz yanında ayakta (800x1376). İkisi aynı ölçekte dursun diye yükseklikler tuvalle orantılıdır. */
-.salih{left:-4%;height:48%;max-height:470px}
-#dlg{--dh:min(56vh,500px)}#dlg.kart{--dh:min(47vh,430px)}
-#dlg .who{width:auto;max-height:none}
-#dlg .who.left{height:calc(var(--dh)*.8256);aspect-ratio:800/1136;left:-17%;z-index:1}
-#dlg .who.right{height:var(--dh);aspect-ratio:800/1376;right:-13%;left:auto}
-#dlg .who.talk{z-index:1}
-.bust img{margin-top:-10px}
+/* Salih solda makamında yan oturur (1024x1280), Muaz sağda ayakta yan durur (1024x1536); ölçekleri eşit görünsün diye boylar ayrı */
+.salih{left:-4%;height:44%;max-height:430px}
+#dlg{--sh:47vh;--mh:63vh}#dlg.kart{--sh:41vh;--mh:53vh}
+#dlg .who{width:auto;max-height:none;bottom:calc(var(--sab) + 84px)}
+#dlg .who.left{height:var(--sh);aspect-ratio:4/5;left:-9%;z-index:1}
+#dlg .who.right{height:var(--mh);aspect-ratio:2/3;right:-25%;left:auto}
+#dlg .who.talk{z-index:2}
+#dlg.kart .who.right{right:-13%}
+#dlg.tek .who.right{display:none}#dlg.tek .who.left{height:52vh;left:50%;margin-left:-20.8vh}
+.esya{position:absolute;object-fit:contain!important;filter:drop-shadow(0 5px 4px rgba(0,0,0,.45))}
+.esya:not([src]){display:none}
+#dlg .who #itemMasa{width:23%;height:auto;left:76%;bottom:20%}
+#dlg .who #itemEl{width:26%;height:auto;left:6%;bottom:59%}
+.bust img{width:282px;margin:4px 0 0 -53px}
+@media (max-height:700px){.bust img{width:211px;margin-left:-40px}}
 /* Duyguya göre küçük hareketler */
 @keyframes mTitre{0%,100%{translate:0}20%{translate:-3px 1px}40%{translate:3px 0}60%{translate:-3px 0}80%{translate:2px 1px}}
 @keyframes mGul{0%,100%{translate:0;rotate:0deg}25%{translate:0 -6px;rotate:-1.2deg}50%{translate:0 1px}75%{translate:0 -5px;rotate:1.2deg}}

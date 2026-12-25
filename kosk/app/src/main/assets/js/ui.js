@@ -121,11 +121,20 @@ function fresh() {
 var S = fresh();
 function load() {
   try {
-    var o = JSON.parse(localStorage.getItem(KEY));
+    var ham = localStorage.getItem(KEY);
+    /* Yeni telefon ya da yeniden kurulum: Google yedeğinden dönen kayıt */
+    if (!ham && root.Yerel && root.Yerel.oku) ham = root.Yerel.oku() || null;
+    var o = JSON.parse(ham);
     if (o && o.v === 1) { var d = fresh(); o.tasks = Math.max(0, o.tasks | 0); for (var k in d) if (o[k] === undefined) o[k] = d[k]; for (var j in d.inv) if (o.inv[j] === undefined) o.inv[j] = d.inv[j]; S = o; }
   } catch (e) {}
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  var t = JSON.stringify(S);
+  try { localStorage.setItem(KEY, t); } catch (e) {}
+  try { if (root.Yerel && root.Yerel.yaz) root.Yerel.yaz(t); } catch (e2) {}
+}
+/* Geçiş reklamı yalnızca bölüm bitip ana ekrana dönülürken; 5 dakikada en fazla 1 kuralını uygulama tutar (Reklam.java) */
+function adBreak() { try { if (root.Yerel && root.Yerel.reklam) root.Yerel.reklam(); } catch (e) {} }
 function tickLives() {
   if (S.lives >= 5) { S.lifeAt = 0; return; }
   if (!S.lifeAt) S.lifeAt = Date.now();
@@ -140,7 +149,7 @@ function art(n) { return '<img src="' + Art.url(n) + '" alt="">'; }
 /* Aynı ruh hali için birkaç yüz: her seferinde başka biri */
 var FACES = { idle: ['idle', 'smile', 'aside'], happy: ['happy', 'grin', 'laugh', 'proud', 'wink'], worry: ['worry', 'think', 'doubt', 'scared'], lost: ['sad', 'worry', 'relief', 'think'] }, faceAt = {};
 function face(f) { var a = FACES[f] || [f]; faceAt[f] = faceAt[f] === undefined ? Math.floor(Math.random() * a.length) : (faceAt[f] + 1) % a.length; return a[faceAt[f]]; }
-function bust(f) { return '<div class="bust"><img src="img/salih_' + face(f) + '.webp" alt=""></div>'; }
+function bust(f) { return '<div class="bust"><img src="img/salih_on_' + face(f) + '.webp" alt=""></div>'; }
 function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 function on(node, f) { if (node) node.addEventListener('click', function (e) { Sfx.play('tick'); f(e); }); }
 function toast(t, ms) { var n = $('toast'); n.classList.toggle('uzun', !!ms); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.remove('on'); }, ms || 1800); }
@@ -228,16 +237,15 @@ function renderHome() {
     on(b, function () { var k = b.getAttribute('data-k'); if (k === 'tasks') openTasks(); else if (k === 'gift') openGift(); else if (k === 'chest') openChestInfo(); else if (k === 'map') openMap(); else openSettings(); });
   });
   var rs = roomState();
-  var ready = canTask || S.tasks >= TASKS.length, hf = 'salih_' + (ready ? ['happy', 'grin', 'proud'] : ['idle', 'smile', 'dream', 'explain'])[(S.tasks + S.level) % (ready ? 3 : 4)];
+  var ready = canTask || S.tasks >= TASKS.length, hf = 'salih_on_' + (ready ? ['happy', 'grin', 'proud'] : ['idle', 'smile', 'dream', 'aside'])[(S.tasks + S.level) % (ready ? 3 : 4)];
   Art.load(hf, function () { $('homeSalih').src = Art.url(hf); });
-  holdImg($('homeHold'), 'salih', IDLE_HOLD.salih[(S.tasks * 2 + S.level - 1) % IDLE_HOLD.salih.length]);
   $('roomChip').innerHTML = ROOMS[rs.r].name + ' <b>' + rs.done + '/' + rs.total + '</b><i>&#8250;</i>';
   Sfx.theme(Math.floor((Math.min(S.level, levelCount()) - 1) / 10));
   $('playBtn').textContent = allDone() ? 'Usta Turu · ' + (S.usta + 1) : 'Oyna · Bölüm ' + S.level;
   $('soon').textContent = allDone() ? 'Yeni bölümler yolda' : '';
   renderSocial();
 }
-function goHome() { closeGallery(); setTimeout(relicScene, 700); if (++homeVisits % 4 === 0) setTimeout(function () { chatter(true); }, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
+function goHome() { if (G && G.over) adBreak(); closeGallery(); setTimeout(relicScene, 700); if (++homeVisits % 4 === 0) setTimeout(function () { chatter(true); }, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
 
 /* ---------------- Onarım ---------------- */
 function openTasks() {
@@ -518,9 +526,9 @@ function setFace(f) {
   if (G) G.face = f;
   if (same) return;
   img.setAttribute('data-f', f);
-  var name = 'salih_' + face(f);
+  var name = 'salih_on_' + face(f);
   /* üç ruh hali de aynı kadrajdan: bel üstü görselin yüz kesiti */
-  Art.load(name, function () { if (img.getAttribute('data-f') === f) img.src = Art.url(name); }); img.style.cssText = 'width:180%;height:auto;max-width:none;margin-left:-40%;margin-top:-8%';
+  Art.load(name, function () { if (img.getAttribute('data-f') === f) img.src = Art.url(name); }); img.style.cssText = 'width:213%;height:auto;max-width:none;margin-left:-57%;margin-top:0';
 }
 function renderBoosters() {
   var b = $('boosters');
@@ -712,7 +720,6 @@ function foundCount() { return findList().filter(function (i) { return i < S.tas
 function playTruth(k, done) {
   var g = STORY.truths[k]; Sfx.play('star');
   Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Gerçek Tarih', hold: g.art });
-  if (k === 2) holdImg($('hold_salih'), 'salih', 'mum');
 }
 function openSecrets() {
   var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0, end = S.tasks >= TASKS.length;
@@ -748,22 +755,26 @@ function parseLine(l) {
   return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === ':' ? tag.slice(2) : tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
 }
 function pick(group) { var a = DIALOGS[group]; return a[Math.floor(Math.random() * a.length)]; }
-/* Ellerdeki eşya: buluntu varsa o; yoksa konuşulan şeye göre, o da yoksa sırayla. '' = çizimin kendi eşyası (plan / çay) */
-var heldAt = Math.floor(Math.random() * 20);
-var IDLE_HOLD = { salih: ['', 'durbun', 'ferman', 'tokmak', 'mum', 'sancak'], muaz: [''] }; /* Muaz'ın elinde bir şey yoksa elleri önünde bağlı durur */
-var WORDS = { muaz: [[/simit/i, 'simit'], [/çay|demle/i, 'cay'], [/mektup|yazd|yazay/i, 'mektup'], [/telgraf|defter|not al/i, 'defter'], [/fener|lamba|karanlık|gece/i, 'fener'], [/kuzey|poyraz mı|vapur|yunus/i, 'pusula'], [/anahtar/i, 'anahtar']], salih: [[/plan/i, ''], [/dürbün|vapur|deniz|yunus|boğaz/i, 'durbun'], [/karanlık|gece|soba/i, 'mum'], [/onar|çekiç|merdiven|kapı/i, 'tokmak']] };
-function holds(lines, item) {
-  var text = lines.map(function (l) { return l.text; }).join(' '), r = {};
-  heldAt++;
-  ['salih', 'muaz'].forEach(function (w) {
-    if (item !== undefined && STORY.hold[w].indexOf(item) >= 0) { r[w] = item; return; }
-    var m = WORDS[w].filter(function (x) { return x[0].test(text); })[0], a = IDLE_HOLD[w];
-    r[w] = m ? m[1] : a[(heldAt + (w === 'muaz' ? 2 : 0)) % a.length];
-  });
-  return r;
+/* Pozlar: yan duruş img/<kim>_<ruh>.webp; Salih tek başına konuşunca karşıdan (salih_on_<ruh>).
+   Buluntuyu Muaz önce avucunda sunar (tut), sonra eşya Salih'in masasına geçer. Salih'in eli boştur. */
+var ON = 'idle smile happy grin laugh proud wink worry think doubt scared sad relief aside dream explain'.split(' ');
+function onName(m) { return 'salih_on_' + (ON.indexOf(m) >= 0 ? m : 'idle'); }
+var TUT = { surprised: 'tut2', shocked: 'tut2', scared: 'tut2', ooh: 'tut2', think: 'tut3', doubt: 'tut3', worry: 'tut3', sad: 'tut3', cringe: 'tut3', angry: 'tut3' };
+/* Dinleyen bu pozlarda donup kalmaz */
+var AFTER = { serve: 'smile', mystery: 'worry', shocked: 'worry', scared: 'worry', laugh: 'grin', angry: 'stern', surprised: 'idle', explain: 'idle', talk: 'idle' };
+function poseFor(l) {
+  if (dlg.tek) return onName(l.mood);
+  var m = l.mood || 'idle';
+  if (l.who === 'muaz' && dlg.sun && dlg.i === 0) return 'muaz_' + (TUT[m] || 'tut');
+  return l.who + '_' + ((DIALOGS.alias[l.who] || {})[m] || m);
 }
-function setHold(r) { ['salih', 'muaz'].forEach(function (w) { holdImg($('hold_' + w), w, r[w]); }); }
-function holdImg(img, w, item) { if (item) img.src = 'img/' + w + '_e_' + item + '.webp'; else img.removeAttribute('src'); }
+/* yassı eşyaların altındaki boşluk (%): avuca ve masaya tam otursun */
+var ALT = {"anahtar": 30, "cark": 8, "cay": 9, "foto": 10, "foto2": 10, "kutu": 19, "lale": 16, "mektup": 15, "simit": 32};
+function placeItem(l) {
+  var give = dlg.sun && l.who === 'muaz' && dlg.i === 0, tea = dlg.lines.slice(0, dlg.i).some(function (x) { return x.mood === 'serve'; });
+  var desk = dlg.tek ? '' : dlg.item ? (give ? '' : dlg.item) : tea ? 'cay' : '';
+  [['itemEl', give ? dlg.item : ''], ['itemMasa', desk]].forEach(function (x) { var im = $(x[0]); if (x[1]) { im.src = 'img/s_' + x[1] + '.webp'; im.style.transform = 'translateY(' + (ALT[x[1]] || 2) + '%)'; } else im.removeAttribute('src'); });
+}
 /* play(kimlik | satırlar, bitince, {art, title, note, clear}) */
 var Dialog = {
   queue: [],
@@ -774,11 +785,13 @@ var Dialog = {
     if (dlg) { Dialog.queue.push([what, done, opts]); return; }
     opts = opts || {};
     dlg = { lines: lines.map(parseLine), i: 0, done: done, at: 0, face: { salih: 'idle', muaz: 'idle' } };
-    dlg.lines.forEach(function (l) { Art.load(l.who + '_' + (l.mood || 'idle')); });
+    dlg.item = opts.hold && STORY.arts.indexOf(opts.hold) >= 0 ? opts.hold : '';
+    dlg.sun = !!(dlg.item && opts.src); /* yeni buluntu: avuçta sunulur */
+    dlg.tek = !dlg.item && dlg.lines.every(function (l) { return l.who === 'salih'; });
+    dlg.lines.forEach(function (l, k) { dlg.i = k; Art.load(poseFor(l)); }); dlg.i = 0;
     $('app').classList.add('talking');
     var box = $('dlg');
-    box.className = 'on' + (opts.clear ? ' clear' : '') + (opts.art || opts.src ? ' kart' : '');
-    setHold(holds(dlg.lines, opts.hold));
+    box.className = 'on' + (opts.clear ? ' clear' : '') + (opts.art || opts.src ? ' kart' : '') + (dlg.tek ? ' tek' : '');
     $('dlgArt').innerHTML = opts.art || opts.src ? '<div class="ribbon">' + (opts.ribbon || 'Yeni') + '</div><div class="newart">' + (opts.src ? '<img src="' + opts.src + '" alt="">' : art(opts.art)) + '</div><h2>' + opts.title + '</h2><p>' + (opts.note || '') + '</p>' : '';
     Art.load('muaz_idle'); Art.load('salih_idle');
     Dialog.show();
@@ -787,12 +800,13 @@ var Dialog = {
     var l = dlg.lines[dlg.i];
     ['salih', 'muaz'].forEach(function (w) {
       var img = $('dlg_' + w), talking = l.who === w, me = dlg, name;
-      if (talking) dlg.face[w] = l.mood || 'idle'; /* dinleyen son yüzünü korur */
-      name = w + '_' + dlg.face[w];
+      if (talking) dlg.face[w] = l.mood || 'idle'; else if (AFTER[dlg.face[w]]) dlg.face[w] = AFTER[dlg.face[w]]; /* dinleyen son yüzünü korur */
+      name = talking ? poseFor(l) : w + '_' + ((DIALOGS.alias[w] || {})[dlg.face[w]] || dlg.face[w]);
       img.parentNode.classList.toggle('talk', talking);
       if (talking) { var ek = img.parentNode; ek.setAttribute('data-m', ''); void ek.offsetWidth; ek.setAttribute('data-m', l.mood || 'idle'); }
       Art.load(name, function () { if (dlg === me && dlg.lines[dlg.i] === l) img.src = Art.url(name); });
     });
+    placeItem(l);
     var p = $('dlgText'); p.textContent = l.text; $('dlgName').textContent = WHO[l.who];
     $('dlgPanel').className = 'panel by-' + l.who; /* 'salih' sınıfı ana ekran figürünündür, konuşurken gizlenir */ void p.offsetWidth; p.className = 'go';
     $('dlgMore').textContent = dlg.i < dlg.lines.length - 1 ? 'Dokunun  ›' : 'Tamam';

@@ -3,10 +3,13 @@
 Geliştirici: Svi App Developer · İletişim: iletisim@sviapp.com · Son güncelleme: [yayın tarihi]
 
 ## Kısaca
-Oyun internet olmadan oynanır. Reklam, satın alma, reklam kimliği, analiz veya izleme aracı yoktur. Yalnızca **Bölük** (çevrim içi) özelliğini açıp topluluk kurallarını kabul ederseniz sunucuya veri gönderilir.
+Oyun internet olmadan oynanır. Bölüm aralarında, 5 dakikada en fazla bir kez Google AdMob geçiş reklamı gösterilebilir. Satın alma veya analiz aracı yoktur. Bunun dışında yalnızca **Bölük** (çevrim içi) özelliğini açıp topluluk kurallarını kabul ederseniz sunucuya veri gönderilir.
 
 ## Telefonunuzda kalan veriler
-Oyun ilerlemesi, altın, görevler, koleksiyon, atölye malzemeleri ve sevkiyatlar, etkinlik ilerlemesi, engellediğiniz oyuncuların listesi ve ayarlar yalnızca cihazınızda saklanır. Uygulamayı silince silinir (Android yedeklemeniz açıksa yedeğe dahil olabilir).
+Oyun ilerlemesi, altın, görevler, koleksiyon, atölye malzemeleri ve sevkiyatlar, etkinlik ilerlemesi, engellediğiniz oyuncuların listesi ve ayarlar cihazınızda saklanır. Telefonunuzda Google yedeklemesi açıksa oyun kaydı kendi Google hesabınızın yedeğine de alınır; böylece yeni telefonda veya yeniden kurulumda geri gelir. Bu yedeğe geliştirici erişemez.
+
+## Reklam
+Reklamları Google AdMob sunar. AdMob reklam kimliği, IP adresi, cihaz bilgisi ve reklam etkileşimi gibi verileri işleyebilir: https://policies.google.com/technologies/partner-sites . Reklam kimliğini telefonunuzun Google > Reklamlar ayarından silebilirsiniz.
 
 ## Bölük kullanırsanız sunucuda saklananlar
 Sunucu: Google Firebase (Authentication ve Cloud Firestore). [Proje bölgesi: kurulumda yazılacak]
@@ -26,7 +29,7 @@ Google, hizmeti sunarken IP adresi gibi teknik bilgileri kendi koşullarına gö
 Veriler Google'ın yurt dışındaki sunucularında işlenebilir.
 
 ## Amaç
-Bölük, sohbet, can yardımlaşması, sıralama ve topluluk güvenliği. Veriler satılmaz, reklam için kullanılmaz.
+Bölük, sohbet, can yardımlaşması, sıralama ve topluluk güvenliği. Bölük verileri satılmaz, reklam için kullanılmaz.
 
 ## Güvenlik ve sohbet
 Mesajlar uçtan uca şifreli değildir; bağlantı sırasında HTTPS ile korunur. Geliştirici, şikâyetleri incelemek için mesajlara erişebilir. Küfür, bağlantı ve telefon numarası süzgeci vardır; kesin değildir. Mesajı veya oyuncuyu şikâyet edebilir, oyuncuyu engelleyebilirsiniz.

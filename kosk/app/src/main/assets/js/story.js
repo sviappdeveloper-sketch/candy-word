@@ -5,22 +5,22 @@
 (function (root) {
 'use strict';
 var f = {}, t = [];
-t[0] = ['S:think|Bu kışla bir gecede boşalmış. Çaylar bardakta, saat üçe on kala kalmış.', 'M:scared|Hayalet olmasın komutanım?', 'S:smirk|Hayalet menteşe sökmez Muaz.', 'M:shy|O bendim.'];
+t[0] = ['S:mystery|Bu kışla bir gecede boşalmış. Çaylar bardakta, saat üçe on kala kalmış.', 'M:scared|Hayalet olmasın komutanım?', 'S:smirk|Hayalet menteşe sökmez Muaz.', 'M:shy|O bendim.'];
 
 /* 1. Karargâh Salonu */
 f[0] = { art: 'kutu', title: 'Laleli Kutu', note: 'Kapağının altında ince bir yazı: “Yedi lale bir kapı açar.”', lines: [
   'M:surprised|Komutanım, döşemenin altından bir kutu çıktı! Üstünde iki lale var.', 'S:think|Kilitli. Anahtarı da yanında değil tabii.', 'M:shy|Salladım, içinde bir şey tıkırdıyor. Belki hazine, belki eski bir leblebi.', 'S:smirk|Leblebiyse sana zimmetliyorum.'] };
-t[1] = ['S:think|Yedi lale bir kapı açar... Hangi kapı?', 'M:explain|Buradaki kapıların yarısı zaten elimde kaldı komutanım. Menteşesiyle.', 'S:stern|Kalan yarısına dokunma. Aradığımız, henüz görmediğimiz bir kapı.'];
+t[1] = ['S:mystery|Yedi lale bir kapı açar... Hangi kapı?', 'M:explain|Buradaki kapıların yarısı zaten elimde kaldı komutanım. Menteşesiyle.', 'S:stern|Kalan yarısına dokunma. Aradığımız, henüz görmediğimiz bir kapı.'];
 f[1] = { art: 'mektup', title: 'Perdedeki Mektup', note: '“Perdeyi açan ışığı bulur. Işığı bulan beni de bulur. — E.”', lines: [
   'M:shocked|Perdenin astarına bir mektup dikilmiş komutanım!', 'S:explain|Dikişler düzgün. Aceleyle değil, özenle saklanmış.', 'M:doubt|İmza yalnızca “E.” Ekrem mi, Emine mi, Enginar mı?', 'S:eyeroll|Enginar mektup yazmaz Muaz.'] };
-t[2] = ['M:think|Komutanım, E harfiyle başlayan herkesi yazdım. Liste dört sayfa.', 'S:doubt|En başta neden “Ekmek” var?', 'M:shy|Acıkmıştım.', 'S:think|“Işığı bulan beni bulur” demiş. Demek sıradaki iz ışığın yanında.'];
+t[2] = ['M:think|Komutanım, E harfiyle başlayan herkesi yazdım. Liste dört sayfa.', 'S:doubt|En başta neden “Ekmek” var?', 'M:shy|Acıkmıştım.', 'S:mystery|“Işığı bulan beni bulur” demiş. Demek sıradaki iz ışığın yanında.'];
 f[2] = { art: 'mum', title: 'Sıcak Mum', note: 'Yıllardır kapalı salonda bulundu. Fitili hâlâ ılık.', lines: [
   'S:stern|Avizenin üstünde bir mum buldum. Muaz, sen mi yaktın?', 'M:scared|Ben oraya yetişemem ki komutanım. Merdiven de bende değildi.', 'S:think|Fitili ılık. Yani dün gece burada biri vardı.', 'M:cringe|Biri mi? Bu gece kapıyı içeriden, dışarıdan, bir de yandan kilitlerim.'] };
-t[3] = ['M:scared|Dün gece nöbette ayak sesi duydum. Tık... tık... tık...', 'S:doubt|Peşinden gittin mi?', 'M:shy|Gittim, kendi çizmemmiş. Ama ben durdum, ses durmadı.', 'S:stern|İşte bunu baştan söyleyecektin.'];
+t[3] = ['M:mystery|Dün gece nöbette ayak sesi duydum. Tık... tık... tık...', 'S:doubt|Peşinden gittin mi?', 'M:shy|Gittim, kendi çizmemmiş. Ama ben durdum, ses durmadı.', 'S:stern|İşte bunu baştan söyleyecektin.'];
 f[3] = { art: 'anahtar', title: 'Kurumlu Anahtar', note: 'Ucundaki kâğıtta: “Kapımı arama. Hazır olunca o seni bulur.”', lines: [
   'M:grin|Şöminenin tuğlası oynadı, arkasından anahtar düştü! Tam kafama.', 'S:worry|Bir şey oldu mu?', 'M:proud|Anahtara mı? Yok, sapasağlam.', 'S:think|Laleli kutunun kilidine uymuyor. Demek bizi başka bir kilit bekliyor.'] };
 t[4] = ['M:explain|Anahtarı her kilitte denedim: kiler, dolap, sandık... kedinin tasması.', 'S:cringe|Kedinin tasmasında kilit mi var?', 'M:sad|Yokmuş. Kedi bunu tırnağıyla anlattı.'];
-t[5] = ['S:think|Boş zarf, ılık mum, yedi lale. Üçü birbirini tanıyor gibi.', 'M:dream|Belki mektup görünmez mürekkeple yazılmıştır.', 'S:doubt|Zarfı neden limonlu çaya batırdın Muaz?', 'M:shy|Bilim için komutanım. Bir de susamıştım.'];
+t[5] = ['S:mystery|Boş zarf, ılık mum, yedi lale. Üçü birbirini tanıyor gibi.', 'M:dream|Belki mektup görünmez mürekkeple yazılmıştır.', 'S:doubt|Zarfı neden limonlu çaya batırdın Muaz?', 'M:shy|Bilim için komutanım. Bir de susamıştım.'];
 
 /* 2. Koğuş */
 f[5] = { art: 'kumsaati', title: 'On Dakikalık Kum', note: 'Tabanında bir yazı: “Saat susunca beni çevir.”', lines: [
@@ -42,7 +42,7 @@ f[10] = { art: 'simit', title: 'Taze Simit', note: 'Kilitli mutfakta, kazanın a
   'M:shocked|Kazanın altında simit var komutanım. Hem de sıcacık!', 'S:stern|Mutfak dün akşamdan beri kilitliydi. Anahtar da bende.', 'M:think|Bu bir delil. Dikkatle incelenmeli.', 'S:angry|Muaz. Delili yeme.'] };
 t[11] = ['S:stern|Muaz, delil nerede?', 'M:shy|İnceleme sırasında... eksildi komutanım.', 'S:eyeroll|Bari bir şey öğrendin mi?', 'M:explain|Susamı bol. Bizim simitçinin değil, eski limandaki fırının.', 'S:surprised|Bak bu işe yarar. Misafirimiz liman tarafından geliyor.'];
 f[11] = { art: 'foto', title: 'Eski Fotoğraf', note: 'Altı asker, bir kule, bir kedi. Arkasında: “Yedinci kişi resmi çekendi.”', lines: [
-  'M:grin|Masanın gizli gözünden fotoğraf çıktı. Altı asker, bir de bizim kedi!', 'S:think|Bu resim kırk yıllık Muaz. Kedi bizimki olamaz.', 'M:doubt|Gösterdim. Kendini tanıdı, kuyruğunu dikti.', 'S:explain|Arkasını çevir: “Yedinci kişi resmi çekendi.” Yedi lale, yedi kişi...'] };
+  'M:grin|Masanın gizli gözünden fotoğraf çıktı. Altı asker, bir de bizim kedi!', 'S:think|Bu resim kırk yıllık Muaz. Kedi bizimki olamaz.', 'M:doubt|Gösterdim. Kendini tanıdı, kuyruğunu dikti.', 'S:mystery|Arkasını çevir: “Yedinci kişi resmi çekendi.” Yedi lale, yedi kişi...'] };
 t[12] = ['M:think|Belki her biri bir lale saklamıştır komutanım. Yedinciyi de resmi çeken.', 'S:surprised|Muaz, bu gerçekten iyi bir fikir.', 'M:laugh|Kedinindi aslında. Ben çevirdim.'];
 t[13] = ['S:explain|“Yarın kazan kurulmayacak.” Aşçı, gideceklerini bir gün önceden biliyormuş.', 'M:worry|Altında başka kalemle bir satır daha var: “Ben kaldım.”', 'S:stern|Kim kalmış?', 'M:scared|Yazmıyor. Yanına bir kaşık çizmiş, o kadar.'];
 
@@ -60,7 +60,7 @@ t[17] = ['S:think|Çınardaki tarih fotoğraftakiyle aynı. Altında da çizikle
 
 /* 5. Harita Odası */
 f[17] = { art: 'ferman', title: 'Mühürlü Ferman', note: '“Lalelerin altısı kapıyı açar, yedincisi kapatır. Sonuncuyu sona bırakın.”', lines: [
-  'M:grin|Paftaların arasında kurdeleli bir rulo! Doğum gününüz müydü komutanım?', 'S:stern|Mühürlü ferman: “Altısı kapıyı açar, yedincisi kapatır.”', 'M:worry|Yedincisi neyi kapatıyor?', 'S:think|Yazı orada kesiliyor. Kâğıt bile çekinmiş gibi.'] };
+  'M:grin|Paftaların arasında kurdeleli bir rulo! Doğum gününüz müydü komutanım?', 'S:mystery|Mühürlü ferman: “Altısı kapıyı açar, yedincisi kapatır.”', 'M:worry|Yedincisi neyi kapatıyor?', 'S:think|Yazı orada kesiliyor. Kâğıt bile çekinmiş gibi.'] };
 t[18] = ['M:think|Belki yedincisi çok konuşanın ağzını kapatıyordur.', 'S:smirk|Öyleyse önce onu bulalım.', 'M:sad|Kendi kaleme gol attım galiba.'];
 f[18] = { art: 'pusula', title: 'İnatçı Pusula', note: 'Kuzeyi göstermiyor. Ne yana dönerseniz dönün, saat kulesini gösteriyor.', lines: [
   'M:doubt|Bu pusula bozuk komutanım. Kuzey diye hep kuleyi gösteriyor.', 'S:explain|Belki bozuk değildir. Belki bize kuzeyden önemli bir şey gösteriyordur.', 'M:laugh|Ben bir keresinde kuzeyi bulamamıştım.', 'S:eyeroll|Biliyorum. Seni üç gün güneyde aradık.'] };
@@ -102,8 +102,8 @@ f[30] = { art: 'lale', title: 'İkiz Laleler', note: 'Aynı kalıptan çıkmış
   'M:grin|Kalıbı açtım, iki lale birden çıktı! Çift sarılı yumurta gibi.', 'S:happy|Üç ve dört. Yarıyı geçtik.', 'M:think|Kalıbın kumunda ayak izi de var. Küçük. Yanında pati izi.', 'S:surprised|Kedi misafiri tanıyor. Bize de söylemiyor!'] };
 t[31] = ['M:stern|Kediyi sorguya çektim komutanım.', 'S:doubt|Konuştu mu?', 'M:sad|Önce sustu, sonra esnedi, sonra dosyanın üstüne yattı.', 'S:smirk|Tecrübeli. Ağzından laf alamazsın.'];
 f[31] = { art: 'mektup', title: 'Namludaki Mektup', note: '“Toplar sussun, saat konuşsun. Kapı, siz hazır olunca görünür. — Halil”', lines: [
-  'M:shocked|Topun namlusundan mektup çıktı komutanım!', 'S:explain|Halil Komutan’ın yazısı: “Toplar sussun, saat konuşsun.”', 'M:smile|Topu posta kutusu yapmışlar. Gideni de hızlı olur.', 'S:laugh|Cevabı öyle gönderme Muaz.'] };
-t[32] = ['S:think|Bu mektup boş zarfa tam uyuyor. Ama ikinci sayfası eksik.', 'M:think|Eksik sayfa kulede olmasın?', 'S:happy|Giderek iyi bir dedektif oluyorsun.', 'M:grin|Bıyık bırakayım mı komutanım?', 'S:stern|Hayır.'];
+  'M:shocked|Topun namlusundan mektup çıktı komutanım!', 'S:mystery|Halil Komutan’ın yazısı: “Toplar sussun, saat konuşsun.”', 'M:smile|Topu posta kutusu yapmışlar. Gideni de hızlı olur.', 'S:laugh|Cevabı öyle gönderme Muaz.'] };
+t[32] = ['S:mystery|Bu mektup boş zarfa tam uyuyor. Ama ikinci sayfası eksik.', 'M:think|Eksik sayfa kulede olmasın?', 'S:happy|Giderek iyi bir dedektif oluyorsun.', 'M:grin|Bıyık bırakayım mı komutanım?', 'S:stern|Hayır.'];
 t[33] = ['M:dream|Toplar, çan, saat... Hepsi ses bekliyor komutanım.', 'S:explain|Saat sustuğu gün herkes gitmiş. Ses verirsek belki duyarlar.', 'M:shy|Ben bir türkü söyleyeyim mi?', 'S:relief|Önce saati deneyelim.'];
 
 /* 9. Nizamiye ve Saat Kulesi */
@@ -120,7 +120,7 @@ t[37] = ['M:think|Kapıya kulağımı dayadım. Arkasından çay kokusu geliyor.
 
 /* 10. Liman */
 f[37] = { art: 'foto2', title: 'İkinci Fotoğraf', note: 'Halil Komutan, küçük bir kız ve bir kedi. Arkasında: “Torunum Elif, yedinci nöbetçi.”', lines: [
-  'M:surprised|Rıhtımın altından bir fotoğraf daha! Halil Komutan ve küçük bir kız.', 'S:explain|“Torunum Elif, yedinci nöbetçi.” İlk resmi çeken de oymuş!', 'M:happy|Kucağındaki kedi de bizimki!', 'S:eyeroll|Dedesinin dedesidir Muaz.'] };
+  'M:surprised|Rıhtımın altından bir fotoğraf daha! Halil Komutan ve küçük bir kız.', 'S:mystery|“Torunum Elif, yedinci nöbetçi.” İlk resmi çeken de oymuş!', 'M:happy|Kucağındaki kedi de bizimki!', 'S:eyeroll|Dedesinin dedesidir Muaz.'] };
 t[38] = ['M:dream|Demek mumu yakan, kapıyı onaran, üstümü örten hep Elif Hanım.', 'S:happy|Dedesine söz vermiş. Kışla yalnız kalmasın diye.', 'M:cringe|Ben de onu hayalet sanıp tavaya sarılmıştım.', 'S:laugh|Tava da korkmuştur.'];
 f[38] = { art: 'kutu', title: 'Adımıza Gelen Sandık', note: 'Etiketi: “Yüzbaşı Salih ile Teğmen Muaz’a.” Tarihi: kırk yıl önce.', lines: [
   'M:shocked|Bu sandıkta bizim adımız yazıyor! Tarih de kırk yıl öncesi!', 'S:shocked|Kırk yıl önce biz yoktuk Muaz.', 'M:grin|İçinden altıncı lale çıktı. Bir de şapkam!', 'S:think|Şapkanı at yemişti... Bunu kim, nasıl koydu?'] };
@@ -128,7 +128,7 @@ t[39] = ['M:scared|Kırk yıl önce adımızı nereden biliyorlardı komutanım?
 f[39] = { art: 'defter', title: 'Seyir Defteri', note: 'Son satır: “Yedinci laleyi yanımda götürüyorum. Kapı açık kalsın.”', lines: [
   'M:explain|Yelkenlinin defterinde Halil Komutan’ın son satırı var.', 'S:dream|“Yedinci laleyi yanımda götürüyorum. Kapı açık kalsın.”', 'M:surprised|Yedincisi kapatıyordu ya! Kimse kapatamasın diye almış!', 'S:proud|Kışla bir gün yeniden dolsun istemiş.'] };
 t[40] = ['M:happy|Altı lale tamam. Kapıyı açalım mı?', 'S:explain|Önce deniz fenerini yakalım. Elif Hanım’ın yolu aydınlık olsun.', 'M:shy|Ben de çayı açık demleyeyim. Misafire ayıp olmasın.'];
-t[41] = ['S:think|Elif Hanım hep gece yarısı dönermiş. Saat üçte kimseyi görmemiş.', 'M:scared|Dün gece bekledim komutanım. Kalem kendi kendine oynadı.', 'S:doubt|Kendi kendine mi?', 'M:shy|Ucunda bir pati vardı ama karanlıktı, yemin edemem.', 'S:smirk|Dosya kapanmadı Muaz. Yedinci lale hâlâ dışarıda bir yerde.'];
+t[41] = ['S:think|Elif Hanım hep gece yarısı dönermiş. Saat üçte kimseyi görmemiş.', 'M:mystery|Dün gece bekledim komutanım. Kalem kendi kendine oynadı.', 'S:doubt|Kendi kendine mi?', 'M:shy|Ucunda bir pati vardı ama karanlıktı, yemin edemem.', 'S:smirk|Dosya kapanmadı Muaz. Yedinci lale hâlâ dışarıda bir yerde.'];
 
 /* Tahtadan çıkan eşyalar: sırayla bulunur, altısı bir takım; takım bitince lines sahnesi oynar */
 var rel = [
@@ -156,7 +156,7 @@ var g = [
   { art: 'defter', title: 'On İki Denizci', note: '3 Mayıs 1453: Kuşatılmış İstanbul’dan yardım aramaya çıkan on iki denizci, kimseyi bulamayınca görevleri için geri döndü.', src: 'Kaynak: Kuşatmayı şehirde yaşayan Nicolò Barbaro’nun günlüğü', lines: [
     'S:explain|Elif Hanım dedesinin son sırrını verdi. Bu seferki masal değil Muaz, gerçek.', 'M:surprised|1453 baharı, İstanbul kuşatma altında. On iki denizci küçük bir gemiye binmiş.', 'S:talk|Türk kıyafetiyle gece yarısı süzülüp Venedik donanmasını aramaya çıkmışlar.', 'M:worry|Ege’ye varmışlar, donanma yok. Biri “Şehir düşmüştür, dönmeyelim” demiş.', 'S:dream|Ötekiler “Bizi imparator gönderdi, dönüp haber vereceğiz” demiş. Ve dönmüşler.', 'M:sad|Kurtulmuşken geri dönmek... Ben yolda en az üç çay molası verirdim.', 'S:proud|Karşı saftan da olsa sözünde durana saygı duyulur. Halil Komutan bunu saklamış.', 'M:dream|Demek kapı bu yüzden açık kalsın istemiş: sözünü tutan dönebilsin diye.'] },
   { art: 'mum', title: 'Yerin Altındaki Sesler', note: 'Mayıs 1453: Osmanlı lağımcıları surların altına tüneller kazdı. 16 Mayıs’ta bulunan tüneli gece duyulan kazma sesi ele verdi.', src: 'Kaynak: Nicolò Barbaro’nun günlüğü, 16-25 Mayıs 1453', lines: [
-    'M:scared|Komutanım, gece yerin altından yine ses geldi. Tık... tık...', 'S:explain|Bunun da gerçeği var. 1453’te Osmanlı lağımcıları surların altına tünel kazıyordu.', 'M:surprised|Karanlıkta, toprağın altında, ellerinde kazmayla mı?', 'S:talk|Evet. Şehirdekiler de gece kazma sesini duyup karşıdan tünel açmış.', 'M:shocked|Yani surun üstünde bir savaş, altında bir savaş daha!', 'S:dream|Barbaro, on gün içinde Eğrikapı çevresinde bulunan yedi tüneli yazmış.', 'M:shy|Bizim sese baktım komutanım. Kediymiş, postalımı kazıyordu.', 'S:laugh|Onun da kendince bir kuşatması var demek.'] },
+    'M:mystery|Komutanım, gece yerin altından yine ses geldi. Tık... tık...', 'S:explain|Bunun da gerçeği var. 1453’te Osmanlı lağımcıları surların altına tünel kazıyordu.', 'M:surprised|Karanlıkta, toprağın altında, ellerinde kazmayla mı?', 'S:talk|Evet. Şehirdekiler de gece kazma sesini duyup karşıdan tünel açmış.', 'M:shocked|Yani surun üstünde bir savaş, altında bir savaş daha!', 'S:dream|Barbaro, on gün içinde Eğrikapı çevresinde bulunan yedi tüneli yazmış.', 'M:shy|Bizim sese baktım komutanım. Kediymiş, postalımı kazıyordu.', 'S:laugh|Onun da kendince bir kuşatması var demek.'] },
   /* Kaynak: TDV İslâm Ansiklopedisi, islamansiklopedisi.org.tr/ebu-eyyub-el-ensari. Bu sahnede latife bu zatlara değmez, tasvirleri çizilmez, rivayet olan “rivayet” diye söylenir. */
   { art: 'fener', title: 'Kapısını Açan Ev Sahibi', note: 'Hz. Ebu Eyyub el-Ensari (Eyüp Sultan), Medine’de Peygamberimizi yedi ay evinde ağırladı; İstanbul surları önünde vefat etti.', src: 'Kaynak: TDV İslâm Ansiklopedisi. Vefatı 669 kabul edilir, başka tarihler de anılır.', lines: [
     'S:explain|Defterin son sayfası en eskisi Muaz. Fetihten yaklaşık sekiz asır öncesi.', 'S:talk|Peygamberimiz (s.a.v.) Medine’de, devesinin çöktüğü yerde kalacağını söylemiş.', 'M:surprised|Deve de Ebu Eyyub el-Ensari’nin evinin yakınında çökmüş!', 'S:smile|Kapısını açmış, Peygamberimizi evinde tam yedi ay misafir etmiş.', 'S:dream|Yıllar sonra, ilerlemiş yaşına rağmen kuşatma için İstanbul’a kadar gelmiş.', 'S:sad|Burada hastalanıp vefat etmiş. Vasiyeti üzerine surların yakınına defnedilmiş.', 'M:think|Kıtlıkta şehrin Hristiyanları da kabrine gidip yağmur dilermiş, doğru mu?', 'S:explain|Rivayet böyle. Fetihten sonra kabrin yerini Akşemseddin’in belirlediği anlatılır.', 'M:dream|Medine’de ev sahibi, İstanbul’da misafir... Bugün koca semt onun adını taşıyor.', 'S:proud|Halil Komutan kapıyı neden açık bırakmış, şimdi anladım.', 'M:happy|Misafir gelir diye! Öyleyse ben sofraya bir bardak daha koyayım komutanım.'] }
@@ -164,8 +164,8 @@ var g = [
 
 root.STORY = {
   finds: f, talks: t, truths: g, relics: rel,
-  /* kim neyi tutabilir (avuç ya da yumruk) */
-  hold: { salih: 'durbun ferman tokmak mum sise sancak cicek'.split(' '), muaz: 'mektup defter kutu fener pusula anahtar lale simit gemi cark kumsaati foto foto2 can cay'.split(' ') },
+  /* buluntu eşyaları: img/s_<ad>.webp */
+  arts: 'durbun ferman tokmak mum sise sancak cicek mektup defter kutu fener pusula anahtar lale simit gemi cark kumsaati foto foto2 can cay'.split(' '),
   /* sohbet hakkı bitince konuşma balonu; {is} = sıradaki onarım */
   wait: ['Şimdilik bu kadar. Sırada “{is}” var; bakalım altından ne çıkacak.', 'Muaz delilleri sayıyor, sonra devam ederiz. Önce: “{is}”.', 'Bir iz daha lazım. “{is}” bitince konuşalım.', 'Duvarların da kulağı var. Gerisini “{is}” işinden sonra anlatırım.'],
   waitEnd: ['Dosya açık, yedinci lale kayıp. Bir bölüm daha kazanın, Muaz yeni bir şey anlatsın.']

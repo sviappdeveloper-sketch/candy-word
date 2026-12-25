@@ -1,6 +1,7 @@
 package com.sviapp.bogazkosku;
 
 import android.app.Activity;
+import android.app.backup.BackupManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -8,6 +9,7 @@ import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -21,6 +23,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private Reklam reklam;
     /* Çentik / kamera deliği boşlukları (CSS pikseli) */
     private float insetTop = 0, insetBottom = 0;
 
@@ -69,9 +72,34 @@ public class MainActivity extends Activity {
                 return insets;
             }
         });
+        reklam = new Reklam(this);
+        web.addJavascriptInterface(new Kopru(), "Yerel");
         setContentView(web);
         immersive();
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    /* Sayfanın kullandığı küçük köprü: kalıcı kayıt (Google yedeğine girer) ve reklam */
+    private class Kopru {
+        @JavascriptInterface
+        public void yaz(String json) {
+            getSharedPreferences("kayit", MODE_PRIVATE).edit().putString("oyun", json).apply();
+        }
+
+        @JavascriptInterface
+        public String oku() {
+            return getSharedPreferences("kayit", MODE_PRIVATE).getString("oyun", "");
+        }
+
+        @JavascriptInterface
+        public void reklam() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (reklam != null) reklam.goster();
+                }
+            });
+        }
     }
 
     private void pushInsets() {
@@ -119,6 +147,7 @@ public class MainActivity extends Activity {
             web.evaluateJavascript("window.Sfx&&Sfx.pause()", null);
             web.onPause();
         }
+        new BackupManager(this).dataChanged();
     }
 
     @Override

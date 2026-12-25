@@ -2,9 +2,11 @@
    Satır biçimi: "S|metin" Yüzbaşı Salih, "M|metin" Teğmen Muaz; "S:ad" yüz ifadesi (img/salih_ad.webp; adlar aşağıda MOODS). */
 (function (root) {
 'use strict';
-var MOODS = 'idle happy worry smile grin laugh wink surprised shocked scared sad shy angry stern think doubt proud sleepy relief talk explain ooh aside eyeroll smirk dream cringe'.split(' ');
+var MOODS = 'idle happy worry smile grin laugh wink surprised shocked scared sad shy angry stern think doubt proud sleepy relief talk explain ooh aside eyeroll smirk dream cringe mystery serve'.split(' ');
+/* ayrı çizimi olmayan ruh hâlleri */
+var ALIAS = { salih: { serve: 'smile' }, muaz: { scared: 'shocked' } };
 var DIALOGS = {
-  moods: MOODS,
+  moods: MOODS, alias: ALIAS,
   /* tasks ile aynı sırada: Muaz'ın yüzü */
   taskMoods: 'dream doubt proud shy relief smile proud smile sad surprised smirk explain laugh cringe laugh shy shocked think eyeroll shocked relief grin dream proud doubt happy laugh surprised shocked scared laugh proud wink happy shy happy dream angry surprised proud laugh'.split(' '),
   intro: [
@@ -57,7 +59,7 @@ var DIALOGS = {
     ['M:shy|Atlar yerleşti komutanım. Şapkam hâlâ kayıp.', 'S:smirk|Hizmet uğruna verildi say.', 'M:explain|Seyis defterinde yazıyor: “Komutan kuleye bir mektup bıraktı.”', 'S:surprised|Boş zarfın mektubu. Kule bizi çağırıyor Muaz.'],
     ['M:laugh|Tophane hazır. Toplar o kadar parlak ki güneş gözlüğü gerek.', 'S:proud|Törenlik duracaklar, sessiz ve vakur.', 'M:talk|Birinin üstünde yazı: “Sesimiz saat sesine karışsın.”', 'S:dream|O saat yeniden çalışınca anlayacağız.'],
     ['M:shocked|Saat çaldı, kulenin dibinde bir kapı belirdi! Kolu yok, altı lale yuvası var.', 'S:explain|Üstünde mektubun eksik sayfası: “Biz limana göçüyoruz. Saati dönen kurar.”', 'M:dream|“Kışla küsmedi, yalnız bekledi. Altıncı lale limanda.” Beşi bizde komutanım!', 'S:proud|Demek yolumuz denize. Gittikleri yolu da onaracağız.'],
-    ['M:shocked|Fener yandı, laleli kapı açıldı! Geçitten bir hanım çıktı komutanım!', 'S:happy|Elif Hanım... Kırk yıldır buraya göz kulak olmuşsunuz. Hoş geldiniz.', 'M:laugh|Mumu, simidi, battaniyeyi o bırakmış. Çayım için de yüzüme “koyu” dedi!', 'S:doubt|Yalnız nöbet defterindeki imzaları sorduk. “Onlar benim değil” dedi.', 'M:scared|Komutanım... o zaman her gece üçte kim geliyor?']],
+    ['M:shocked|Fener yandı, laleli kapı açıldı! Geçitten bir hanım çıktı komutanım!', 'S:happy|Elif Hanım... Kırk yıldır buraya göz kulak olmuşsunuz. Hoş geldiniz.', 'M:laugh|Mumu, simidi, battaniyeyi o bırakmış. Çayım için de yüzüme “koyu” dedi!', 'S:doubt|Yalnız nöbet defterindeki imzaları sorduk. “Onlar benim değil” dedi.', 'M:mystery|Komutanım... o zaman her gece üçte kim geliyor?']],
   bossPre: [['M:scared|Komutanım, bu büyük iş. Dizlerim benden habersiz titriyor.', 'S:explain|Acele etme. Güçlü taşları biriktir, sonra vur.'], ['M:shy|Hazırım komutanım. Yani... hazır sayılırım.', 'S:smile|Yeter. Siz hamleyi seçin, biz arkanızdayız.']],
   bossPost: [['M:proud|Başardınız! Ben zaten hiç korkmamıştım.', 'S:eyeroll|Masanın altından çıkabilirsin Muaz.'], ['M:laugh|Komutanım, bunu memlekete yazacağım!', 'S:smirk|Yaz. Kimin başardığını da doğru yaz.']],
   lose: [
@@ -67,8 +69,8 @@ var DIALOGS = {
     ['S:explain|Alt sıralardan başlayın; taşlar kendi kendine dökülür.', 'M:aside|Ben de öyle yaparım. Bazen.'],
     ['M:scared|Sinirlendiniz mi komutanım?', 'S:relief|Sinirlenmek yok. Nefes alıp yeniden bakıyoruz.']],
   chat: [
-    ['M:grin|Komutanım, çay demledim.', 'S:cringe|Muaz, bu çayda kaşık ayakta duruyor.', 'M:wink|Uykunuz açılsın diye.', 'S:sleepy|Açıldı. Haftaya kadar.'],
-    ['M:proud|Bugün çayı açık yaptım.', 'S:shocked|Bu mu açık? Koyusu nerede saklanıyor?'],
+    ['M:serve|Komutanım, çay demledim.', 'S:cringe|Muaz, bu çayda kaşık ayakta duruyor.', 'M:wink|Uykunuz açılsın diye.', 'S:sleepy|Açıldı. Haftaya kadar.'],
+    ['M:serve|Bugün çayı açık yaptım.', 'S:shocked|Bu mu açık? Koyusu nerede saklanıyor?'],
     ['M:think|Komutanım, çay neden hep koyu oluyor, ben de anlamadım.', 'S:eyeroll|Belki avuçla koymasan.'],
     ['M:sad|Kedi postalımda uyuyor.', 'S:stern|Diğerini giy.', 'M:worry|Öbüründe de yavrusu olsa şaşırmam.'],
     ['M:angry|Komutanım, kedi bana tısladı.', 'S:doubt|Ne yaptın?', 'M:shy|Yerine oturmuşum.', 'S:smirk|Haklı.'],
@@ -80,7 +82,7 @@ var DIALOGS = {
     ['S:stern|Soba söndü Muaz.', 'M:shy|Ben üfleyince iyice söndü komutanım.'],
     ['M:smile|Annemden mektup geldi: “Üşütme” diyor.', 'S:explain|Dinle anneni. Atkını tak.', 'M:talk|Size de selam söylemiş.', 'S:happy|Aleyküm selam. Ellerinden öperim.'],
     ['M:think|Komutanım, eve ne yazayım?', 'S:smile|İyi olduğunu. Bir de doğru düzgün yemek yediğini.'],
-    ['M:laugh|Memleketten kuru incir gelmiş!', 'S:smile|Hayırlı olsun.', 'M:aside|Yarısı sizin komutanım. Küçük yarısı.'],
+    ['M:serve|Memleketten kuru incir gelmiş!', 'S:smile|Hayırlı olsun.', 'M:aside|Yarısı sizin komutanım. Küçük yarısı.'],
     ['S:smile|Ailene yazdın mı bu hafta?', 'M:happy|Yazdım. Sizi de anlattım.', 'S:doubt|Neyimi?', 'M:smirk|Çaydan şikâyetinizi.'],
     ['M:relief|Boğaz bugün çok sakin komutanım.', 'S:explain|Sakin denize güvenilir ama küreği bırakma.'],
     ['M:shocked|Yunus gördüm!', 'S:surprised|Nerede?', 'M:sad|Gitti. Size selam söylemedi.'],
@@ -99,10 +101,10 @@ var DIALOGS = {
     ['S:smile|Bugün iyi çalıştın Muaz.', 'M:laugh|Gerçekten mi komutanım? Bunu yazabilir miyim?', 'S:stern|Yazma, şımarırsın.'],
     ['M:think|Komutanım, siz hiç dinlenmez misiniz?', 'S:relief|Manzaraya bakıyorum ya.', 'M:doubt|Elinizde plan var ama.', 'S:smirk|O da manzaranın planı.'],
     ['M:sad|Kışlayı neden bıraktılar acaba?', 'S:dream|Bir sebebi vardır. İnsan böyle bir yeri kolay bırakmaz.'],
-    ['M:scared|Gece kuleden ses geldi komutanım.', 'S:relief|Rüzgârdır.', 'M:doubt|Rüzgâr “miyav” der mi?', 'S:eyeroll|Demez. Gidip bak, onbaşını çağırıyor.'],
+    ['M:mystery|Gece kuleden ses geldi komutanım.', 'S:relief|Rüzgârdır.', 'M:doubt|Rüzgâr “miyav” der mi?', 'S:eyeroll|Demez. Gidip bak, onbaşını çağırıyor.'],
     ['M:ooh|Eski bir düğme buldum, üstünde çapa var.', 'S:explain|Sakla. Her parça bir şey anlatır.'],
     ['S:smile|Kahvaltı ettin mi?', 'M:proud|İki kere komutanım.', 'S:eyeroll|Demek öğle yemeğini unutmazsın.'],
-    ['M:grin|Simit aldım, sıcacık!', 'S:happy|Oyuncumuza da ayır. En çok onun emeği var.'],
+    ['M:serve|Simit aldım, sıcacık!', 'S:happy|Oyuncumuza da ayır. En çok onun emeği var.'],
     ['M:dream|Komutanım, yıldızlar ne güzel dizilmiş.', 'S:smirk|Gökteki mi, bizim sandıktaki mi?', 'M:think|İkisi de eksik bence.'],
     ['S:doubt|Lambaların camını kim sildi?', 'M:proud|Ben komutanım.', 'S:happy|Güzel olmuş. Kaç lamba vardı?', 'M:shy|Artık on bir.'],
     ['M:happy|Bahçedeki incir ağacı meyve vermiş.', 'S:dream|Demek toprak da bizi kabul etti.'],
