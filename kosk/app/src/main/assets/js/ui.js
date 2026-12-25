@@ -759,13 +759,13 @@ function pick(group) { var a = DIALOGS[group]; return a[Math.floor(Math.random()
    Buluntuyu Muaz önce avucunda sunar (tut), sonra eşya Salih'in masasına geçer. Salih'in eli boştur. */
 var ON = 'idle smile happy grin laugh proud wink worry think doubt scared sad relief aside dream explain'.split(' ');
 function onName(m) { return 'salih_on_' + (ON.indexOf(m) >= 0 ? m : 'idle'); }
-var TUT = { surprised: 'tut2', shocked: 'tut2', scared: 'tut2', ooh: 'tut2', think: 'tut3', doubt: 'tut3', worry: 'tut3', sad: 'tut3', cringe: 'tut3', angry: 'tut3' };
+var SUNUS = { surprised: 'tut2', shocked: 'tut2', scared: 'tut2', ooh: 'tut2', think: 'tut3', doubt: 'tut3', worry: 'tut3', sad: 'tut3', cringe: 'tut3', angry: 'tut3' };
 /* Dinleyen bu pozlarda donup kalmaz */
 var AFTER = { serve: 'smile', mystery: 'worry', shocked: 'worry', scared: 'worry', laugh: 'grin', angry: 'stern', surprised: 'idle', explain: 'idle', talk: 'idle' };
 function poseFor(l) {
   if (dlg.tek) return onName(l.mood);
   var m = l.mood || 'idle';
-  if (l.who === 'muaz' && dlg.sun && dlg.i === 0) return 'muaz_' + (TUT[m] || 'tut');
+  if (l.who === 'muaz' && dlg.sun && dlg.i === 0) return 'muaz_' + (SUNUS[m] || 'tut');
   return l.who + '_' + ((DIALOGS.alias[l.who] || {})[m] || m);
 }
 /* yassı eşyaların altındaki boşluk (%): avuca ve masaya tam otursun */
