@@ -31,3 +31,9 @@ MUAZ={k:{} for k in M}
 SALIH.update(sad=dict(smile=-.7,blink=1,gy=-6),angry=dict(smile=-.7,brow=-20),shocked=dict(blink=10),scared=dict(blink=9,smile=-.7),doubt=dict(blink=-3))
 MUAZ.update(sad=dict(smile=-1.0,blink=1,gy=-6),angry=dict(smile=-1.0,brow=-22),stern=dict(smile=-.8,brow=-11),shocked=dict(blink=9),scared=dict(blink=8,smile=-.9),
  doubt=dict(smile=-.8),think=dict(smile=-.7),sleepy=dict(smile=-.6),eyeroll=dict(smile=-.7),wink=dict(smile=.35,blink=4),worry=dict(smile=-.95))
+
+# asıl çizimde Salih'in göz bebekleri buruna kayıktı: her yüzde düzeltilir
+M['idle']={};M['happy']=dict(smile=1.0,brow=5,p=-2)
+for k in M: SALIH[k]={**SALIH.get(k,{}),'ea':-8,'eb':11}
+MUAZ['idle']={};MUAZ['happy']=dict(smile=.9)
+SALIH['aside'].update(ea=-3,eb=6)

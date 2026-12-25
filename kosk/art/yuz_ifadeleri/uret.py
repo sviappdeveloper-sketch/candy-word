@@ -7,7 +7,7 @@ for w in who:
     A=cv2.imread(f'/home/claude/w/yuz/{w}_idle.png',-1);a=A[:,:,3:]/255.
     f=Face((A[:,:,:3]*a+BG*(1-a)).round().astype(np.uint8),*P[w],560)
     for n in only:
-        k={**ifade.M[n],**(ifade.SALIH if w=='salih' else ifade.MUAZ)[n]}
+        k={**ifade.M[n],**(ifade.SALIH if w=='salih' else ifade.MUAZ).get(n,{})}
         cv2.imwrite(D+f'out/{w}_{n}.png',f.go(**k))
     L=[]
     for n in ifade.M:

@@ -228,13 +228,14 @@ function renderHome() {
   $('speech').textContent = canTask ? 'Yıldızınız hazır. Onarıma başlayalım mı?' : LINES[Math.min(TASKS.length, S.tasks)];
   var ready = canTask || S.tasks >= TASKS.length, hf = 'salih_' + (ready ? ['happy', 'grin', 'proud'] : ['idle', 'smile', 'dream', 'explain'])[(S.tasks + S.level) % (ready ? 3 : 4)];
   Art.load(hf, function () { $('homeSalih').src = Art.url(hf); });
+  holdImg($('homeHold'), 'salih', IDLE_HOLD.salih[(S.tasks * 2 + S.level - 1) % IDLE_HOLD.salih.length]);
   $('roomChip').innerHTML = ROOMS[rs.r].name + ' <b>' + rs.done + '/' + rs.total + '</b><i>&#8250;</i>';
   Sfx.theme(Math.floor((Math.min(S.level, levelCount()) - 1) / 10));
   $('playBtn').textContent = allDone() ? 'Usta Turu · ' + (S.usta + 1) : 'Oyna · Bölüm ' + S.level;
   $('soon').textContent = allDone() ? 'Yeni bölümler yolda' : '';
   renderSocial();
 }
-function goHome() { closeGallery(); if (++homeVisits % 4 === 0) setTimeout(chatter, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
+function goHome() { closeGallery(); if (++homeVisits % 4 === 0) setTimeout(function () { chatter(true); }, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
 
 /* ---------------- Onarım ---------------- */
 function openTasks() {
@@ -274,9 +275,14 @@ function restore(i) {
     setTimeout(function () {
       beam.style.opacity = 0;
       var end = function () { cine = false; $('home').classList.remove('cine'); bg.removeAttribute('data-room'); renderHome(); };
-      Dialog.play(['M:' + (DIALOGS.taskMoods[i] || 'happy') + '|' + (DIALOGS.tasks[i] || 'Güzel oldu komutanım.'), 'S:' + ['happy', 'proud', 'smile', 'explain', 'laugh', 'relief', 'talk', 'dream'][i % 8] + '|' + t.say], function () {
+      var find = STORY.finds[i], after = function () {
         if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () { roomDone(t.room, end); }, { clear: true });
         else end();
+      };
+      Dialog.play(['M:' + (DIALOGS.taskMoods[i] || 'happy') + '|' + (DIALOGS.tasks[i] || 'Güzel oldu komutanım.'), 'S:' + ['happy', 'proud', 'smile', 'explain', 'laugh', 'relief', 'talk', 'dream'][i % 8] + '|' + t.say], function () {
+        if (!find) { after(); return; }
+        Sfx.play('star');
+        Dialog.play(find.lines, after, { clear: true, src: 'img/s_' + find.art + '.webp', title: find.title, note: find.note, ribbon: 'Buluntu', hold: find.art });
       }, { clear: true });
     }, 2700);
   });
@@ -580,6 +586,7 @@ function win(g) {
   S.coins += coins; S.stars += stars; S.streak = Math.min(3, S.streak + 1);
   if (g.usta) S.usta++; else if (g.n === S.level) S.level++;
   if (firstChest) S.chests[ck] = 1;
+  var ts = talkState(); ts.n = Math.max(0, ts.n - 1);
   var reward = firstChest ? chestReward(num) : null;
   if (reward) give(reward);
   save();
@@ -659,6 +666,7 @@ function initSocial() {
 function renderSocial() {
   var list = (social('homeButtons') || []).slice(0, 4), box = $('sideL'), ar = army('homeButton');
   if (ar) { ar.main = true; ar.label = 'Silahhane'; list.unshift(ar); }
+  list.push({ key: 'sir', label: 'Sırlar', src: 'img/s_ferman.webp', img: 'i_book', badge: foundCount() > (S.sirSeen || 0) ? '!' : '', open: openSecrets });
   box.innerHTML = list.map(function (b) { return '<button id="soc_' + b.key + '" class="' + (b.main ? 'main' : '') + (b.locked ? ' locked' : '') + '"><span class="round"><img alt="">' + (b.badge ? '<span class="badge">' + b.badge + '</span>' : '') + '</span><span class="lbl">' + b.label + '</span></button>'; }).join('');
   Array.prototype.forEach.call(box.children, function (el2, i) {
     var b = list[i], img = el2.querySelector('img');
@@ -671,6 +679,28 @@ function renderSocial() {
   });
 }
 
+/* ---------------- Sır Defteri ---------------- */
+var LALE = { 13: 1, 25: 1, 30: 2, 34: 1, 38: 1 };
+function findList() { return Object.keys(STORY.finds).map(Number).sort(function (a, b) { return a - b; }); }
+function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length; }
+function openSecrets() {
+  var L = findList(), n = foundCount(), lale = 0;
+  L.forEach(function (i) { if (i < S.tasks) lale += LALE[i] || 0; });
+  S.sirSeen = n; save();
+  $('sheetBody').innerHTML = '<button class="x" id="sheetX">&times;</button><h2>Sır Defteri</h2><p class="progt">' + n + ' / ' + L.length + ' buluntu · ' + lale + ' / 7 lale</p><div class="lale7">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<img src="img/s_lale.webp" alt=""' + (k < lale ? '' : ' class="no"') + '>'; }).join('') + '</div><div class="sir">' +
+    L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? '<button data-f="' + i + '"><img src="img/s_' + f.art + '.webp" alt="">' + f.title + '</button>' : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div>';
+  $('sheet').classList.add('on');
+  on($('sheetX'), closeSheet);
+  Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-f]'), function (b) {
+    on(b, function () {
+      var i = +b.getAttribute('data-f'), f = STORY.finds[i];
+      modal('<h2>' + f.title + '</h2><img class="sirbig" src="img/s_' + f.art + '.webp" alt=""><p>' + f.note + '</p><p class="progt">' + ROOMS[TASKS[i].room].name + '</p><div class="col"><button class="btn primary" data-a="ok">Kapat</button><button class="btn alt" data-a="again">Yeniden dinle</button></div>',
+        { back: closeModal, a: { ok: closeModal, again: function () { closeModal(); closeSheet(); Dialog.play(f.lines, null, { clear: true, hold: f.art }); } } });
+    });
+  });
+  renderSocial();
+}
+
 /* ---------------- İki kişilik sahneler ---------------- */
 var dlg = null, homeVisits = 0;
 var WHO = { salih: 'Yüzbaşı Salih', muaz: 'Teğmen Muaz' };
@@ -680,6 +710,22 @@ function parseLine(l) {
   return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === ':' ? tag.slice(2) : tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
 }
 function pick(group) { var a = DIALOGS[group]; return a[Math.floor(Math.random() * a.length)]; }
+/* Ellerdeki eşya: buluntu varsa o; yoksa konuşulan şeye göre, o da yoksa sırayla. '' = çizimin kendi eşyası (plan / çay) */
+var heldAt = Math.floor(Math.random() * 20);
+var IDLE_HOLD = { salih: ['', 'durbun', 'ferman', 'tokmak', 'mum', 'sancak'], muaz: ['', 'defter', 'fener', 'pusula', 'kutu', 'mektup'] };
+var WORDS = { muaz: [[/simit/i, 'simit'], [/çay|demle/i, ''], [/mektup|yazd|yazay/i, 'mektup'], [/telgraf|defter|not al/i, 'defter'], [/fener|lamba|karanlık|gece/i, 'fener'], [/kuzey|poyraz mı|vapur|yunus/i, 'pusula'], [/anahtar/i, 'anahtar']], salih: [[/plan/i, ''], [/dürbün|vapur|deniz|yunus|boğaz/i, 'durbun'], [/karanlık|gece|soba/i, 'mum'], [/onar|çekiç|merdiven|kapı/i, 'tokmak']] };
+function holds(lines, item) {
+  var text = lines.map(function (l) { return l.text; }).join(' '), r = {};
+  heldAt++;
+  ['salih', 'muaz'].forEach(function (w) {
+    if (item !== undefined && STORY.hold[w].indexOf(item) >= 0) { r[w] = item; return; }
+    var m = WORDS[w].filter(function (x) { return x[0].test(text); })[0], a = IDLE_HOLD[w];
+    r[w] = m ? m[1] : a[(heldAt + (w === 'muaz' ? 2 : 0)) % a.length];
+  });
+  return r;
+}
+function setHold(r) { ['salih', 'muaz'].forEach(function (w) { holdImg($('hold_' + w), w, r[w]); }); }
+function holdImg(img, w, item) { if (item) img.src = 'img/' + w + '_e_' + item + '.webp'; else img.removeAttribute('src'); }
 /* play(kimlik | satırlar, bitince, {art, title, note, clear}) */
 var Dialog = {
   queue: [],
@@ -694,7 +740,8 @@ var Dialog = {
     $('app').classList.add('talking');
     var box = $('dlg');
     box.className = 'on' + (opts.clear ? ' clear' : '');
-    $('dlgArt').innerHTML = opts.art ? '<div class="ribbon">Yeni</div><div class="newart">' + art(opts.art) + '</div><h2>' + opts.title + '</h2><p>' + (opts.note || '') + '</p>' : '';
+    setHold(holds(dlg.lines, opts.hold));
+    $('dlgArt').innerHTML = opts.art || opts.src ? '<div class="ribbon">' + (opts.ribbon || 'Yeni') + '</div><div class="newart">' + (opts.src ? '<img src="' + opts.src + '" alt="">' : art(opts.art)) + '</div><h2>' + opts.title + '</h2><p>' + (opts.note || '') + '</p>' : '';
     Art.load('muaz_idle'); Art.load('salih_idle');
     Dialog.show();
   },
@@ -725,8 +772,26 @@ var Dialog = {
   reset: function () { dlg = null; Dialog.queue = []; $('dlg').className = ''; $('app').classList.remove('talking'); }
 };
 /* Ana ekran sohbeti: hepsi kullanılmadan tekrar etmez */
-function chatter() {
+/* Her onarımdan sonra bir gizem sohbeti + bir latife; her kazanılan bölüm bir latife daha açar. Hak bitince yalnızca balon konuşur. */
+var TALKS = 2, waitAt = 0;
+function talkState() { if (!S.talk || S.talk.t !== S.tasks) S.talk = { t: S.tasks, n: 0, told: 0 }; return S.talk; }
+function chatter(auto) {
   if (screen !== 'home' || cine || dlg || $('modal').classList.contains('on') || $('sheet').classList.contains('on') || document.querySelector('.so') || gal) return;
+  var st = talkState(), story = STORY.talks[S.tasks];
+  if (st.n >= TALKS) {
+    if (auto === true) return;
+    var w = S.tasks < TASKS.length ? STORY.wait : STORY.waitEnd, sp = $('speech');
+    sp.textContent = w[waitAt++ % w.length].replace('{is}', S.tasks < TASKS.length ? TASKS[S.tasks].name : '');
+    sp.classList.remove('pop'); void sp.offsetWidth; sp.classList.add('pop'); Sfx.play('tick');
+    return;
+  }
+  st.n++;
+  if (story && !st.told) {
+    st.told = 1; save();
+    var last = STORY.finds[S.tasks - 1];
+    Dialog.play(story, null, { clear: true, hold: last ? last.art : undefined });
+    return;
+  }
   if (!Array.isArray(S.chat) || S.chat.length >= DIALOGS.chat.length) S.chat = [];
   var free = DIALOGS.chat.map(function (_, i) { return i; }).filter(function (i) { return S.chat.indexOf(i) < 0; });
   var id = free[Math.floor(Math.random() * free.length)];
@@ -758,7 +823,7 @@ function boot() {
     $('mapScroll').addEventListener('scroll', renderMap);
     $('mapPath').addEventListener('click', mapClick);
     $('dlg').addEventListener('click', function (e) { if (e.target.id === 'dlgSkip') { Sfx.play('tick'); Dialog.close(); } else Dialog.next(); });
-    on($('homeSalih').parentNode, chatter); on($('speech'), chatter);
+    on($('homeSalih').parentNode, function () { chatter(); }); on($('speech'), function () { chatter(); });
     on($('roomChip'), openGallery); on($('galX'), closeGallery); on($('galPrev'), function () { galStep(-1); }); on($('galNext'), function () { galStep(1); });
     var gx = null;
     $('gallery').addEventListener('pointerdown', function (e) { gx = e.clientX; });

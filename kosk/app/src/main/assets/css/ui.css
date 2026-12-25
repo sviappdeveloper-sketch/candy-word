@@ -273,3 +273,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
  .col .btn{margin-top:10px}.btn{padding:11px 22px;font-size:18px}
  .play{padding:13px 0;font-size:21px}
 }
+
+/* Elde tutulan eşya: yüz görselinin üstüne binen katman */
+.salih .hold{position:absolute;left:0;top:0;filter:none}
+#dlg .who .hold{position:absolute;left:0;top:0}
+.hold:not([src]),.hold[src=""]{display:none!important}
+.speech.pop{animation:up2 .3s ease-out}
+/* Sır Defteri */
+.sir{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.sir button{padding:8px 4px 9px;border-radius:12px;border:1px solid rgba(201,162,75,.45);background:rgba(10,18,36,.55);color:inherit;font-size:11.5px;line-height:1.25;min-height:112px}
+.sir button img{display:block;width:62px;height:62px;margin:0 auto 5px;object-fit:contain}
+.sir button.no{opacity:.5}.sir button.no b{display:block;font:400 34px/62px var(--serif);color:var(--goldl);margin-bottom:5px}
+.lale7{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.lale7 img{width:30px;height:30px;object-fit:contain}.lale7 img.no{filter:grayscale(1) brightness(.4)}
+.sirbig{width:150px;height:150px;object-fit:contain;margin:4px auto 6px;display:block}

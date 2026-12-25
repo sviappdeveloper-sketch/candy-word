@@ -36,3 +36,5 @@ for w in P:
         if os.path.exists(q):k=Image.open(q).resize((300,375));t.paste(k,(0,0),k)
         L.append(np.array(t)[:,:,::-1])
     L+=[L[0]*0]*(28-len(L));cv2.imwrite(D+f'k_{w}.png',np.vstack([np.hstack(L[i:i+7]) for i in range(0,28,7)]))
+for w,(cx,cy,r) in dict(salih=(505,235,235),muaz=(515,240,240)).items():
+    k=Image.open(D+f'son/{w}_idle.png');q=.8;k.crop([int(v*q) for v in(cx-r,cy-r,cx+r,cy+r)]).resize((300,300),Image.LANCZOS).save(OUT+w+'_head.webp',quality=90,method=6)

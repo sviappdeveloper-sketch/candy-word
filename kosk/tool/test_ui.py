@@ -71,6 +71,16 @@ def main():
           return { bad, miss, n: D.moods.length, tm: D.taskMoods.length === D.tasks.length && D.taskMoods.every(m => D.moods.indexOf(m) >= 0), s: used('S'), m: used('M') }; }""")
         check('her replikte geçerli yüz var, görseller tam', not yuz['bad'] and not yuz['miss'] and yuz['tm'] and yuz['n'] >= 24, yuz)
         check('iki karakter de en az 20 yüz kullanıyor', yuz['s'] >= 20 and yuz['m'] >= 20, yuz)
+        gizem = pg.evaluate("""async () => {
+          const bad = [], miss = new Set(), all = [].concat(...Object.values(STORY.finds).map(f => f.lines), ...STORY.talks);
+          all.forEach(l => { const m = /^[SM]:([a-z]+)\\|(.+)$/.exec(l); if (!m || DIALOGS.moods.indexOf(m[1]) < 0 || m[2].length > 90) bad.push(l); });
+          const L = [...STORY.hold.salih.map(x => 'salih_e_' + x), ...STORY.hold.muaz.map(x => 'muaz_e_' + x), ...STORY.hold.salih.concat(STORY.hold.muaz).map(x => 's_' + x)];
+          for (const n of L) await new Promise(r => { const i = new Image(); i.onload = r; i.onerror = () => { miss.add(n); r(); }; i.src = 'img/' + n + '.webp'; });
+          const arts = STORY.hold.salih.concat(STORY.hold.muaz);
+          return { bad, miss: [...miss], finds: Object.keys(STORY.finds).length, talks: STORY.talks.length, artOk: Object.values(STORY.finds).every(f => arts.indexOf(f.art) >= 0) }; }""")
+        check('gizem: replikler, buluntular ve el görselleri tam', not gizem['bad'] and not gizem['miss'] and gizem['artOk'] and gizem['finds'] >= 30 and gizem['talks'] == 42, gizem)
+        sinir = pg.evaluate("""() => { const r = []; for (let k = 0; k < 5; k++) { Dialog.reset(); document.querySelector('.salih').click(); r.push(Dialog.active); } Dialog.reset(); return { r, balon: document.getElementById('speech').textContent }; }""")
+        check('sohbet iki muhabbetten sonra durur', sinir['r'] == [True, True, False, False, False] and len(sinir['balon']) > 20, sinir)
         pg.evaluate("Dialog.reset(); Dialog.play('intro', null, {clear: true})")
         pg.click('#dlgSkip')
 
