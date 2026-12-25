@@ -50,7 +50,7 @@ with sync_playwright() as p:
             click(pg, 'Kabul ediyorum')
             pg.fill('.so-input', name); click(pg, 'Devam')
             ts.check('gerçek profil ' + name, sees(pg, 'Meydan')); pages.append(pg)
-            pg.evaluate('Social.visit()'); ts.check('günlük giriş kaydı ' + name, pg.evaluate('T.u.save.social.club.vDay > 20000'))
+            # Social.visit() burada çağrılmaz: gerçek günlük sayacı (daily) kirletir
         a, b = pages
         click(a, 'Kur'); a.fill('.so-input >> nth=0', 'Deneme Bölüğü'); click(a, 'Herkese açık'); click(a, 'Bölüğü kur')
         a.locator('.so-compose').wait_for(timeout=15000)
