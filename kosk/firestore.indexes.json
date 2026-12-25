@@ -1,7 +1,1 @@
-{
-  "indexes": [
-    { "collectionGroup": "profiles", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "week", "order": "ASCENDING" }, { "fieldPath": "wins", "order": "DESCENDING" }] },
-    { "collectionGroup": "clubs", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "week", "order": "ASCENDING" }, { "fieldPath": "score", "order": "DESCENDING" }] }
-  ],
-  "fieldOverrides": []
-}
+{ "indexes": [], "fieldOverrides": [] }

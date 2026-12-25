@@ -1,0 +1,19 @@
+name: İstanbul Boğazı kural testi
+on:
+  push:
+    paths: ['kosk/firestore.rules', 'kosk/tool/test_rules.js', '.github/workflows/kosk-kurallar.yml']
+permissions:
+  contents: read
+jobs:
+  kurallar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i --no-save --no-audit --no-fund firebase-tools @firebase/rules-unit-testing firebase
+        working-directory: kosk
+      - run: npx firebase emulators:exec --only firestore --project demo-kisla "node tool/test_rules.js"
+        working-directory: kosk

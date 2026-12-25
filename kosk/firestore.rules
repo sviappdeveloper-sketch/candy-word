@@ -1,5 +1,5 @@
 rules_version = '2';
-// Boğaz Kışlası - Bölük (klan) güvenlik kuralları. Yalnızca bu oyunun KENDİ Firebase projesine yayınlanır.
+// İstanbul Boğazı - Bölük (klan) güvenlik kuralları. Yalnızca bu oyunun KENDİ Firebase projesine yayınlanır.
 // Puanları istemci bildirir: kurallar miktarı ve hızı sınırlar, oyunun gerçekten oynandığını doğrulayamaz.
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -9,6 +9,31 @@ service cloud.firestore {
     function zero() { return timestamp.value(0); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    // Sunucu süzgeci: bağlantı, e-posta, telefon ve ağır küfür istemci değiştirilse bile yazılamaz.
+    function textOk(t) {
+      return !t.lower().matches('.*(https?:|www[.]|\\S\\s*@\\s*\\S|g ?mail|hotmail).*')
+        && !t.matches('.*[0-9]([ ().,_*+/-]{0,3}[0-9]){6,}.*')
+        && !t.lower().matches('(.*[^a-zçğıöşü])?(siktir|sikeyim|sikiş|orospu|amına koy|amk|yarrak|piç|ibne|puşt|kahpe|fuck).*');
+    }
+    // Üç şikâyet alan mesaj istemcilerde gizlenir; herkes bir kez işaretler.
+    function flag() {
+      let old = resource.data.get('flags', []);
+      return changed().hasOnly(['flags']) && resource.data.uid != me() && !(me() in old) && old.size() < 5
+        && request.resource.data.flags == old.concat([me()]);
+    }
+    function msgBase(mid) {
+      let d = request.resource.data;
+      let p = getAfter(profileP(me())).data;
+      return d.uid == me() && d.name == p.name && d.emblem == p.emblem && d.at == request.time
+        // tek işlemde tek mesaj: kimlik profildeki son mesaj kimliğiyle aynı olmalı
+        && p.lastMsgId == mid && p.lastMsgAt == request.time;
+    }
+    function textMsg() {
+      let d = request.resource.data;
+      return d.type == 'text' && d.keys().hasOnly(['uid', 'name', 'emblem', 'type', 'text', 'at'])
+        && str(d.text, 1, 200) && d.text.matches('[^\\n\\r]*') && textOk(d.text)
+        && getAfter(profileP(me())).data.get('mutedUntil', zero()) < request.time;
+    }
     function emblemOk(v) { return v is int && v >= 0 && v <= 11; }
 
     function profileP(u) { return /databases/$(db)/documents/profiles/$(u); }
@@ -23,8 +48,10 @@ service cloud.firestore {
     match /profiles/{uid} {
       function mine() { return signed() && uid == me(); }
       function shape(d) {
-        return d.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total', 'lastWinAt', 'lastMsgAt', 'lastMsgId', 'lastReqAt', 'lastReportAt', 'lastReportId'])
-          && d.keys().hasAll(['name', 'emblem', 'clubId', 'week', 'wins', 'total'])
+        return d.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total', 'lastWinAt', 'lastMsgAt', 'lastMsgId', 'lastReqAt', 'lastReportAt', 'lastReportId',
+            'rank', 'code', 'seenAt', 'strikes', 'strikeAt', 'mutedUntil', 'lastFrAt', 'lastFrId'])
+          && d.keys().hasAll(['name', 'emblem', 'clubId', 'week', 'wins', 'total', 'rank', 'code'])
+          && d.rank == d.week * 100000 + d.wins && d.wins < 100000 && d.code is string && d.code.matches('[A-Z0-9]{6}') && textOk(d.name)
           && str(d.name, 2, 16) && d.name.matches('[^\\n\\r]*') && emblemOk(d.emblem)
           && str(d.clubId, 0, 40) && d.week is int && d.wins is int && d.total is int;
       }
@@ -37,7 +64,7 @@ service cloud.firestore {
       // Galibiyet: yazım başına 1..5, galibiyet başına en az 20 sn, toplam ve haftalık birlikte artar.
       function winChange() {
         let n = request.resource.data.total - resource.data.total;
-        return !changed().hasAny(['week', 'wins', 'total', 'lastWinAt'])
+        return !changed().hasAny(['week', 'wins', 'total', 'rank', 'lastWinAt'])
           || (n >= 1 && n <= 5
               && request.resource.data.week == weekNow()
               && request.resource.data.wins == (resource.data.week == weekNow() ? resource.data.wins + n : n)
@@ -61,13 +88,29 @@ service cloud.firestore {
               && str(request.resource.data.lastReportId, 1, 40)
               && resource.data.get('lastReportAt', zero()) + duration.value(10, 's') < request.time);
       }
+      function seenStamp() { return !changed().hasAny(['seenAt']) || request.resource.data.seenAt == request.time; }
+      function friendStamp() {
+        return !changed().hasAny(['lastFrAt', 'lastFrId'])
+          || (request.resource.data.lastFrAt == request.time && str(request.resource.data.lastFrId, 1, 300)
+              && resource.data.get('lastFrAt', zero()) + duration.value(10, 's') < request.time);
+      }
+      // İhlal: sayaç yalnızca artar (30 gün temizse 1'den başlar), yazma yasağı kısaltılamaz.
+      function strikeStamp() {
+        let d = request.resource.data;
+        return !changed().hasAny(['strikes', 'strikeAt', 'mutedUntil'])
+          || (d.strikes is int && d.strikeAt == request.time && d.mutedUntil is timestamp
+              && (d.strikes == resource.data.get('strikes', 0) + 1
+                  || (d.strikes == 1 && resource.data.get('strikeAt', zero()) + duration.value(30, 'd') < request.time))
+              && d.mutedUntil >= resource.data.get('mutedUntil', zero()) && d.mutedUntil < request.time + duration.value(8, 'd'));
+      }
       allow get: if signed();
       allow list: if signed() && request.query.limit <= 30;
       allow create: if mine() && shape(request.resource.data)
-        && request.resource.data.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total'])
-        && request.resource.data.clubId == '' && request.resource.data.wins == 0 && request.resource.data.total == 0;
+        && request.resource.data.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total', 'rank', 'code'])
+        && request.resource.data.clubId == '' && request.resource.data.week == weekNow() && request.resource.data.wins == 0 && request.resource.data.total == 0;
       allow update: if mine() && shape(request.resource.data)
-        && clubChange() && winChange() && msgStamp() && reqStamp() && reportStamp();
+        && request.resource.data.code == resource.data.code
+        && clubChange() && winChange() && msgStamp() && reqStamp() && reportStamp() && seenStamp() && friendStamp() && strikeStamp();
       allow delete: if mine() && (resource.data.clubId == '' || !existsAfter(memberP(resource.data.clubId, uid)));
     }
 
@@ -77,10 +120,11 @@ service cloud.firestore {
       allow list: if signed() && request.query.limit <= 30;
 
       allow create: if signed()
-        && request.resource.data.keys().hasOnly(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'lastKick', 'createdAt'])
-        && request.resource.data.keys().hasAll(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'lastKick', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'rank', 'prank', 'xp', 'lastKick', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'rank', 'prank', 'xp', 'lastKick', 'createdAt'])
         && str(request.resource.data.name, 3, 20) && request.resource.data.name.matches('[^\\n\\r]*')
-        && str(request.resource.data.desc, 0, 80)
+        && str(request.resource.data.desc, 0, 80) && textOk(request.resource.data.name) && textOk(request.resource.data.desc)
+        && request.resource.data.rank == weekNow() * 100000 && request.resource.data.prank == 0 && request.resource.data.xp == 0
         && emblemOk(request.resource.data.emblem) && request.resource.data.open is bool
         && request.resource.data.ownerId == me() && request.resource.data.count == 1
         && request.resource.data.week == weekNow() && request.resource.data.score == 0
@@ -109,7 +153,10 @@ service cloud.firestore {
       // Haftalık puan: yalnızca aynı işlemde kendi galibiyetini yazan üye, aynı miktarda.
       function scoreAdd() {
         let n = getAfter(profileP(me())).data.total - get(profileP(me())).data.total;
-        return changed().hasOnly(['week', 'score']) && isMember(cid)
+        return changed().hasOnly(['week', 'score', 'xp', 'rank', 'prank']) && isMember(cid)
+          && request.resource.data.xp == resource.data.xp + n && request.resource.data.score < 100000
+          && request.resource.data.rank == request.resource.data.week * 100000 + request.resource.data.score
+          && request.resource.data.prank == (resource.data.week == weekNow() ? resource.data.prank : resource.data.rank)
           && n >= 1 && n <= 5 && getAfter(memberP(cid, me())).data.lastWinAt == request.time
           && request.resource.data.week == weekNow()
           && request.resource.data.score == (resource.data.week == weekNow() ? resource.data.score + n : n);
@@ -213,20 +260,6 @@ service cloud.firestore {
 
       // ---------------- Sohbet ----------------
       match /msgs/{mid} {
-        function base() {
-          let d = request.resource.data;
-          let p = getAfter(profileP(me())).data;
-          return isMember(cid) && d.uid == me()
-            && d.name == p.name && d.emblem == p.emblem && d.at == request.time
-            // tek işlemde tek mesaj: kimlik profildeki son mesaj kimliğiyle aynı olmalı
-            && p.lastMsgId == mid && p.lastMsgAt == request.time;
-        }
-        function textMsg() {
-          let d = request.resource.data;
-          return d.type == 'text' && d.keys().hasOnly(['uid', 'name', 'emblem', 'type', 'text', 'at'])
-            && str(d.text, 1, 200) && d.text.matches('[^\\n\\r]*')
-            && !d.text.lower().matches('.*(https?:|www[.]).*');
-        }
         function lifeMsg() {
           let d = request.resource.data;
           return d.type == 'life' && d.keys().hasOnly(['uid', 'name', 'emblem', 'type', 'text', 'at', 'donors', 'got'])
@@ -250,11 +283,52 @@ service cloud.firestore {
         }
         allow get: if isMember(cid);
         allow list: if isMember(cid) && (request.query.limit <= 50 || resource.data.uid == me());
-        allow create: if signed() && base() && (textMsg() || lifeMsg() || giftMsg());
-        allow update: if isMember(cid) && (donate() || collect());
+        allow create: if isMember(cid) && msgBase(mid) && (textMsg() || lifeMsg() || giftMsg());
+        allow update: if isMember(cid) && (donate() || collect() || flag());
         allow delete: if isMember(cid) && (resource.data.uid == me() || role(cid) == 'owner'
           || (role(cid) == 'elder' && (!exists(memberP(cid, resource.data.uid)) || get(memberP(cid, resource.data.uid)).data.role != 'owner')));
       }
+    }
+
+    // ---------------- Meydan: herkese açık sohbet; 3 günden eski mesajı herkes silebilir ----------------
+    match /square/{mid} {
+      allow get: if signed();
+      allow list: if signed() && (request.query.limit <= 50 || resource.data.uid == me());
+      allow create: if signed() && msgBase(mid) && textMsg();
+      allow update: if signed() && flag();
+      allow delete: if signed() && (resource.data.uid == me() || resource.data.at + duration.value(3, 'd') < request.time);
+    }
+
+    // ---------------- Dostluk: {küçükKimlik_büyükKimlik} ----------------
+    match /friends/{fid} {
+      function today() { return request.time.toMillis() / 86400000; }
+      function accept() {
+        return resource.data.to == me() && changed().hasOnly(['ok']) && request.resource.data.ok == true;
+      }
+      function giveLife() {
+        return resource.data.ok == true && changed().hasOnly(['sent'])
+          && request.resource.data.sent.diff(resource.data.sent).affectedKeys().hasOnly([me()])
+          && request.resource.data.sent[me()] == today();
+      }
+      function takeLife() {
+        let o = resource.data.users[0] == me() ? resource.data.users[1] : resource.data.users[0];
+        return resource.data.ok == true && changed().hasOnly(['took'])
+          && request.resource.data.took.diff(resource.data.took).affectedKeys().hasOnly([me()])
+          && request.resource.data.took[me()] == resource.data.sent[o];
+      }
+      allow get, list: if signed() && me() in resource.data.users;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['users', 'from', 'to', 'ok', 'at', 'sent', 'took'])
+        && request.resource.data.keys().hasAll(['users', 'from', 'to', 'ok', 'at', 'sent', 'took'])
+        && request.resource.data.from == me() && request.resource.data.to is string && request.resource.data.to != me()
+        && request.resource.data.users == (me() < request.resource.data.to ? [me(), request.resource.data.to] : [request.resource.data.to, me()])
+        && fid == request.resource.data.users[0] + '_' + request.resource.data.users[1]
+        && request.resource.data.ok == false && request.resource.data.at == request.time
+        && request.resource.data.sent.size() == 0 && request.resource.data.took.size() == 0
+        && exists(profileP(request.resource.data.to))
+        && getAfter(profileP(me())).data.lastFrId == fid && getAfter(profileP(me())).data.lastFrAt == request.time;
+      allow update: if signed() && me() in resource.data.users && (accept() || giveLife() || takeLife());
+      allow delete: if signed() && me() in resource.data.users;
     }
 
     // ---------------- Şikâyetler: yalnızca yazılır, geliştirici konsoldan okur ----------------
