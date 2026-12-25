@@ -137,7 +137,10 @@ function loseLife() { tickLives(); if (S.lives > 0) S.lives--; if (!S.lifeAt) S.
 /* ---------------- Yardımcılar ---------------- */
 var screen = 'home', modalBack = null, cine = false, lastBack = 0, toastT = 0;
 function art(n) { return '<img src="' + Art.url(n) + '" alt="">'; }
-function bust(f) { return '<div class="bust">' + art('salih_' + f) + '</div>'; }
+/* Aynı ruh hali için birkaç yüz: her seferinde başka biri */
+var FACES = { idle: ['idle', 'smile', 'aside'], happy: ['happy', 'grin', 'laugh', 'proud', 'wink'], worry: ['worry', 'think', 'doubt', 'scared'], lost: ['sad', 'worry', 'relief', 'think'] }, faceAt = {};
+function face(f) { var a = FACES[f] || [f]; faceAt[f] = faceAt[f] === undefined ? Math.floor(Math.random() * a.length) : (faceAt[f] + 1) % a.length; return a[faceAt[f]]; }
+function bust(f) { return '<div class="bust"><img src="img/salih_' + face(f) + '.webp" alt=""></div>'; }
 function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 function on(node, f) { if (node) node.addEventListener('click', function (e) { Sfx.play('tick'); f(e); }); }
 function toast(t) { var n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.remove('on'); }, 1800); }
@@ -223,7 +226,8 @@ function renderHome() {
   });
   var rs = roomState();
   $('speech').textContent = canTask ? 'Yıldızınız hazır. Onarıma başlayalım mı?' : LINES[Math.min(TASKS.length, S.tasks)];
-  $('homeSalih').src = Art.url(canTask || S.tasks >= TASKS.length ? 'salih_happy' : 'salih_idle');
+  var ready = canTask || S.tasks >= TASKS.length, hf = 'salih_' + (ready ? ['happy', 'grin', 'proud'] : ['idle', 'smile', 'dream', 'explain'])[(S.tasks + S.level) % (ready ? 3 : 4)];
+  Art.load(hf, function () { $('homeSalih').src = Art.url(hf); });
   $('roomChip').innerHTML = ROOMS[rs.r].name + ' <b>' + rs.done + '/' + rs.total + '</b><i>&#8250;</i>';
   Sfx.theme(Math.floor((Math.min(S.level, levelCount()) - 1) / 10));
   $('playBtn').textContent = allDone() ? 'Usta Turu · ' + (S.usta + 1) : 'Oyna · Bölüm ' + S.level;
@@ -270,7 +274,7 @@ function restore(i) {
     setTimeout(function () {
       beam.style.opacity = 0;
       var end = function () { cine = false; $('home').classList.remove('cine'); bg.removeAttribute('data-room'); renderHome(); };
-      Dialog.play(['M+|' + (DIALOGS.tasks[i] || 'Güzel oldu komutanım.'), 'S+|' + t.say], function () {
+      Dialog.play(['M:' + (DIALOGS.taskMoods[i] || 'happy') + '|' + (DIALOGS.tasks[i] || 'Güzel oldu komutanım.'), 'S:' + ['happy', 'proud', 'smile', 'explain', 'laugh', 'relief', 'talk', 'dream'][i % 8] + '|' + t.say], function () {
         if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () { roomDone(t.room, end); }, { clear: true });
         else end();
       }, { clear: true });
@@ -494,10 +498,13 @@ function nextTip() {
 }
 function setMoves(n) { $('moves').textContent = n; $('moves').parentNode.classList.toggle('low', n <= 5); if (G) setFace(n <= 5 && !G.over ? 'worry' : G.face === 'worry' ? 'idle' : G.face || 'idle'); }
 function setFace(f) {
+  var img = $('face'), same = G && G.face === f && img.getAttribute('data-f') === f;
   if (G) G.face = f;
-  var img = $('face');
+  if (same) return;
+  img.setAttribute('data-f', f);
+  var name = 'salih_' + face(f);
   /* üç ruh hali de aynı kadrajdan: bel üstü görselin yüz kesiti */
-  img.src = Art.url('salih_' + f); img.style.cssText = 'width:180%;height:auto;max-width:none;margin-left:-40%;margin-top:0';
+  Art.load(name, function () { if (img.getAttribute('data-f') === f) img.src = Art.url(name); }); img.style.cssText = 'width:180%;height:auto;max-width:none;margin-left:-40%;margin-top:0';
 }
 function renderBoosters() {
   var b = $('boosters');
@@ -616,7 +623,7 @@ function fail(g) {
   loseLife(); Sfx.play('lose'); social('onLose', { level: g.n }); army('onLose', { level: g.n });
   S.lossRun = (S.lossRun || 0) + 1; save(); var cheer = S.lossRun % 2 === 0;
   var again = function () { goHome(); openPre(); };
-  var card = function () { modal('<h2>Bu sefer olmadı</h2>' + bust('worry') + '<p>Bir can gitti. Kalan can: ' + S.lives + '</p><div class="col"><button class="btn primary" data-a="again" id="againBtn">Tekrar Dene</button><button class="btn alt" data-a="home" id="homeBtn">Ana Ekran</button></div>', { back: goHome, a: { again: again, home: goHome } }); };
+  var card = function () { modal('<h2>Bu sefer olmadı</h2>' + bust('lost') + '<p>Bir can gitti. Kalan can: ' + S.lives + '</p><div class="col"><button class="btn primary" data-a="again" id="againBtn">Tekrar Dene</button><button class="btn alt" data-a="home" id="homeBtn">Ana Ekran</button></div>', { back: goHome, a: { again: again, home: goHome } }); };
   if (cheer) { closeModal(); Dialog.play(pick('lose'), card); } else card();
 }
 function askQuit() {
@@ -670,7 +677,7 @@ var WHO = { salih: 'Yüzbaşı Salih', muaz: 'Teğmen Muaz' };
 function parseLine(l) {
   if (typeof l !== 'string') return l;
   var i = l.indexOf('|'), tag = l.slice(0, i);
-  return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
+  return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === ':' ? tag.slice(2) : tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
 }
 function pick(group) { var a = DIALOGS[group]; return a[Math.floor(Math.random() * a.length)]; }
 /* play(kimlik | satırlar, bitince, {art, title, note, clear}) */
@@ -682,7 +689,8 @@ var Dialog = {
     if (!lines || !lines.length) { if (done) done(); return; }
     if (dlg) { Dialog.queue.push([what, done, opts]); return; }
     opts = opts || {};
-    dlg = { lines: lines.map(parseLine), i: 0, done: done, at: 0 };
+    dlg = { lines: lines.map(parseLine), i: 0, done: done, at: 0, face: { salih: 'idle', muaz: 'idle' } };
+    dlg.lines.forEach(function (l) { Art.load(l.who + '_' + (l.mood || 'idle')); });
     $('app').classList.add('talking');
     var box = $('dlg');
     box.className = 'on' + (opts.clear ? ' clear' : '');
@@ -693,9 +701,11 @@ var Dialog = {
   show: function () {
     var l = dlg.lines[dlg.i];
     ['salih', 'muaz'].forEach(function (w) {
-      var img = $('dlg_' + w), talking = l.who === w, mood = talking ? l.mood || 'idle' : 'idle', name = w + '_' + mood;
+      var img = $('dlg_' + w), talking = l.who === w, me = dlg, name;
+      if (talking) dlg.face[w] = l.mood || 'idle'; /* dinleyen son yüzünü korur */
+      name = w + '_' + dlg.face[w];
       img.parentNode.classList.toggle('talk', talking);
-      Art.load(name, function () { img.src = Art.url(name); });
+      Art.load(name, function () { if (dlg === me && dlg.lines[dlg.i] === l) img.src = Art.url(name); });
     });
     var p = $('dlgText'); p.textContent = l.text; $('dlgName').textContent = WHO[l.who];
     $('dlgPanel').className = 'panel by-' + l.who; /* 'salih' sınıfı ana ekran figürünündür, konuşurken gizlenir */ void p.offsetWidth; p.className = 'go';

@@ -10,6 +10,7 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Kışla ve çevresi onarılır (10 yer, 41 görev); silah ve teçhizat hazırlanıp orduya gönderilir. Kan, düşman, gerçek birlik/ülke adı yok.
 - 2026-12-25: Salih ve Muaz görselleri yenilendi (kurgusal yetişkinler, metinden üretildi; Canva "Portrait Poster 18x24 in", DAHeuPXMfag). `art/characters.py` çizimleri artık kullanılmıyor; arka plan kesme `art/portre_kes.py`. `muaz_worry`, `muaz_idle` yüzünden türetildi.
 - Dikkat: `.salih` sınıfı ana ekran figürünündür ve konuşma sırasında gizlenir; konuşma kutusu `by-salih` / `by-muaz` kullanır.
+- 2026-12-25: Her karakterin 27 yüzü var (`img/{salih,muaz}_<ad>.webp`; adlar `dialogs.js` MOODS). Satır biçimi artık `S:laugh|metin`. Yeni yüzler `art/yuz_ifadeleri/` ile, LivePortrait ONNX modeliyle (facefusion-assets GitHub sürümü models-3.0.0, işlemcide çalışır, ücretsiz) sakin portreden üretilir: `ifade.py` ayarlar, `uret.py` üretim, `birlestir.py` gövdeye birleştirme. Modelde `source`/`target` adları ters: `source` = yeni ifade. Oyun içi yuvarlak resim ve sonuç pencereleri `ui.js` FACES ile yüzleri sırayla değiştirir.
 ## Bekleyen
 - Bölük için ayrı Firebase projesi: Anonim giriş + Firestore, `firestore.rules` ve indeksler yayınlanacak, `fb/config.js` doldurulacak. Başka uygulamanın projesi kullanılmaz.
 - `docs/gizlilik.md` taslağı yayınlanacak; mağaza imzası oluşturulacak.

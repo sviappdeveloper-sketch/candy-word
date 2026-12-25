@@ -62,6 +62,15 @@ def main():
         for who in ('salih', 'muaz'):
             pg.evaluate("w => { UI.save; Dialog.reset(); Dialog.play([{who: w, mood: 'idle', text: 'Deneme'}], null, {clear: true}); }", who)
             check(who + ' konuşurken yazı kutusu görünür', pg.is_visible('#dlgPanel') and pg.is_visible('#dlgText') and pg.is_visible('#dlgName'))
+        yuz = pg.evaluate("""async () => {
+          const D = DIALOGS, L = [].concat(D.intro, ...Object.values(D.elements), ...D.places, ...D.bossPre, ...D.bossPost, ...D.lose, ...D.chat);
+          const bad = L.filter(l => !/^[SM]:[a-z]+\\|/.test(l) || D.moods.indexOf(l.slice(2, l.indexOf('|'))) < 0);
+          const used = w => new Set(L.filter(l => l[0] === w).map(l => l.slice(2, l.indexOf('|')))).size;
+          const miss = [];
+          for (const w of ['salih', 'muaz']) for (const m of D.moods) await new Promise(r => { const i = new Image(); i.onload = r; i.onerror = () => { miss.push(w + '_' + m); r(); }; i.src = 'img/' + w + '_' + m + '.webp'; });
+          return { bad, miss, n: D.moods.length, tm: D.taskMoods.length === D.tasks.length && D.taskMoods.every(m => D.moods.indexOf(m) >= 0), s: used('S'), m: used('M') }; }""")
+        check('her replikte geçerli yüz var, görseller tam', not yuz['bad'] and not yuz['miss'] and yuz['tm'] and yuz['n'] >= 24, yuz)
+        check('iki karakter de en az 20 yüz kullanıyor', yuz['s'] >= 20 and yuz['m'] >= 20, yuz)
         pg.evaluate("Dialog.reset(); Dialog.play('intro', null, {clear: true})")
         pg.click('#dlgSkip')
 

@@ -111,19 +111,19 @@ function make(i) {
    Teğmen Muaz sevkiyatı getirir, Yüzbaşı Salih onaylar. Dialog.play varsa o gösterir, yoksa düz metin. */
 var SAY = {
   order: [
-    ['Komutanım, yeni sevkiyat emri geldi: {ad}.', 'Güzel. Listeyi kontrol et Muaz, sonra ocağı yakalım.'],
-    ['{ad} için emir var komutanım. Körüğü ben çekerim!', 'Çek ama bu sefer kaşlarını da yakma Muaz. Onaylandı.'],
-    ['Komutanım, sırada {ad} var. Malzemeyi saydım, iki kere.', 'İki kere saydıysan üçüncüye ben bakarım. Başlayalım.'],
-    ['{ad} bizi bekliyor komutanım. Çay da demlendi.', 'Sevkiyat onaylandı Muaz. Çayı... biraz açık koy.']],
+    ['Komutanım, yeni sevkiyat emri geldi: {ad}.', 'Güzel. Listeyi kontrol et Muaz, sonra ocağı yakalım.', 'talk', 'smile'],
+    ['{ad} için emir var komutanım. Körüğü ben çekerim!', 'Çek ama bu sefer kaşlarını da yakma Muaz. Onaylandı.', 'grin', 'doubt'],
+    ['Komutanım, sırada {ad} var. Malzemeyi saydım, iki kere.', 'İki kere saydıysan üçüncüye ben bakarım. Başlayalım.', 'proud', 'smirk'],
+    ['{ad} bizi bekliyor komutanım. Çay da demlendi.', 'Sevkiyat onaylandı Muaz. Çayı... biraz açık koy.', 'wink', 'cringe']],
   delivered: [
-    ['Araba yola çıktı komutanım! Tek bir sandık bile düşmedi.', 'Aferin Muaz. Sizin de elinize sağlık, iyi iş çıkardık.'],
-    ['Teslim edildi komutanım. Arabacı selam söyledi.', 'Aleykümü sonra, sıradaki liste önce. Şaka Muaz, sağ olsun.'],
-    ['Komutanım, atölyede iğne ipliğine kadar yerli yerinde.', 'Gördüm. Siz de görün: bu kışla yeniden çalışıyor.']],
-  rank: ['Komutanım, müjde! Yeni rütbeniz {ad}. Tebrik ederim!', 'Hak ettiniz. Tebrikler {ad}. Muaz, bugün çaylar senden.']
+    ['Araba yola çıktı komutanım! Tek bir sandık bile düşmedi.', 'Aferin Muaz. Sizin de elinize sağlık, iyi iş çıkardık.', 'laugh', 'proud'],
+    ['Teslim edildi komutanım. Arabacı selam söyledi.', 'Aleykümü sonra, sıradaki liste önce. Şaka Muaz, sağ olsun.', 'happy', 'wink'],
+    ['Komutanım, atölyede iğne ipliğine kadar yerli yerinde.', 'Gördüm. Siz de görün: bu kışla yeniden çalışıyor.', 'proud', 'happy']],
+  rank: ['Komutanım, müjde! Yeni rütbeniz {ad}. Tebrik ederim!', 'Hak ettiniz. Tebrikler {ad}. Muaz, bugün çaylar senden.', 'laugh', 'proud']
 };
 SAY.delivered[1][1] = 'Sağ olsun. Sıradaki listeye geçmeden bir soluklan Muaz.';
 function lines(pair, name, mood) {
-  return [{ who: 'muaz', mood: mood || 'happy', text: pair[0].replace('{ad}', name) }, { who: 'salih', mood: mood === 'idle' ? 'idle' : 'happy', text: pair[1].replace('{ad}', name) }];
+  return [{ who: 'muaz', mood: pair[2] || mood || 'happy', text: pair[0].replace('{ad}', name) }, { who: 'salih', mood: pair[3] || (mood === 'idle' ? 'idle' : 'happy'), text: pair[1].replace('{ad}', name) }];
 }
 function hasDialog() { return !!(root.Dialog && typeof root.Dialog.play === 'function'); }
 function talk(list) { try { root.Dialog.play(list, function () {}); return true; } catch (e) { if (root.console) console.error(e); return false; } }

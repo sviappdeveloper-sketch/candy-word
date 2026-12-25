@@ -262,7 +262,7 @@ def main():
         check('44px (atölye)', not small_targets(), small_targets())
         J('Social.back()')
         long = J('''(() => { var out = []; window.Dialog = {play: function (l) { out = out.concat(l); }}; for (var d = 1; d < 30; d++) { T.u.save.army.done = d; T.u.save.army.told = 0; Army.homeButton().open(); Social.back(); } delete window.Dialog; T.u.save.army.done = 1;
-          return {n: out.length, bad: out.filter(x => x.text.length > 90 || !/^(salih|muaz)$/.test(x.who) || !/^(idle|happy|worry)$/.test(x.mood) || x.text.includes('{')).map(x => x.text)}; })()''')
+          return {n: out.length, bad: out.filter(x => x.text.length > 90 || !/^(salih|muaz)$/.test(x.who) || DIALOGS.moods.indexOf(x.mood) < 0 || x.text.includes('{')).map(x => x.text)}; })()''')
         check('konuşma satırları biçimi ve uzunluğu', long['n'] >= 58 and not long['bad'], long)
         r = J('''(() => { var D = Army._data; return {orders: D.ORDERS.length, items: Object.keys(D.ITEMS).length,
           bad: D.ORDERS.filter(o => o[1].split(' ').some(k => !D.ITEMS[k]) || o[1].split(' ').length < 3 || o[1].split(' ').length > 4).length,
