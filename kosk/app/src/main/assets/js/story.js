@@ -167,8 +167,8 @@ root.STORY = {
   /* buluntu eşyaları: img/s_<ad>.webp */
   arts: 'durbun ferman tokmak mum sise sancak cicek mektup defter kutu fener pusula anahtar lale simit gemi cark kumsaati foto foto2 can cay'.split(' '),
   /* sohbet hakkı bitince konuşma balonu; {is} = sıradaki onarım */
-  wait: ['Şimdilik bu kadar. Sırada “{is}” var; bakalım altından ne çıkacak.', 'Muaz delilleri sayıyor, sonra devam ederiz. Önce: “{is}”.', 'Bir iz daha lazım. “{is}” bitince konuşalım.', 'Duvarların da kulağı var. Gerisini “{is}” işinden sonra anlatırım.'],
-  waitEnd: ['Dosya açık, yedinci lale kayıp. Bir bölüm daha kazanın, Muaz yeni bir şey anlatsın.']
+  wait: ['Şimdilik bu kadar. Sırada “{is}” var; bakalım altından ne çıkacak.', 'Muaz delilleri sayıyor, sonra devam ederiz. Önce: “{is}”.', 'Bir iz daha lazım. “{is}” bitince konuşalım.', 'Duvarların da kulağı var. Gerisini “{is}” işinden sonra anlatırım.', 'Muaz’ın yeni latifesi varmış. “{is}” bitmeden söyletmem.', 'Çay demleniyor. O koyulaşırken “{is}” biter mi dersiniz?', 'Aynı şeyi iki kere söyletmeyin bana: “{is}” bekliyor.', 'Kedi bile işinin başında. Bizde de sıra “{is}”.', 'Muaz merdivende, hikâyesi uzun. Siz “{is}” işine bakın.', '“{is}” bitsin, bu akşam piyanoyu ben çalacağım.'],
+  waitEnd: ['Dosya açık, yedinci lale kayıp. Bir bölüm daha kazanın, Muaz yeni bir şey anlatsın.', 'Muaz hikâye arıyor, eskileri kedi bile ezberledi. Bir bölüm kazanın.', 'Kışla parlıyor, çay koyu, dosya açık. Sıra yeni bir bölümde.', 'Muaz’a söz verdim: siz kazanınca o anlatacak.']
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.STORY;
 })(typeof window !== 'undefined' ? window : globalThis);

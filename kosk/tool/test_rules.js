@@ -147,6 +147,7 @@ const week = () => Math.floor((Math.floor(Date.now() / 86400000) + 3) / 7);
     for (const k of ['stats', 'daily', 'reports', 'profiles', 'clubs', 'clubs/k/members', 'clubs/k/msgs', 'square']) await no(t + ' ' + k, u.collection(k).get());
   }
   for (const k of ['stats', 'daily', 'reports', 'profiles', 'clubs', 'clubs/k/members', 'clubs/k/msgs', 'square']) await ok('yönetici ' + k, A1.collection(k).get());
+  await no('yönetici dostlukları göremez', A1.collection('friends').get());
   await no('yönetici yazamaz', A1.doc('profiles/b').update({ name: 'Yeni' }));
   await no('yönetici silemez', A1.doc('reports/r1').delete());
   await ok('kendi kaydını siler', c.doc('stats/c').delete());

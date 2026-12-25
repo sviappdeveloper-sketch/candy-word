@@ -5,6 +5,37 @@ service cloud.firestore {
   match /databases/{db}/documents {
     // Yönetici paneli (sviapp.com/istanbul-bogazi/panel): e-posta bağlantısıyla doğrulanmış tek adres, yalnızca okur
     function admin() { return request.auth != null && request.auth.token.get('email', '') == 'iletisim@sviapp.com' && request.auth.token.get('email_verified', false) == true; }
+    match /{c}/{d} { allow read: if c in ['stats', 'daily', 'reports', 'profiles', 'clubs', 'square'] && admin(); }
+    match /clubs/{c}/{s}/{d} { allow read: if s in ['members', 'msgs'] && admin(); }
+
+    // ---------------- Günlük giriş kaydı (isimsiz) ----------------
+    function trDay() { return (request.time.toMillis() + 10800000) / 86400000; }
+    function statsP(u) { return /databases/$(db)/documents/stats/$(u); }
+    match /stats/{uid} {
+      function shape(d) {
+        return d.keys().hasOnly(['first', 'last', 'day', 'n', 'days', 'level']) && d.keys().hasAll(['first', 'last', 'day', 'n', 'days', 'level'])
+          && d.last == request.time && d.day == trDay() && d.days is list && d.days.size() <= 30 && trDay() in d.days
+          && d.level is int && d.level >= 0 && d.level < 100000;
+      }
+      function counted() { return getAfter(/databases/$(db)/documents/daily/$(string(trDay()))).data.day == trDay(); }
+      allow get: if signed() && uid == me();
+      allow create: if signed() && uid == me() && shape(request.resource.data)
+        && request.resource.data.first == request.time && request.resource.data.n == 1 && counted();
+      allow update: if signed() && uid == me() && shape(request.resource.data)
+        && request.resource.data.first == resource.data.first && request.resource.data.n == resource.data.n + 1 && resource.data.day < trDay() && counted();
+      allow delete: if signed() && uid == me();
+    }
+    match /daily/{day} {
+      function first() { return !exists(statsP(me())); }
+      function step(d, n, yeni) {
+        return d.keys().hasOnly(['day', 'n', 'yeni']) && day == string(trDay()) && d.day == trDay()
+          && d.n == n + 1 && d.yeni == yeni + (first() ? 1 : 0)
+          && getAfter(statsP(me())).data.day == trDay() && (first() || get(statsP(me())).data.day < trDay());
+      }
+      allow create: if signed() && step(request.resource.data, 0, 0);
+      allow update: if signed() && step(request.resource.data, resource.data.n, resource.data.yeni);
+    }
+
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
     function weekNow() { return (request.time.toMillis() / 86400000 + 3) / 7; }
@@ -106,7 +137,7 @@ service cloud.firestore {
               && d.mutedUntil >= resource.data.get('mutedUntil', zero()) && d.mutedUntil < request.time + duration.value(8, 'd'));
       }
       allow get: if signed();
-      allow list: if signed() && request.query.limit <= 30 || admin();
+      allow list: if signed() && request.query.limit <= 30;
       allow create: if mine() && shape(request.resource.data)
         && request.resource.data.keys().hasOnly(['name', 'emblem', 'clubId', 'week', 'wins', 'total', 'rank', 'code'])
         && request.resource.data.clubId == '' && request.resource.data.week == weekNow() && request.resource.data.wins == 0 && request.resource.data.total == 0;
@@ -119,7 +150,7 @@ service cloud.firestore {
     // ---------------- Bölük ----------------
     match /clubs/{cid} {
       allow get: if signed();
-      allow list: if signed() && request.query.limit <= 30 || admin();
+      allow list: if signed() && request.query.limit <= 30;
 
       allow create: if signed()
         && request.resource.data.keys().hasOnly(['name', 'desc', 'emblem', 'open', 'ownerId', 'count', 'week', 'score', 'rank', 'prank', 'xp', 'lastKick', 'createdAt'])
@@ -233,7 +264,7 @@ service cloud.firestore {
             && getAfter(clubP(cid)).data.lastKick == uid
             && getAfter(clubP(cid)).data.count == get(clubP(cid)).data.count - 1;
         }
-        allow read: if signed() && (uid == me() || isMember(cid)) || admin();
+        allow read: if signed() && (uid == me() || isMember(cid));
         allow create: if signed() && fresh() && (founding() || joining());
         allow update: if signed() && (selfUpdate() || transferRole() || promote());
         allow delete: if signed() && (selfLeave() || kicked());
@@ -284,7 +315,7 @@ service cloud.firestore {
             && request.resource.data.got <= resource.data.donors.size();
         }
         allow get: if isMember(cid);
-        allow list: if isMember(cid) && (request.query.limit <= 50 || resource.data.uid == me()) || admin();
+        allow list: if isMember(cid) && (request.query.limit <= 50 || resource.data.uid == me());
         allow create: if isMember(cid) && msgBase(mid) && (textMsg() || lifeMsg() || giftMsg());
         allow update: if isMember(cid) && (donate() || collect() || flag());
         allow delete: if isMember(cid) && (resource.data.uid == me() || role(cid) == 'owner'
@@ -295,7 +326,7 @@ service cloud.firestore {
     // ---------------- Meydan: herkese açık sohbet; 3 günden eski mesajı herkes silebilir ----------------
     match /square/{mid} {
       allow get: if signed();
-      allow list: if signed() && (request.query.limit <= 50 || resource.data.uid == me()) || admin();
+      allow list: if signed() && (request.query.limit <= 50 || resource.data.uid == me());
       allow create: if signed() && msgBase(mid) && textMsg();
       allow update: if signed() && flag();
       allow delete: if signed() && (resource.data.uid == me() || resource.data.at + duration.value(3, 'd') < request.time);
@@ -343,38 +374,7 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && getAfter(profileP(me())).data.lastReportId == rid
         && getAfter(profileP(me())).data.lastReportAt == request.time;
-      allow read: if admin();
-      allow update, delete: if false;
-    }
-
-    // ---------------- Günlük giriş kaydı (isimsiz) ----------------
-    function trDay() { return (request.time.toMillis() + 10800000) / 86400000; }
-    function statsP(u) { return /databases/$(db)/documents/stats/$(u); }
-    match /stats/{uid} {
-      function shape(d) {
-        return d.keys().hasOnly(['first', 'last', 'day', 'n', 'days', 'level']) && d.keys().hasAll(['first', 'last', 'day', 'n', 'days', 'level'])
-          && d.last == request.time && d.day == trDay() && d.days is list && d.days.size() <= 30 && trDay() in d.days
-          && d.level is int && d.level >= 0 && d.level < 100000;
-      }
-      function counted() { return getAfter(/databases/$(db)/documents/daily/$(string(trDay()))).data.day == trDay(); }
-      allow get: if signed() && (uid == me() || admin());
-      allow list: if admin();
-      allow create: if signed() && uid == me() && shape(request.resource.data)
-        && request.resource.data.first == request.time && request.resource.data.n == 1 && counted();
-      allow update: if signed() && uid == me() && shape(request.resource.data)
-        && request.resource.data.first == resource.data.first && request.resource.data.n == resource.data.n + 1 && resource.data.day < trDay() && counted();
-      allow delete: if signed() && uid == me();
-    }
-    match /daily/{day} {
-      function first() { return !exists(statsP(me())); }
-      function step(d, n, yeni) {
-        return d.keys().hasOnly(['day', 'n', 'yeni']) && day == string(trDay()) && d.day == trDay()
-          && d.n == n + 1 && d.yeni == yeni + (first() ? 1 : 0)
-          && getAfter(statsP(me())).data.day == trDay() && (first() || get(statsP(me())).data.day < trDay());
-      }
-      allow read: if admin();
-      allow create: if signed() && step(request.resource.data, 0, 0);
-      allow update: if signed() && step(request.resource.data, resource.data.n, resource.data.yeni);
+      allow read, update, delete: if false;
     }
   }
 }

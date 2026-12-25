@@ -763,7 +763,23 @@ function parseLine(l) {
   var i = l.indexOf('|'), tag = l.slice(0, i);
   return { who: tag.charAt(0) === 'M' ? 'muaz' : 'salih', mood: tag.charAt(1) === ':' ? tag.slice(2) : tag.charAt(1) === '+' ? 'happy' : tag.charAt(1) === '-' ? 'worry' : 'idle', text: l.slice(i + 1) };
 }
-function pick(group) { var a = DIALOGS[group]; return a[Math.floor(Math.random() * a.length)]; }
+/* Şaka destesi: bir turdaki sözlerin hepsi bitmeden hiçbiri dönmez, tur ve kullanılanlar kayıtta kalır.
+   2. tur geçmişe gönderme yapan yeni şakalardır (again, loseAgain...); sonrasında eski sohbet "bunu anlatmıştık" giriş ve kapanışıyla gelir. */
+function deal(name, n) {
+  if (!S.deck || typeof S.deck !== 'object') S.deck = {};
+  var d = S.deck[name] = S.deck[name] || { r: 0, u: [] }, size = typeof n === 'function' ? n(d.r) : n, prev;
+  if (d.u.length >= size) { prev = d.u[d.u.length - 1]; d.r++; d.u = []; size = typeof n === 'function' ? n(d.r) : n; }
+  var free = []; for (var i = 0; i < size; i++) if (d.u.indexOf(i) < 0 && (i !== prev || size < 2)) free.push(i);
+  i = free[Math.floor(Math.random() * free.length)]; d.u.push(i); save();
+  return { i: i, r: d.r };
+}
+function pick(group) {
+  var a = DIALOGS[group], b = DIALOGS[group === 'chat' ? 'again' : group + 'Again'];
+  var x = deal(group, function (r) { return r === 1 ? b.length : a.length; });
+  if (x.r === 0) return a[x.i];
+  if (x.r === 1) return b[x.i];
+  return [DIALOGS.replayOpen[deal('open', DIALOGS.replayOpen.length).i]].concat(a[x.i], DIALOGS.replayClose[deal('close', DIALOGS.replayClose.length).i]);
+}
 /* Pozlar: yan duruş img/<kim>_<ruh>.webp; Salih tek başına konuşunca karşıdan (salih_on_<ruh>).
    Buluntuyu Muaz önce avucunda sunar (tut), sonra eşya Salih'in masasına geçer. Salih'in eli boştur. */
 var ON = 'idle smile happy grin laugh proud wink worry think doubt scared sad relief aside dream explain'.split(' ');
@@ -844,7 +860,7 @@ var Dialog = {
 };
 /* Ana ekran sohbeti: hepsi kullanılmadan tekrar etmez */
 /* Her onarımdan sonra bir gizem sohbeti + bir latife; her kazanılan bölüm bir latife daha açar. Hak bitince yalnızca balon konuşur. */
-var TALKS = 2, waitAt = 0;
+var TALKS = 2;
 function talkState() { if (!S.talk || S.talk.t !== S.tasks) S.talk = { t: S.tasks, n: 0, told: 0 }; return S.talk; }
 function chatter(auto) {
   if (screen !== 'home' || cine || dlg || $('modal').classList.contains('on') || $('sheet').classList.contains('on') || document.querySelector('.so') || gal) return;
@@ -852,7 +868,7 @@ function chatter(auto) {
   if (st.n >= TALKS) {
     if (auto === true) return;
     var w = [homeLine()].concat(S.tasks < TASKS.length ? STORY.wait : STORY.waitEnd);
-    say(w[waitAt++ % w.length].replace('{is}', S.tasks < TASKS.length ? TASKS[S.tasks].name : '')); Sfx.play('tick');
+    say(w[deal(S.tasks < TASKS.length ? 'wait' : 'waitEnd', w.length).i].replace('{is}', S.tasks < TASKS.length ? TASKS[S.tasks].name : '')); Sfx.play('tick');
     return;
   }
   st.n++;
@@ -863,11 +879,10 @@ function chatter(auto) {
     Dialog.play(story, null, { clear: true, hold: last ? last.art : undefined });
     return;
   }
-  if (!Array.isArray(S.chat) || S.chat.length >= DIALOGS.chat.length) S.chat = [];
-  var free = DIALOGS.chat.map(function (_, i) { return i; }).filter(function (i) { return S.chat.indexOf(i) < 0; });
-  var id = free[Math.floor(Math.random() * free.length)];
-  S.chat.push(id); save();
-  Dialog.play(DIALOGS.chat[id], null, { clear: true });
+  /* eski kayıttaki duyulmuş sohbetler desteye taşınır */
+  if (Array.isArray(S.chat) && S.chat.length && !(S.deck && S.deck.chat)) { S.deck = S.deck || {}; S.deck.chat = { r: 0, u: S.chat.slice() }; }
+  S.chat = [];
+  Dialog.play(pick('chat'), null, { clear: true });
 }
 
 /* ---------------- Geri tuşu ---------------- */
