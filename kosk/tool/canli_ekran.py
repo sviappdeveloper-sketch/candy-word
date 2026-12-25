@@ -27,6 +27,8 @@ with sync_playwright() as p:
     pages = []
 
     def click(pg, text):
+        # klavye açıkken sekmeler gizlidir
+        pg.evaluate('document.activeElement && document.activeElement.blur()'); pg.wait_for_timeout(350)
         pg.locator('.so button:visible', has_text=text).first.click(timeout=15000)
 
     def say(pg, text):
