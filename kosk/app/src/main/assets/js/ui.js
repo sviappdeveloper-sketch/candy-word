@@ -698,7 +698,7 @@ var Dialog = {
       Art.load(name, function () { img.src = Art.url(name); });
     });
     var p = $('dlgText'); p.textContent = l.text; $('dlgName').textContent = WHO[l.who];
-    $('dlgPanel').className = 'panel ' + l.who; void p.offsetWidth; p.className = 'go';
+    $('dlgPanel').className = 'panel by-' + l.who; /* 'salih' sınıfı ana ekran figürünündür, konuşurken gizlenir */ void p.offsetWidth; p.className = 'go';
     $('dlgMore').textContent = dlg.i < dlg.lines.length - 1 ? 'Dokunun  ›' : 'Tamam';
   },
   next: function () {

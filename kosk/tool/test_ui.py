@@ -59,6 +59,10 @@ def main():
         pg.wait_for_function('window.UI && UI.ready')
         check('açılış, sayfa hatası yok', not errs, errs)
         check('ilk açılışta tanışma sahnesi', pg.is_visible('#dlg'))
+        for who in ('salih', 'muaz'):
+            pg.evaluate("w => { UI.save; Dialog.reset(); Dialog.play([{who: w, mood: 'idle', text: 'Deneme'}], null, {clear: true}); }", who)
+            check(who + ' konuşurken yazı kutusu görünür', pg.is_visible('#dlgPanel') and pg.is_visible('#dlgText') and pg.is_visible('#dlgName'))
+        pg.evaluate("Dialog.reset(); Dialog.play('intro', null, {clear: true})")
         pg.click('#dlgSkip')
 
         # 1. bölümü gerçek fare kaydırmalarıyla kazan (ipucu hamleleriyle kazanılan bir tohum seçilir)
