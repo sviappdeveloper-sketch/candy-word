@@ -819,7 +819,7 @@ var Dialog = {
       Art.load(name, function () { if (dlg === me && dlg.lines[dlg.i] === l) img.src = Art.url(name); });
     });
     placeItem(l);
-    var p = $('dlgText'), e = dlg.ciddi ? '' : emoji(l); p.textContent = l.text; if (e) { var em = el('<span class="emo"></span>'); em.textContent = e; p.appendChild(em); } $('dlgName').textContent = WHO[l.who];
+    var p = $('dlgText'), e = dlg.ciddi ? '' : emoji(l); p.textContent = l.text; if (e) { var em = el('<span class="emo"></span>'); em.textContent = e; p.appendChild(em); } $('dlgName').textContent = l.name || (root.Army && Army.crewName && Army.crewName(l.who)) || WHO[l.who];
     $('dlgPanel').className = 'panel by-' + l.who; /* 'salih' sınıfı ana ekran figürünündür, konuşurken gizlenir */ void p.offsetWidth; p.className = 'go';
     $('dlgMore').textContent = dlg.i < dlg.lines.length - 1 ? 'Dokunun  ›' : 'Tamam';
   },

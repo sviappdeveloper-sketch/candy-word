@@ -109,7 +109,7 @@ var DIALOGS = {
     ['S:doubt|Lambaların camını kim sildi?', 'M:proud|Ben komutanım.', 'S:happy|Güzel olmuş. Kaç lamba vardı?', 'M:shy|Artık on bir.'],
     ['M:happy|Bahçedeki incir ağacı meyve vermiş.', 'S:dream|Demek toprak da bizi kabul etti.'],
     ['M:worry|Kar yağacak diyorlar.', 'S:talk|Odun hazır mı?', 'M:proud|Hazır. Kedi üstünde nöbette.'],
-    ['M:dream|Komutanım, bir gün ben de yüzbaşı olur muyum?', 'S:wink|Çayı düzeltirsen neden olmasın.'],
+    ['M:dream|Komutanım, bir gün ben de paşa olur muyum?', 'S:wink|Çayı düzeltirsen neden olmasın.'],
     ['M:happy|Mahallenin çocukları avluyu görmek istiyor.', 'S:laugh|Gelsinler. Kışla artık kapısını kapatmasın.'],
     ['M:worry|Süpürgeyi kaybettim.', 'S:smirk|Elinde Muaz.', 'M:think|Bu öbür süpürge komutanım.']]
 };

@@ -24,6 +24,7 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Ana ekran muhabbeti (kullanıcı isteği): ana ekrana gelince bekleyen sohbet HEMEN başlar (`homeTalk`, her gelişte en çok bir tane); konuşma kutusu Oyna düğmesini tamamen kaplar, düğme konuşma/bilgi bitene dek kapalıdır. "Geç" bağlı konuşmaların hepsini kapatır (`Dialog.skip`).
 - Konuşma yazısı (kullanıcı isteği): Grandstander 600, 17px, duyguya göre emoji (`EMO`). `ciddi` sahnelerde (Gerçek Tarih, Eyüp Sultan) emoji ve şen yazı yok.
 - Görevler (kullanıcı isteği): "Al" düğmesi açık olanlar en üstte, alınanlar en altta; hazır Günün Sandığı en başta.
+- Terfi (kullanıcı isteği): Muaz sevkiyatlarla yükselir (4 Üsteğmen, 10 Yüzbaşı, 18 Binbaşı, 24 Yarbay), Salih de yükselir ve hep bir üstünde kalır (`CREW`, `PROMO`, army.js). Konuşmalarda ad `Army.crewName` ile yazılır; metinlere sabit "Teğmen Muaz" yazma.
 - Sohbet sınırı (kullanıcı isteği): onarım başına 1 gizem + 1 latife, kazanılan bölüm 1 hak daha verir; sonra Salih alttaki kutuda tek cümle söyler; ana ekranda balon YOK, kullanıcı istemedi (`chatter`, `TALKS`).
 - Eldeki eşyalar: `img/<kim>_e_<ad>.webp` katmanı, `img/s_<ad>.webp` kart. Üretim `art/yuz_ifadeleri/`: `esya.py` (Blender), `el.py` (LaMa ile el boşaltma), `ele.py` (ele yerleştirme). Salih'in şaşılığı `ifade.py` içindeki `ea`/`eb` ile düzeltildi; Salih'e yeni yüz üretirken koru.
 ## Bekleyen

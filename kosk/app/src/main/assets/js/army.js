@@ -83,6 +83,16 @@ function order(i) {
     return { key: key, name: it.name, verb: it.verb, cost: cost };
   }) };
 }
+/* Muaz zamanla yükselir; Salih de yükselir ki hep komutanı kalsın. [biten sevkiyat, Muaz, Salih] */
+var CREW = [[0, 'Teğmen', 'Yüzbaşı'], [4, 'Üsteğmen', 'Yüzbaşı'], [10, 'Yüzbaşı', 'Binbaşı'], [18, 'Binbaşı', 'Yarbay'], [24, 'Yarbay', 'Albay']];
+function crewIndex(done) { var r = 0; CREW.forEach(function (x, i) { if (done >= x[0]) r = i; }); return r; }
+function crewName(who, done) { var c = CREW[crewIndex(done === undefined ? D().done : done)]; return who === 'salih' ? c[2] + ' Salih' : c[1] + ' Muaz'; }
+var PROMO = [null,
+  ['S:explain|Muaz, hazır ol! Emir geldi: bugünden sonra Üsteğmen Muaz’sın.', 'M:surprised|Ben mi? Komutanım, kâğıdı ters tutmuyorsunuz değil mi?', 'S:laugh|Düz tutuyorum. Tebrikler. Çay yine de sende.'],
+  ['M:proud|Komutanım, emir geldi. Siz Binbaşı oldunuz, ben de Yüzbaşı!', 'S:proud|Yüzbaşı Muaz... Eski rütbemi sana emanet ediyorum.', 'M:shy|Çayın demini de emanet edin komutanım, onu hâlâ tutturamadım.'],
+  ['S:happy|Yine terfi var Muaz. Sen Binbaşı oldun, ben Yarbay.', 'M:laugh|Kedi hâlâ onbaşı komutanım. Çok bozuldu.', 'S:smirk|Ona da bir tabak süt yazdır. Resmî evrakla.'],
+  ['S:proud|Yarbay Muaz! Şapkasını at yiyen o teğmen nereye gitti?', 'M:dream|Bir yere gitmedi komutanım. Şapkayı hâlâ arıyor.', 'S:laugh|Rütben büyüdü, sen aynı kaldın. İyi ki.']];
+function promoLines(k) { return PROMO[k].map(function (t) { var m = /^([SM]):(\w+)\|(.*)$/.exec(t); return { who: m[1] === 'S' ? 'salih' : 'muaz', mood: m[2], text: m[3] }; }); }
 function rankIndex(done) { var r = 0; RANKS.forEach(function (x, i) { if (done >= x[1]) r = i; }); return r; }
 function canMake(it) { var a = D(); return MATS.every(function (m) { return a.m[m] >= (it.cost[m] || 0); }); }
 /* parçayı üretir; sevkiyat tamamlandıysa ödül bilgisini döndürür */
@@ -101,6 +111,7 @@ function make(i) {
     ctx.coins(50); res.rewards.push('+50 altın');
     ctx.booster(boost, 1); res.rewards.push('+1 ' + names[boost]);
     if (a.done % 3 === 0 && K && K.addCard) { try { res.rewards.push(K.addCard().text); } catch (e) {} }
+    if (crewIndex(a.done) > crewIndex(a.done - 1)) res.crew = crewIndex(a.done);
     if (rankIndex(a.done) > before) { res.rank = RANKS[rankIndex(a.done)][0]; ctx.booster('orb', 1); res.rewards.push('Rütbe ödülü: +1 Küre'); }
   }
   persist();
@@ -129,13 +140,16 @@ function hasDialog() { return !!(root.Dialog && typeof root.Dialog.play === 'fun
 function talk(list) { try { root.Dialog.play(list, function () {}); return true; } catch (e) { if (root.console) console.error(e); return false; } }
 function speech(list) {
   return K.h('div', 'ar-talk', list.map(function (l) {
-    return K.h('div', 'ar-line ar-' + l.who, pic(l.who + '_head', 'ar-head', l.who === 'salih' ? 2 : 10), K.h('p', '', K.h('b', '', l.who === 'salih' ? 'Yüzbaşı Salih' : 'Teğmen Muaz'), l.text));
+    return K.h('div', 'ar-line ar-' + l.who, pic(l.who + '_head', 'ar-head', l.who === 'salih' ? 2 : 10), K.h('p', '', K.h('b', '', l.name || crewName(l.who)), l.text));
   }));
 }
 function orderLines() { var a = D(); return lines(SAY.order[a.done % SAY.order.length], order(a.done).name, 'idle'); }
 function deliveryLines(res) {
   var list = lines(SAY.delivered[(res.number - 1) % SAY.delivered.length], res.order);
-  return res.rank ? list.concat(lines(SAY.rank, res.rank)) : list;
+  if (res.rank) list = list.concat(lines(SAY.rank, res.rank));
+  if (!res.crew) return list;
+  list.forEach(function (l) { l.name = crewName(l.who, res.number - 1); }); /* terfi okunana dek eski rütbe yazar */
+  return list.concat(promoLines(res.crew));
 }
 /* yeni sevkiyat bir kez duyurulur */
 function announce() {
@@ -172,6 +186,8 @@ function render(body) {
   }
   K.add(body, h('div', 'so-banner', rankMedal(r, 60), h('div', 'so-grow', h('h3', '', 'Rütbe: ' + RANKS[r][0]),
     h('p', '', next ? next[0] + ' için ' + (next[1] - a.done) + ' sevkiyat' : 'En yüksek rütbedesiniz'), K.bar(a.done - RANKS[r][1], next ? next[1] - RANKS[r][1] : 1))));
+  var ci = crewIndex(a.done), cn = CREW[ci + 1];
+  K.add(body, h('div', 'so-row ar-crew', pic('muaz_head', 'ar-head', 10), h('div', 'so-grow', h('b', '', crewName('muaz')), h('small', '', cn ? cn[1] + ' için ' + (cn[0] - a.done) + ' sevkiyat' : 'Artık koca bir yarbay')), pic('salih_head', 'ar-head', 2), h('div', 'so-grow', h('b', '', crewName('salih')), h('small', '', 'Kışla Komutanı'))));
   K.add(body, h('div', 'ar-mats', MATS.map(function (m) { var c = matChip(m, a.m[m]); c.appendChild(h('small', '', MAT_NAME[m])); return c; })));
   if (!hasDialog()) K.add(body, speech(orderLines()));
   var o = order(a.done), made = o.items.filter(function (x, i) { return a.made[i]; }).length;
@@ -210,6 +226,7 @@ function deliver(res) {
   var road = h('div', 'ar-road', pic('e_araba', 'ar-wagon', 10));
   var said = deliveryLines(res);
   K.dialog('Sevkiyat yola çıktı', h('div', '', road, h('p', '', res.order + ' tamamlandı.'), res.rank ? h('p', 'ar-up', 'Yeni rütbe: ' + res.rank) : null,
+    res.crew ? h('p', 'ar-up', 'Muaz terfi etti: ' + CREW[res.crew][1]) : null,
     res.rewards.map(function (t) { return h('p', 'ar-reward', t); }), hasDialog() ? null : speech(said)),
     [['Devam', 'primary', function () {
       if (!hasDialog()) return;
@@ -239,7 +256,8 @@ var Army = {
     return { key: 'army', img: 'e_araba', src: 'img/e_araba.webp', label: 'Orduya Hazırlık', badge: ready ? String(ready) : '', locked: !unlocked(), open: safe(open) };
   }, null),
   back: safe(function () { var v = K.view(); return v && v.army ? Social.back() : false; }, false),
-  _data: { MATS: MATS, ITEMS: ITEMS, ORDERS: ORDERS, RANKS: RANKS, UNLOCK: UNLOCK, order: order, gain: gain, make: make, rankIndex: rankIndex }
+  _data: { MATS: MATS, ITEMS: ITEMS, ORDERS: ORDERS, RANKS: RANKS, UNLOCK: UNLOCK, order: order, gain: gain, make: make, rankIndex: rankIndex, crewIndex: crewIndex, CREW: CREW },
+  crewName: function (who) { try { return crewName(who); } catch (e) { return ''; } }
 };
 root.Army = Army;
 if (typeof module !== 'undefined' && module.exports) module.exports = Army;

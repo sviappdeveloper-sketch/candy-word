@@ -151,3 +151,10 @@ span.so-done{width:56px;font-size:22px;flex:none}
 
 /* uzun ödül bildirimleri dar ekranda iki satıra bölünür */
 #toast{white-space:normal;width:-webkit-max-content;width:max-content;max-width:92%;text-align:center;line-height:1.35}
+
+/* Muaz ve Salih'in güncel rütbeleri */
+.ar-crew{margin-top:8px}
+.ar-crew .ar-head{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--gold);background:#16294A}
+.ar-crew .so-grow{margin:0 6px 0 9px;min-width:0}
+.ar-crew b{font-size:13.5px}
+.ar-crew small{display:block;font-size:11.5px;line-height:1.3}

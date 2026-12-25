@@ -122,7 +122,7 @@ t[37] = ['M:think|Kapıya kulağımı dayadım. Arkasından çay kokusu geliyor.
 f[37] = { art: 'foto2', title: 'İkinci Fotoğraf', note: 'Halil Komutan, küçük bir kız ve bir kedi. Arkasında: “Torunum Elif, yedinci nöbetçi.”', lines: [
   'M:surprised|Rıhtımın altından bir fotoğraf daha! Halil Komutan ve küçük bir kız.', 'S:mystery|“Torunum Elif, yedinci nöbetçi.” İlk resmi çeken de oymuş!', 'M:happy|Kucağındaki kedi de bizimki!', 'S:eyeroll|Dedesinin dedesidir Muaz.'] };
 t[38] = ['M:dream|Demek mumu yakan, kapıyı onaran, üstümü örten hep Elif Hanım.', 'S:happy|Dedesine söz vermiş. Kışla yalnız kalmasın diye.', 'M:cringe|Ben de onu hayalet sanıp tavaya sarılmıştım.', 'S:laugh|Tava da korkmuştur.'];
-f[38] = { art: 'kutu', title: 'Adımıza Gelen Sandık', note: 'Etiketi: “Yüzbaşı Salih ile Teğmen Muaz’a.” Tarihi: kırk yıl önce.', lines: [
+f[38] = { art: 'kutu', title: 'Adımıza Gelen Sandık', note: 'Etiketi: “Salih ile Muaz’a.” Tarihi: kırk yıl önce.', lines: [
   'M:shocked|Bu sandıkta bizim adımız yazıyor! Tarih de kırk yıl öncesi!', 'S:shocked|Kırk yıl önce biz yoktuk Muaz.', 'M:grin|İçinden altıncı lale çıktı. Bir de şapkam!', 'S:think|Şapkanı at yemişti... Bunu kim, nasıl koydu?'] };
 t[39] = ['M:scared|Kırk yıl önce adımızı nereden biliyorlardı komutanım?', 'S:think|Bilmiyorum. İlk kez verecek bir cevabım yok.', 'M:worry|Siz öyle deyince ben daha çok korkuyorum.', 'S:smile|Gel, çay koy. Bu sefer koyu olsun.'];
 f[39] = { art: 'defter', title: 'Seyir Defteri', note: 'Son satır: “Yedinci laleyi yanımda götürüyorum. Kapı açık kalsın.”', lines: [
