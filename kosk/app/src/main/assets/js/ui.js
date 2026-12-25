@@ -133,7 +133,7 @@ function save() {
   try { localStorage.setItem(KEY, t); } catch (e) {}
   try { if (root.Yerel && root.Yerel.yaz) root.Yerel.yaz(t); } catch (e2) {}
 }
-/* Geçiş reklamı yalnızca bölüm bitip ana ekrana dönülürken; 5 dakikada en fazla 1 kuralını uygulama tutar (Reklam.java) */
+/* Geçiş reklamı yalnızca bölüm bitip ana ekrana dönülürken; 10 dakikada en fazla 1 kuralını uygulama tutar (Reklam.java) */
 function adBreak() { try { if (root.Yerel && root.Yerel.reklam) root.Yerel.reklam(); } catch (e) {} }
 function tickLives() {
   if (S.lives >= 5) { S.lifeAt = 0; return; }
@@ -693,6 +693,9 @@ function initSocial() {
     goHome: function () { if (screen === 'home') refresh(); else goHome(); }
   };
   social('init', api); army('init', api);
+  /* günde bir isimsiz giriş kaydı (yönetici paneli) */
+  setTimeout(function () { social('visit'); }, 6000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { social('visit'); }, 3000); });
 }
 function renderSocial() {
   var list = (social('homeButtons') || []).slice(0, 4), box = $('sideL'), ar = army('homeButton');

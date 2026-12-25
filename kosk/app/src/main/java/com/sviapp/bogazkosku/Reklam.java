@@ -13,9 +13,9 @@ import com.google.android.gms.ads.initialization.OnInitializationCompleteListene
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 
-/* Geçiş reklamı: 5 dakikada en fazla 1. Sayfa yalnızca bölüm bitip ana ekrana dönülürken çağırır. */
+/* Geçiş reklamı: 10 dakikada en fazla 1. Sayfa yalnızca bölüm bitip ana ekrana dönülürken çağırır. */
 class Reklam {
-    static final long ARALIK_MS = 5 * 60 * 1000L;
+    static final long ARALIK_MS = 10 * 60 * 1000L;
     /* AdMob birimi: Bolum sonu gecis */
     private static final String BIRIM = "ca-app-pub-5425620592844224/6156288037";
     private final Activity act;
@@ -26,7 +26,7 @@ class Reklam {
     Reklam(Activity a) {
         act = a;
         not = a.getSharedPreferences("reklam", Context.MODE_PRIVATE);
-        /* İlk açılışta sayaç şimdi başlar: ilk 5 dakika reklam yok */
+        /* İlk açılışta sayaç şimdi başlar: ilk 10 dakika reklam yok */
         if (not.getLong("son", 0) == 0) isaretle();
         MobileAds.initialize(a, new OnInitializationCompleteListener() {
             @Override

@@ -3,13 +3,16 @@
 Geliştirici: Svi App Developer · İletişim: iletisim@sviapp.com · Son güncelleme: [yayın tarihi]
 
 ## Kısaca
-Oyun internet olmadan oynanır. Bölüm aralarında, 5 dakikada en fazla bir kez Google AdMob geçiş reklamı gösterilebilir. Satın alma veya analiz aracı yoktur. Bunun dışında yalnızca **Bölük** (çevrim içi) özelliğini açıp topluluk kurallarını kabul ederseniz sunucuya veri gönderilir.
+Oyun internet olmadan oynanır. Bölüm aralarında, 10 dakikada en fazla bir kez Google AdMob geçiş reklamı gösterilebilir. Satın alma yoktur. İnternet varsa oyun günde bir kez isimsiz bir **giriş kaydı** gönderir. **Bölük** (çevrim içi) özelliğini açıp topluluk kurallarını kabul ederseniz aşağıdaki diğer veriler de sunucuya gönderilir.
 
 ## Telefonunuzda kalan veriler
 Oyun ilerlemesi, altın, görevler, koleksiyon, atölye malzemeleri ve sevkiyatlar, etkinlik ilerlemesi, engellediğiniz oyuncuların listesi ve ayarlar cihazınızda saklanır. Telefonunuzda Google yedeklemesi açıksa oyun kaydı kendi Google hesabınızın yedeğine de alınır; böylece yeni telefonda veya yeniden kurulumda geri gelir. Bu yedeğe geliştirici erişemez.
 
 ## Reklam
 Reklamları Google AdMob sunar. AdMob reklam kimliği, IP adresi, cihaz bilgisi ve reklam etkileşimi gibi verileri işleyebilir: https://policies.google.com/technologies/partner-sites . Reklam kimliğini telefonunuzun Google > Reklamlar ayarından silebilirsiniz.
+
+## Giriş kaydı (bütün oyuncular)
+Kaç kişinin ne sıklıkta oynadığını görmek için sunucuda şunlar tutulur: Firebase'in verdiği rastgele kullanıcı kimliği, ilk ve son giriş zamanı, son 30 günde oynanan günler, toplam gün sayısı ve bulunulan bölüm. Ad, e-posta, telefon, reklam kimliği ya da konum alınmaz. Kaydı yalnızca geliştirici görür; reklam için kullanılmaz. Bölük profili açarsanız bu kayıt takma adınızla birlikte görülebilir.
 
 ## Bölük kullanırsanız sunucuda saklananlar
 Sunucu: Google Firebase (Authentication ve Cloud Firestore). Bölge: eur3 (Avrupa).
@@ -32,13 +35,13 @@ Google, hizmeti sunarken IP adresi gibi teknik bilgileri kendi koşullarına gö
 Veriler Google'ın yurt dışındaki sunucularında işlenebilir.
 
 ## Amaç
-Bölük, sohbet, can yardımlaşması, sıralama ve topluluk güvenliği. Bölük verileri satılmaz, reklam için kullanılmaz.
+Oyuncu sayısı ve oynama sıklığını ölçme, Bölük, sohbet, can yardımlaşması, sıralama ve topluluk güvenliği. Bölük verileri satılmaz, reklam için kullanılmaz.
 
 ## Güvenlik ve sohbet
 Mesajlar uçtan uca şifreli değildir; bağlantı sırasında HTTPS ile korunur. Geliştirici, şikâyetleri incelemek için mesajlara erişebilir. Argo, küfür, bağlantı, e-posta ve telefon numarası süzgeci vardır; kesin değildir. Argo ve küfürde uyarı, sonra 10 dakika, 1 saat, 1 gün ve 7 gün yazma yasağı uygulanır. Mesajı veya oyuncuyu şikâyet edebilir, oyuncuyu engelleyebilirsiniz.
 
 ## Silme
-Bölük > Üyeler veya Bölük bul > Profil > "Hesabımı ve verilerimi sil" ile: profiliniz, üyeliğiniz, katılma istekleriniz, bulunduğunuz bölükteki ve Meydan’daki mesajlarınız, dostluklarınız ve adsız hesabınız silinir. Şunlar kalabilir ve istek üzerine silinir:
+Bölük > Üyeler veya Bölük bul > Profil > "Hesabımı ve verilerimi sil" ile: profiliniz, üyeliğiniz, katılma istekleriniz, bulunduğunuz bölükteki ve Meydan’daki mesajlarınız, dostluklarınız, giriş kaydınız ve adsız hesabınız silinir. Oynamaya devam ederseniz ertesi gün yeni bir isimsiz giriş kaydı açılır. Şunlar kalabilir ve istek üzerine silinir:
 - daha önce ayrıldığınız bölüklerdeki eski mesajlar,
 - hakkınızda veya sizin yaptığınız şikâyet kayıtları,
 - çıkarılmış üye kayıtları ve can yardımlarındaki kimliğiniz,

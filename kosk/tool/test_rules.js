@@ -127,6 +127,30 @@ const week = () => Math.floor((Math.floor(Date.now() / 86400000) + 3) / 7);
   await ok('son üye bölüğü kapatır', batch(a, (x, d) => { x.delete(d('clubs/k/members/a')); x.delete(d('clubs/k')); x.update(d('profiles/a'), { clubId: '' }); }));
   await ok('hesap silme', a.doc('profiles/a').delete());
 
+  // günlük giriş kaydı ve yönetici
+  const td = Math.floor((Date.now() + 10800000) / 864e5);
+  const visit = (u, id, s, d2) => batch(u, (x, d) => { x.set(d('stats/' + id), { first: TS(), last: TS(), day: td, n: 1, days: [td], level: 5, ...s }); x.set(d('daily/' + td), { day: td, n: FV.increment(1), yeni: FV.increment(1), ...d2 }, { merge: true }); });
+  await no('sayaçsız kayıt', c.doc('stats/c').set({ first: TS(), last: TS(), day: td, n: 1, days: [td], level: 5 }));
+  await no('şişirilmiş sayaç', visit(c, 'c', {}, { n: 50 }));
+  await no('sahte gün', visit(c, 'c', { day: td - 3 }));
+  await no('başkasının kaydı', visit(c, 'b', {}));
+  await ok('ilk giriş', visit(c, 'c', {}));
+  await ok('ikinci oyuncu', visit(b, 'b', {}));
+  await no('aynı gün ikinci kez', batch(c, (x, d) => { x.update(d('stats/c'), { last: TS(), n: 2 }); x.update(d('daily/' + td), { n: FV.increment(1) }); }));
+  await no('kayıtsız sayaç', c.doc('daily/' + td).update({ n: FV.increment(1) }));
+  await env.withSecurityRulesDisabled(x => x.firestore().doc('stats/c').update({ day: td - 1, days: [td - 1] }));
+  await no('eski oyuncu yeni sayılmaz', batch(c, (x, d) => { x.update(d('stats/c'), { last: TS(), day: td, n: 2, days: [td - 1, td] }); x.update(d('daily/' + td), { n: FV.increment(1), yeni: FV.increment(1) }); }));
+  await ok('ertesi gün', batch(c, (x, d) => { x.update(d('stats/c'), { last: TS(), day: td, n: 2, days: [td - 1, td] }); x.set(d('daily/' + td), { day: td, n: FV.increment(1), yeni: FV.increment(0) }, { merge: true }); }));
+  await ok('kendi kaydını okur', c.doc('stats/c').get());
+  const M = 'iletisim@sviapp.com', A1 = env.authenticatedContext('yon', { email: M, email_verified: true }).firestore();
+  for (const [t, u] of [['oyuncu', c], ['doğrulanmamış', env.authenticatedContext('s1', { email: M, email_verified: false }).firestore()], ['başka e-posta', env.authenticatedContext('s2', { email: 'x@sviapp.com', email_verified: true }).firestore()], ['girişsiz', env.unauthenticatedContext().firestore()]]) {
+    for (const k of ['stats', 'daily', 'reports', 'profiles', 'clubs', 'clubs/k/members', 'clubs/k/msgs', 'square']) await no(t + ' ' + k, u.collection(k).get());
+  }
+  for (const k of ['stats', 'daily', 'reports', 'profiles', 'clubs', 'clubs/k/members', 'clubs/k/msgs', 'square']) await ok('yönetici ' + k, A1.collection(k).get());
+  await no('yönetici yazamaz', A1.doc('profiles/b').update({ name: 'Yeni' }));
+  await no('yönetici silemez', A1.doc('reports/r1').delete());
+  await ok('kendi kaydını siler', c.doc('stats/c').delete());
+
   await env.cleanup();
   console.log((n - bad) + '/' + n);
   process.exit(bad ? 1 : 0);

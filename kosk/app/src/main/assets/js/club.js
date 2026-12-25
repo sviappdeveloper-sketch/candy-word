@@ -1,5 +1,5 @@
 /* İstanbul Boğazı - Bölük (klan). events.js'den sonra yüklenir; Social._club olarak bağlanır.
-   - fb/config.js ve Firebase SDK yalnızca oyuncu Bölük ekranını açınca yüklenir.
+   - fb/config.js ve Firebase SDK Bölük ekranı açılınca ya da günde bir giriş kaydı (visit) için yüklenir.
    - Kullanıcı metni yalnızca textContent ile yazılır.
    - DÜRÜSTLÜK NOTU: puanları istemci bildirir; değiştirilmiş bir istemci sahte galibiyet yazabilir.
      Kurallar yalnızca hızı ve miktarı sınırlar. Ödüller yerel oyun altınıdır, gerçek değer taşımaz.
@@ -121,7 +121,7 @@ function firestoreAdapter(cfg) {
     listen: function (path, o, cb, err) { return q(path, o).onSnapshot(function (s) { cb(s.docs.map(doc)); }, err); },
     batch: function (ops) {
       var b = db.batch();
-      ops.forEach(function (o) { var r = db.doc(o.path); if (o.op === 'delete') b.delete(r); else if (o.op === 'update') b.update(r, o.data); else b.set(r, o.data); });
+      ops.forEach(function (o) { var r = db.doc(o.path); if (o.op === 'delete') b.delete(r); else if (o.op === 'update') b.update(r, o.data); else if (o.op === 'merge') b.set(r, o.data, { merge: true }); else b.set(r, o.data); });
       return b.commit();
     },
     id: function () { return db.collection('_').doc().id; },
@@ -185,6 +185,25 @@ function refresh() {
 }
 function stop() { if (unsub) { unsub(); unsub = null; } msgs = []; }
 function seen() { if (now() - K.int(me.seenAt) < 300000) return; me.seenAt = now(); A.batch([{ op: 'update', path: profilePath(), data: { seenAt: A.ts } }]).catch(function () {}); }
+/* Günlük giriş kaydı: oyuncu başına günde bir, isimsiz (stats/{uid}) ve günün sayacı (daily/{gün}). Gün Türkiye saatine göredir. Hata oyuncuya gösterilmez. */
+var visiting = false;
+function trDay() { return Math.floor((now() + 10800000) / 86400000); }
+function visit() {
+  var l = L(), day = trDay();
+  if (visiting || l.vDay === day) return Promise.resolve();
+  visiting = true;
+  return connect().then(function (ok) {
+    if (!ok) return;
+    var id = uid, path = 'stats/' + id;
+    return timed(A.get(path)).then(function (s) {
+      if (s && s.day >= day) { l.vDay = day; K.persist(); return; }
+      var days = (s && Array.isArray(s.days) ? s.days : []).filter(function (d) { return d > day - 30 && d < day; }).concat([day]);
+      var data = { last: A.ts, day: day, n: K.int(s && s.n) + 1, days: days, level: K.int(K.ctx.save.level) };
+      if (!s) data.first = A.ts;
+      return timed(A.batch([{ op: s ? 'update' : 'set', path: path, data: data }, { op: 'merge', path: 'daily/' + day, data: { day: day, n: A.inc(1), yeni: A.inc(s ? 0 : 1) } }])).then(function () { l.vDay = day; K.persist(); });
+    });
+  }).then(function () { visiting = false; }, function () { visiting = false; });
+}
 function online(p) { return p && now() - K.int(p.seenAt) < 420000; }
 function square() { return room === 'sq' || !club; }
 function mpath() { return square() ? 'square' : cp() + '/msgs'; }
@@ -426,10 +445,10 @@ function deleteAccount() {
       return timed(A.query('friends', { where: ['users', uid, 'array-contains'], limit: 100 })).then(function (list) { return list.length ? timed(A.batch(list.map(function (f) { return { op: 'delete', path: 'friends/' + f.id }; }))) : null; });
     }).then(function () {
       return Promise.all(Object.keys(L().requests).map(function (cid) { return timed(A.batch([{ op: 'delete', path: cp(cid) + '/requests/' + uid }])).catch(function () {}); }));
-    }).then(leave).then(function () { return timed(A.batch([{ op: 'delete', path: profilePath() }])); })
+    }).then(leave).then(function () { return timed(A.batch([{ op: 'delete', path: profilePath() }, { op: 'delete', path: 'stats/' + uid }])); })
       .then(function () { return A.deleteUser().catch(function (e) { if (root.console) console.error(e); }); })
       .then(function () {
-        var d = K.D(); d.club = {}; d.blocked = {}; K.persist();
+        var d = K.D(); d.club = { vDay: trDay() }; d.blocked = {}; K.persist();
         uid = null; me = null; data = {}; stop(); K.toast('Hesabınız ve verileriniz silindi'); K.close();
       });
   });
@@ -803,8 +822,9 @@ function top(body) {
 
 Social._club = {
   init: function () { var l = L(); if (!l.requests) l.requests = {}; A = null; uid = null; me = null; club = null; member = null; data = {}; lastSend = 0; draft = ''; room = 'club'; bits = []; swept = 0; stop(); clearTimeout(winT); clearTimeout(giftT); },
-  open: open, win: win, gift: gift,
+  open: open, visit: visit, win: win, gift: gift,
   /* yalnızca testler için salt okunur yardımcılar */
   filter: { profane: profane, problem: problem }, level: level, TIERS: TIERS
 };
+Social.visit = visit;
 })(window);
