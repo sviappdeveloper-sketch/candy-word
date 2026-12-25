@@ -30,6 +30,6 @@ Yetişkinlere yönelik eşleştirme + kışla onarma + orduya hazırlık oyunu (
 - Sohbet sınırı (kullanıcı isteği): onarım başına 1 gizem + 1 latife, kazanılan bölüm 1 hak daha verir; sonra Salih alttaki kutuda tek cümle söyler; ana ekranda balon YOK, kullanıcı istemedi (`chatter`, `TALKS`).
 - Eldeki eşyalar: `img/<kim>_e_<ad>.webp` katmanı, `img/s_<ad>.webp` kart. Üretim `art/yuz_ifadeleri/`: `esya.py` (Blender), `el.py` (LaMa ile el boşaltma), `ele.py` (ele yerleştirme). Salih'in şaşılığı `ifade.py` içindeki `ea`/`eb` ile düzeltildi; Salih'e yeni yüz üretirken koru.
 ## Bekleyen
-- Firebase: hesap proje sınırında olduğundan boş duran `oyun-kutusu-953d6` projesi kullanıcının onayıyla bu oyuna ayrıldı (adı "Istanbul Bogazi"; Oyun Kutusu'nun projesi `oyun-kutusu-sviapp`, ona dokunma). Spark planı, Firestore eur3, adsız giriş açık, kurallar 2026-12-25'te yayınlandı. Web kaydı ("Register app") kullanıcıda; `fb/config.js` ondan sonra dolacak.
+- Firebase: hesap proje sınırında olduğundan boş duran `oyun-kutusu-953d6` projesi kullanıcının onayıyla bu oyuna ayrıldı (adı "Istanbul Bogazi"; Oyun Kutusu'nun projesi `oyun-kutusu-sviapp`, ona dokunma). Spark planı, Firestore eur3, adsız giriş açık, kurallar 2026-12-25'te yayınlandı. Web uygulaması kayıtlı, `fb/config.js` dolu; sohbet canlı.
 - `docs/gizlilik.md` taslağı yayınlanacak; mağaza imzası oluşturulacak.
 - 400 bölümle: Revir, Bando Odası, köprü, değirmen, köy çarşısı.
