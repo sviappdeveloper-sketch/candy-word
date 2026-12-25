@@ -241,11 +241,16 @@ function renderHome() {
   Art.load(hf, function () { $('homeSalih').src = Art.url(hf); });
   $('roomChip').innerHTML = ROOMS[rs.r].name + ' <b>' + rs.done + '/' + rs.total + '</b><i>&#8250;</i>';
   Sfx.theme(Math.floor((Math.min(S.level, levelCount()) - 1) / 10));
+  $('playBtn').disabled = !!dlg;
   $('playBtn').textContent = allDone() ? 'Usta Turu · ' + (S.usta + 1) : 'Oyna · Bölüm ' + S.level;
   $('soon').textContent = allDone() ? 'Yeni bölümler yolda' : '';
   renderSocial();
 }
-function goHome() { if (G && G.over) adBreak(); closeGallery(); setTimeout(relicScene, 700); if (++homeVisits % 4 === 0) setTimeout(function () { chatter(true); }, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
+function goHome(quiet) { if (G && G.over) adBreak(); closeGallery(); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); if (quiet !== true) homeTalk(); }
+/* Ana ekrana gelince bekleyen muhabbet hemen başlar (her gelişte en çok bir tane); konuşma kutusu Oyna düğmesini kaplar, düğme konuşma bitince açılır */
+function homeTalk() {
+  if (!S.seen.intro) { S.seen.intro = 1; save(); Dialog.play('intro', null, { clear: true }); return; }
+  relicScene(); if (!dlg) chatter(true); }
 
 /* ---------------- Onarım ---------------- */
 function openTasks() {
@@ -654,7 +659,7 @@ function offerMoves(g) {
 function fail(g) {
   loseLife(); Sfx.play('lose'); social('onLose', { level: g.n }); army('onLose', { level: g.n });
   S.lossRun = (S.lossRun || 0) + 1; save(); var cheer = S.lossRun % 2 === 0;
-  var again = function () { goHome(); openPre(); };
+  var again = function () { goHome(true); openPre(); };
   var card = function () { modal('<h2>Bu sefer olmadı</h2>' + bust('lost') + '<p>Bir can gitti. Kalan can: ' + S.lives + '</p><div class="col"><button class="btn primary" data-a="again" id="againBtn">Tekrar Dene</button><button class="btn alt" data-a="home" id="homeBtn">Ana Ekran</button></div>', { back: goHome, a: { again: again, home: goHome } }); };
   if (cheer) { closeModal(); Dialog.play(pick('lose'), card); } else card();
 }
@@ -719,7 +724,7 @@ function findList() { return Object.keys(STORY.finds).map(Number).sort(function 
 function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length + (S.tasks >= TASKS.length ? STORY.truths.length : 0) + S.relics; }
 function playTruth(k, done) {
   var g = STORY.truths[k]; Sfx.play('star');
-  Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Gerçek Tarih', hold: g.art });
+  Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Gerçek Tarih', hold: g.art, ciddi: true });
 }
 function openSecrets() {
   var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0, end = S.tasks >= TASKS.length;
@@ -747,7 +752,7 @@ function openSecrets() {
 }
 
 /* ---------------- İki kişilik sahneler ---------------- */
-var dlg = null, homeVisits = 0;
+var dlg = null, skipping = false;
 var WHO = { salih: 'Yüzbaşı Salih', muaz: 'Teğmen Muaz' };
 function parseLine(l) {
   if (typeof l !== 'string') return l;
@@ -770,6 +775,12 @@ function poseFor(l) {
 }
 /* yassı eşyaların altındaki boşluk (%): avuca ve masaya tam otursun */
 var ALT = {"anahtar": 30, "cark": 8, "cay": 9, "foto": 10, "foto2": 10, "kutu": 19, "lale": 16, "mektup": 15, "simit": 32};
+/* Duyguya uygun emoji; aynı replikte hep aynısı çıkar. Gerçek tarih sahnelerinde (ciddi) kullanılmaz. */
+var EMO = { happy: '😊 😄 🎉', smile: '🙂 😊', grin: '😁 😄', laugh: '😂 🤣 😆', wink: '😉', surprised: '😮 😲', shocked: '😱 🤯', scared: '😨 🫣 😰', sad: '😢 🥺 😔', worry: '😟 😥', shy: '😅 🙈 😳', angry: '😠 😤', stern: '😐 😑', think: '🤔 🧐', doubt: '🤨 🧐', proud: '😎 💪 🏅', sleepy: '😴 🥱', relief: '😌 😮‍💨', ooh: '😯 👀', eyeroll: '🙄', smirk: '😏', dream: '💭 ✨', cringe: '😬 😖', mystery: '🤫 🕯️ 🔎', serve: '☕ 🫖', aside: '👀', explain: '☝️ 💡' };
+function emoji(l) {
+  var a = EMO[l.mood]; if (!a) return '';
+  a = a.split(' '); return a[l.text.length % a.length];
+}
 function placeItem(l) {
   var give = dlg.sun && l.who === 'muaz' && dlg.i === 0, tea = dlg.lines.slice(0, dlg.i).some(function (x) { return x.mood === 'serve'; });
   var desk = dlg.tek ? '' : dlg.item ? (give ? '' : dlg.item) : tea ? 'cay' : '';
@@ -781,17 +792,18 @@ var Dialog = {
   get active() { return !!dlg; },
   play: function (what, done, opts) {
     var lines = typeof what === 'string' ? DIALOGS[what] : what;
-    if (!lines || !lines.length) { if (done) done(); return; }
+    if (!lines || !lines.length || skipping) { if (done) done(); return; }
     if (dlg) { Dialog.queue.push([what, done, opts]); return; }
     opts = opts || {};
     dlg = { lines: lines.map(parseLine), i: 0, done: done, at: 0, face: { salih: 'idle', muaz: 'idle' } };
+    dlg.ciddi = !!opts.ciddi;
     dlg.item = opts.hold && STORY.arts.indexOf(opts.hold) >= 0 ? opts.hold : '';
     dlg.sun = !!(dlg.item && opts.src); /* yeni buluntu: avuçta sunulur */
     dlg.tek = !dlg.item && dlg.lines.every(function (l) { return l.who === 'salih'; });
     dlg.lines.forEach(function (l, k) { dlg.i = k; Art.load(poseFor(l)); }); dlg.i = 0;
-    $('app').classList.add('talking');
+    $('app').classList.add('talking'); $('playBtn').disabled = true;
     var box = $('dlg');
-    box.className = 'on' + (opts.clear ? ' clear' : '') + (opts.art || opts.src ? ' kart' : '') + (dlg.tek ? ' tek' : '');
+    box.className = 'on' + (opts.clear ? ' clear' : '') + (opts.art || opts.src ? ' kart' : '') + (dlg.tek ? ' tek' : '') + (dlg.ciddi ? ' ciddi' : '');
     $('dlgArt').innerHTML = opts.art || opts.src ? '<div class="ribbon">' + (opts.ribbon || 'Yeni') + '</div><div class="newart">' + (opts.src ? '<img src="' + opts.src + '" alt="">' : art(opts.art)) + '</div><h2>' + opts.title + '</h2><p>' + (opts.note || '') + '</p>' : '';
     Art.load('muaz_idle'); Art.load('salih_idle');
     Dialog.show();
@@ -807,7 +819,7 @@ var Dialog = {
       Art.load(name, function () { if (dlg === me && dlg.lines[dlg.i] === l) img.src = Art.url(name); });
     });
     placeItem(l);
-    var p = $('dlgText'); p.textContent = l.text; $('dlgName').textContent = WHO[l.who];
+    var p = $('dlgText'), e = dlg.ciddi ? '' : emoji(l); p.textContent = l.text; if (e) { var em = el('<span class="emo"></span>'); em.textContent = e; p.appendChild(em); } $('dlgName').textContent = WHO[l.who];
     $('dlgPanel').className = 'panel by-' + l.who; /* 'salih' sınıfı ana ekran figürünündür, konuşurken gizlenir */ void p.offsetWidth; p.className = 'go';
     $('dlgMore').textContent = dlg.i < dlg.lines.length - 1 ? 'Dokunun  ›' : 'Tamam';
   },
@@ -818,11 +830,13 @@ var Dialog = {
   },
   close: function () {
     if (!dlg) return;
-    var done = dlg.done; dlg = null; $('dlg').className = ''; $('app').classList.remove('talking');
+    var done = dlg.done; dlg = null; $('dlg').className = ''; $('app').classList.remove('talking'); $('playBtn').disabled = false;
     if (done) done();
     if (!dlg && Dialog.queue.length) { var q = Dialog.queue.shift(); Dialog.play(q[0], q[1], q[2]); }
   },
-  reset: function () { dlg = null; Dialog.queue = []; $('dlg').className = ''; $('app').classList.remove('talking'); }
+  /* Geç: art arda bağlı bütün konuşmaları ve bilgi kartlarını kapatır */
+  skip: function () { skipping = true; try { while (dlg) Dialog.close(); } finally { skipping = false; Dialog.queue = []; } },
+  reset: function () { dlg = null; Dialog.queue = []; $('dlg').className = ''; $('app').classList.remove('talking'); $('playBtn').disabled = false; }
 };
 /* Ana ekran sohbeti: hepsi kullanılmadan tekrar etmez */
 /* Her onarımdan sonra bir gizem sohbeti + bir latife; her kazanılan bölüm bir latife daha açar. Hak bitince yalnızca balon konuşur. */
@@ -875,7 +889,7 @@ function boot() {
     Art.load('bg_map', function () { $('mapBg').style.backgroundImage = 'url(' + Art.url('bg_map') + ')'; });
     $('mapScroll').addEventListener('scroll', renderMap);
     $('mapPath').addEventListener('click', mapClick);
-    $('dlg').addEventListener('click', function (e) { if (e.target.id === 'dlgSkip') { Sfx.play('tick'); Dialog.close(); } else Dialog.next(); });
+    $('dlg').addEventListener('click', function (e) { if (e.target.id === 'dlgSkip') { Sfx.play('tick'); Dialog.skip(); } else Dialog.next(); });
     on($('homeSalih').parentNode, function () { chatter(); });
     on($('roomChip'), openGallery); on($('galX'), closeGallery); on($('galPrev'), function () { galStep(-1); }); on($('galNext'), function () { galStep(1); });
     var gx = null;
@@ -886,7 +900,7 @@ function boot() {
     show('home'); initSocial(); renderHome();
     setInterval(function () { if (screen === 'home' && !cine && S.lives < 5) renderTop(); }, 1000);
     UI.ready = true;
-    if (!S.seen.intro) { S.seen.intro = 1; save(); Dialog.play('intro', null, { clear: true }); }
+    homeTalk();
   });
 }
 var UI = {

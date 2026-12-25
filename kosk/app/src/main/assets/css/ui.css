@@ -1,3 +1,5 @@
+@font-face{font-family:'Grandstander';font-weight:600;font-display:block;src:url(../fonts/grandstander-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Grandstander';font-weight:600;font-display:block;src:url(../fonts/grandstander-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02D9,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:'Rakam';font-display:block;src:url(../fonts/nunito-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0030-0039}
 @font-face{font-family:'Marcellus';font-weight:400;font-display:block;src:url(../fonts/marcellus-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Marcellus';font-weight:400;font-display:block;src:url(../fonts/marcellus-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02D9,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
@@ -313,3 +315,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 #dlg .talk[data-m=sad],#dlg .talk[data-m=worry],#dlg .talk[data-m=shy],#dlg .talk[data-m=sleepy],#dlg .talk[data-m=relief]{animation:mCok .7s ease-out 1 both}
 #dlg .talk[data-m=think],#dlg .talk[data-m=doubt],#dlg .talk[data-m=dream],#dlg .talk[data-m=eyeroll]{animation:mSallan 1.6s ease-in-out 1}
 #dlg .talk[data-m=angry],#dlg .talk[data-m=stern],#dlg .talk[data-m=proud],#dlg .talk[data-m=explain]{animation:mAtil .45s ease-out 1 both}
+/* Konuşma yazısı: iri ve şen */
+#dlgPanel{min-height:116px}
+#dlgText{font:600 17px/1.38 'Grandstander','Nunito',sans-serif;letter-spacing:.1px}
+#dlgText .emo{display:inline-block;margin-left:6px;font-size:21px;line-height:1;vertical-align:-3px;font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;animation:emo .5s .12s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes emo{from{opacity:0;transform:scale(.2) rotate(-25deg)}to{opacity:1;transform:none}}
+#dlg.ciddi #dlgText{font:600 15.5px/1.42 'Nunito',sans-serif}

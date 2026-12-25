@@ -16,8 +16,8 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 /* Geçiş reklamı: 5 dakikada en fazla 1. Sayfa yalnızca bölüm bitip ana ekrana dönülürken çağırır. */
 class Reklam {
     static final long ARALIK_MS = 5 * 60 * 1000L;
-    /* Google'ın DENEME reklam birimi; yayından önce kendi birimimizle değişecek */
-    private static final String BIRIM = "ca-app-pub-3940256099942544/1033173712";
+    /* AdMob birimi: Bolum sonu gecis */
+    private static final String BIRIM = "ca-app-pub-5425620592844224/6156288037";
     private final Activity act;
     private final SharedPreferences not;
     private InterstitialAd hazir;

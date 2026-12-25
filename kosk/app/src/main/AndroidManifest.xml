@@ -10,10 +10,10 @@
         android:fullBackupContent="@xml/yedek_eski"
         android:dataExtractionRules="@xml/yedek"
         android:hardwareAccelerated="true">
-        <!-- Google'ın herkese açık DENEME kimliği. Yayından önce Boğaz Kışlası'nın kendi AdMob kimliği yazılacak. -->
+        <!-- AdMob: Boğaz Kışlası (Android) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-5425620592844224~4601689905" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

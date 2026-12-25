@@ -82,6 +82,10 @@ def main():
         sinir = pg.evaluate("""() => { const r = []; for (let k = 0; k < 5; k++) { Dialog.reset(); document.querySelector('.salih').click(); r.push(document.getElementById('dlgMore').textContent === 'Tamam'); } Dialog.reset(); return r; }""")
         check('sohbet iki muhabbetten sonra tek cümleye iner', sinir == [False, False, True, True, True], sinir)
         check('ana ekranda konuşma balonu yok', pg.evaluate("!document.querySelector('.speech')"))
+        oto = pg.evaluate("""() => { UI.save.talk = null; UI.goHome(); const p = document.getElementById('dlgPanel').getBoundingClientRect(), b = document.getElementById('playBtn'), r = b.getBoundingClientRect();
+          const o = { on: Dialog.active, kapali: b.disabled, ust: p.top <= r.top && p.bottom >= r.bottom && p.left <= r.left && p.right >= r.right };
+          Dialog.play(['S:idle|İkinci konuşma'], null, { clear: true }); document.getElementById('dlgSkip').click(); o.son = !Dialog.active && !b.disabled; UI.save.talk = null; return o; }""")
+        check('muhabbet hemen başlar, Oyna düğmesini kaplar; Geç hepsini kapatır', oto == {'on': True, 'kapali': True, 'ust': True, 'son': True}, oto)
         pg.evaluate("Dialog.reset(); Dialog.play('intro', null, {clear: true})")
         pg.click('#dlgSkip')
 
@@ -141,7 +145,7 @@ def main():
         pg.click('#moreBtn')
         idle(pg)
         check('+5 hamle satın alma', pg.evaluate('UI.game.moves===5 && UI.game.state==="play"'))
-        pg.evaluate('UI.goHome()')
+        pg.evaluate('UI.goHome(true)')
 
         before = pg.evaluate('JSON.stringify(UI.save)')
         pg.reload()
@@ -211,7 +215,7 @@ def v2(pg, bad):
     check('geri: galeriyi kapatır', pg.evaluate('gameBack()') == 'ok' and not pg.is_visible('#gallery'))
 
     # harita
-    pg.evaluate('UI.save.level=57; UI.goHome()')
+    pg.evaluate('UI.save.level=57; UI.goHome(true)')
     pg.click('#side_map')
     pg.wait_for_timeout(300)
     box = pg.query_selector('.node[data-n="57"]')
@@ -221,7 +225,7 @@ def v2(pg, bad):
     pg.evaluate('document.getElementById("mapScroll").scrollTop=0')
     pg.wait_for_timeout(300)
     check('harita son bölüme kayar', pg.query_selector('.node[data-n="%d"]' % total) is not None)
-    pg.evaluate('UI.goHome()')
+    pg.evaluate('UI.goHome(true)')
 
     # tahtadaki gizemli eşya: iki temizlemede çıkar, deftere girer
     pg.evaluate("UI.save.seen.nrelic = 1; UI.startLevel ? UI.startLevel(4, 7) : 0")
@@ -230,14 +234,14 @@ def v2(pg, bad):
     pg.evaluate("""async () => { while (Dialog.active) Dialog.close(); let s = 0; while (Board.relic() && s++ < 60) { const q = Board.relic(); const p = [q.r, q.c]; if (!UI.over) Board.act(() => UI.game.booster('hammer', p)); await new Promise(r => setTimeout(r, 900)); } }""")
     pg.wait_for_timeout(500)
     check('gizemli eşya tahtadan çıkıp deftere girer', once['r'] and pg.evaluate("UI.save.relics") == once['n'] + 1, [once, pg.evaluate("UI.save.relics")])
-    pg.evaluate("UI.goHome()")
+    pg.evaluate("UI.goHome(true)")
 
     # Google yedeğinden dönen kayıt ve reklam çağrısı (yerel köprü taklidi)
     c2 = pg.context.browser.new_context(viewport={'width': 390, 'height': 844}); p2 = c2.new_page(); p2.route('http*://**/*', lambda r: r.abort())
     p2.add_init_script("""(() => { let d = JSON.stringify(Object.assign({}, { v: 1, level: 37, tasks: 9, coins: 777, stars: 3, seen: { intro: 1 }, inv: {} })); window.Yerel = { n: 0, yaz: t => { d = t; }, oku: () => d, reklam: () => { window.Yerel.n++; }, get d() { return d; } }; })()""")
     p2.goto(pg.url); p2.wait_for_function('window.UI && UI.ready')
     check('yedekten dönen kayıt yüklenir', p2.evaluate('[UI.save.level, UI.save.tasks, UI.save.coins]') == [37, 9, 777])
-    p2.evaluate('UI.startLevel(1, 5)'); p2.wait_for_timeout(300); p2.evaluate('UI.goHome()')
+    p2.evaluate('UI.startLevel(1, 5)'); p2.wait_for_timeout(300); p2.evaluate('UI.goHome(true)')
     once2 = p2.evaluate('Yerel.n')
     check('bölüm bitmeden çıkınca reklam istenmez, kayıt köprüye yazılır', once2 == 0 and p2.evaluate('JSON.parse(Yerel.d).level') == 37, once2)
     c2.close()
@@ -247,7 +251,7 @@ def v2(pg, bad):
     pg.evaluate('UI.save.level=57')
     pg.click('#soc_quests')
     check('sosyal panel açılır, geri kapatır', pg.is_visible('.so') and pg.evaluate('gameBack()') == 'ok')
-    pg.evaluate('UI.goHome()')
+    pg.evaluate('UI.goHome(true)')
     pg.click('#soc_army')
     pg.wait_for_timeout(500)
     opened = pg.is_visible('.so')
@@ -263,7 +267,7 @@ def v2(pg, bad):
 
     # on'un katları
     for n in range(10, total + 1, 10):
-        pg.evaluate('UI.goHome(); UI.save.level=%d; UI.save.lives=5' % n)
+        pg.evaluate('UI.goHome(true); UI.save.level=%d; UI.save.lives=5' % n)
         seen_all(pg)
         pg.evaluate('UI.startLevel(%d, %d)' % (n, n * 13))
         idle(pg)
@@ -279,7 +283,7 @@ def v2(pg, bad):
         check('bölüm %d oynanıyor, tahta eşit' % n, not [b for b in bad if b[0] == n], [b for b in bad if b[0] == n][:2])
 
     # son bölümü bitir, bölüm ekle: kaldığı yerden sürer
-    pg.evaluate('UI.goHome(); UI.save.level=LEVELS.length+1; UI.goHome()')
+    pg.evaluate('UI.goHome(true); UI.save.level=LEVELS.length+1; UI.goHome(true)')
     check('bütün bölümler bitince Usta Turu', 'Usta' in pg.inner_text('#playBtn') and pg.inner_text('#soon') != '')
     seen_all(pg)
     pg.evaluate('UI.setSeed(3)')
@@ -289,7 +293,7 @@ def v2(pg, bad):
     pg.evaluate('UI.game.goals.forEach(g=>g.left=0); Board.act(()=>{var h=UI.game.hint(); return h.shape==="tap"?UI.game.tap(h.a):UI.game.swap(h.a,h.b)})')
     pg.wait_for_selector('#winOk', timeout=120000)
     check('Usta Turu level değiştirmez', pg.evaluate('UI.save.level===LEVELS.length+1 && UI.save.usta===1'))
-    pg.evaluate('LEVELS.push(LEVELS[0]); UI.goHome()')
+    pg.evaluate('LEVELS.push(LEVELS[0]); UI.goHome(true)')
     check('bölüm eklenince sıradakinden sürer', pg.inner_text('#playBtn') == 'Oyna · Bölüm %d' % (total + 1), pg.inner_text('#playBtn'))
     pg.reload()
     pg.wait_for_function('window.UI && UI.ready')
@@ -308,7 +312,7 @@ def fuzz(pg, bad):
 
     seen_all(pg)
     for n in range(int(os.environ.get('BK_FROM', '1')), int(os.environ.get('BK_TO', '0')) + 1 or pg.evaluate('LEVELS.length') + 1):
-        pg.evaluate("""(n)=>{UI.goHome(); ["hammer","glove","rowblast","shuffle"].forEach(k=>UI.save.inv[k]=99);
+        pg.evaluate("""(n)=>{UI.goHome(true); ["hammer","glove","rowblast","shuffle"].forEach(k=>UI.save.inv[k]=99);
             UI.save.streak=n%4; UI.startLevel(n, n*77)}""", n)
         idle(pg)
         # iki farklı özel taş çiftini tahtaya yerleştirip birleştir
