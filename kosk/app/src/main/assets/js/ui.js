@@ -114,7 +114,7 @@ var GIFTS = [{ coins: 50 }, { hammer: 1 }, { coins: 80 }, { arrow: 1 }, { rowbla
 
 /* ---------------- Kayıt ---------------- */
 function fresh() {
-  return { v: 1, level: 1, stars: 0, coins: 300, lives: 5, lifeAt: 0, tasks: 0, streak: 0,
+  return { relics: 0, relicAt: {}, relicScene: 0, v: 1, level: 1, stars: 0, coins: 300, lives: 5, lifeAt: 0, tasks: 0, streak: 0,
     inv: { hammer: 2, glove: 2, rowblast: 2, shuffle: 2, arrow: 2, bomb: 2, orb: 1 },
     chests: {}, usta: 0, lossRun: 0, chat: [], daily: { last: '', i: 0 }, set: { music: true, sfx: true, vib: true }, seen: {} };
 }
@@ -143,7 +143,7 @@ function face(f) { var a = FACES[f] || [f]; faceAt[f] = faceAt[f] === undefined 
 function bust(f) { return '<div class="bust"><img src="img/salih_' + face(f) + '.webp" alt=""></div>'; }
 function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 function on(node, f) { if (node) node.addEventListener('click', function (e) { Sfx.play('tick'); f(e); }); }
-function toast(t) { var n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.remove('on'); }, 1800); }
+function toast(t, ms) { var n = $('toast'); n.classList.toggle('uzun', !!ms); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.remove('on'); }, ms || 1800); }
 function show(name) {
   screen = name;
   ['home', 'game', 'map'].forEach(function (s) { $(s).classList.toggle('on', s === name); });
@@ -216,6 +216,9 @@ function renderTop() {
 }
 function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function chestInfo() { var done = allDone() ? S.usta : S.level - 1, next = Math.floor(done / 5) * 5 + 5; return { have: done % 5, next: next }; }
+/* Salih'in kısa sözleri: tek satır, alttaki konuşma kutusunda */
+function homeLine() { return S.tasks < TASKS.length && S.stars >= TASKS[S.tasks].cost ? 'Yıldızınız hazır. Onarıma başlayalım mı?' : LINES[Math.min(TASKS.length, S.tasks)]; }
+function say(text, mood) { Dialog.play([{ who: 'salih', mood: mood || 'smile', text: text }], null, { clear: true }); }
 function renderHome() {
   setRoom(); renderTop();
   var canTask = S.tasks < TASKS.length && S.stars >= TASKS[S.tasks].cost, gift = S.daily.last !== today(), ch = chestInfo();
@@ -225,7 +228,6 @@ function renderHome() {
     on(b, function () { var k = b.getAttribute('data-k'); if (k === 'tasks') openTasks(); else if (k === 'gift') openGift(); else if (k === 'chest') openChestInfo(); else if (k === 'map') openMap(); else openSettings(); });
   });
   var rs = roomState();
-  $('speech').textContent = canTask ? 'Yıldızınız hazır. Onarıma başlayalım mı?' : LINES[Math.min(TASKS.length, S.tasks)];
   var ready = canTask || S.tasks >= TASKS.length, hf = 'salih_' + (ready ? ['happy', 'grin', 'proud'] : ['idle', 'smile', 'dream', 'explain'])[(S.tasks + S.level) % (ready ? 3 : 4)];
   Art.load(hf, function () { $('homeSalih').src = Art.url(hf); });
   holdImg($('homeHold'), 'salih', IDLE_HOLD.salih[(S.tasks * 2 + S.level - 1) % IDLE_HOLD.salih.length]);
@@ -235,7 +237,7 @@ function renderHome() {
   $('soon').textContent = allDone() ? 'Yeni bölümler yolda' : '';
   renderSocial();
 }
-function goHome() { closeGallery(); if (++homeVisits % 4 === 0) setTimeout(function () { chatter(true); }, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
+function goHome() { closeGallery(); setTimeout(relicScene, 700); if (++homeVisits % 4 === 0) setTimeout(function () { chatter(true); }, 900); closeModal(); closeSheet(); Board.unload(); G = null; show('home'); renderHome(); }
 
 /* ---------------- Onarım ---------------- */
 function openTasks() {
@@ -276,7 +278,10 @@ function restore(i) {
       beam.style.opacity = 0;
       var end = function () { cine = false; $('home').classList.remove('cine'); bg.removeAttribute('data-room'); renderHome(); };
       var find = STORY.finds[i], after = function () {
-        if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () { roomDone(t.room, end); }, { clear: true });
+        if (finished) Dialog.play(DIALOGS.places[t.room] || [], function () {
+          if (S.tasks < TASKS.length) { roomDone(t.room, end); return; }
+          playTruth(0, function () { roomDone(t.room, end); });
+        }, { clear: true });
         else end();
       };
       Dialog.play(['M:' + (DIALOGS.taskMoods[i] || 'happy') + '|' + (DIALOGS.tasks[i] || 'Güzel oldu komutanım.'), 'S:' + ['happy', 'proud', 'smile', 'explain', 'laugh', 'relief', 'talk', 'dream'][i % 8] + '|' + t.say], function () {
@@ -453,7 +458,7 @@ function startLevel(n, seed, usta) {
   $('goals').innerHTML = game.goals.map(function (g, i) { return '<div class="goal" id="goal' + i + '">' + art(goalArt(g)) + '<b>' + g.left + '</b></div>'; }).join('');
   setMoves(game.moves); setFace('idle'); renderBoosters();
   $('tip').classList.remove('on'); $('praise').className = '';
-  Board.load(game);
+  Board.load(game); placeRelic(n, usta);
   queueTips(n, game);
 }
 /* Yeni parça kartı: her parça ilk görüldüğünde bir kez */
@@ -486,6 +491,11 @@ function queueTips(n, game) {
   Object.keys(found).forEach(function (k) { if (!S.seen['b' + k] && BLOCKS[k]) tipQueue.push({ key: 'b' + k, tip: BLOCKS[k] }); });
   var g0 = G, cards = newElements(game);
   setTimeout(function () { if (G !== g0 || g0.over) return; var boss = (game.big || []).some(function (b) { return b.type === 'chandelier' || b.type === 'tower'; }), go = function () { setTimeout(nextTip, 200); };
+    if (Board.relic() && !S.seen.nrelic) {
+      S.seen.nrelic = 1; save(); Sfx.play('newcard');
+      var go0 = go; go = function () { Dialog.play(['M:surprised|Komutanım, şu taşın altında bir şey parlıyor!', 'S:explain|Parlayan karenin üstünde iki eşleştirme yapın, eşya gün yüzüne çıksın.', 'M:shy|Zorunlu değilmiş. Ama ben merakımdan uyuyamam.'], go0, { src: 'img/s_fener.webp', title: 'Gizemli Eşya', note: 'Bazı bölümlerde taşların altında bir sır saklıdır.' }); };
+      if (!cards.length && !boss) { go(); return; }
+    }
     if (cards.length) introCards(cards, go); else if (boss) Dialog.play(pick('bossPre'), go); else nextTip(); }, 700);
 }
 function nextTip() {
@@ -561,6 +571,13 @@ var hooks = {
     else apply();
   },
   moves: setMoves,
+  relic: function (client) {
+    var g = G, k = S.relics; if (!g || k >= RELICS.length || S.relicAt[g.n]) return;
+    var x = RELICS[k], r = $('face').parentNode.getBoundingClientRect();
+    S.relicAt[g.n] = 1; S.relics++; S.coins += 25; if (S.relics % 6 === 0) S.relicScene = S.relics / 6; save();
+    flyImg('img/s_' + x.art + '.webp', client, [r.left + 38, r.top + 38], 84, 1100, function () { if (G === g && !g.over) setFace('happy'); });
+    word(x.name, true); toast(x.note, 4200);
+  },
   coins: function (add, client) { if (client) { var r = $('face').parentNode.getBoundingClientRect(); flyImg(Art.url('i_coin'), client, [r.left + 38, r.top + 38], 24, 520); } },
   praise: function (w) { word(w); if (G && G.game.moves > 5) { setFace('happy'); var g = G; setTimeout(function () { if (G === g && g.face === 'happy' && !g.over) setFace('idle'); }, 1600); } },
   banner: function (t) { word(t, true); },
@@ -679,18 +696,38 @@ function renderSocial() {
   });
 }
 
+/* ---------------- Tahtadan çıkan gizemli eşyalar ----------------
+   3. bölümden sonra her çift bölümde, eşya bulunana kadar. Zorunlu hedef değildir, bölümün taş dizilimini etkilemez. */
+var RELICS = []; STORY.relics.forEach(function (s, k) { s.items.forEach(function (x) { RELICS.push({ set: k, art: x[0], name: x[1], note: x[2] }); }); });
+function placeRelic(n, usta) { Board.setRelic(!usta && n >= 4 && n % 2 === 0 && !S.relicAt[n] && S.relics < RELICS.length ? RELICS[S.relics].art : null); }
+function relicScene() {
+  if (!S.relicScene || screen !== 'home' || cine || dlg) return;
+  var s = STORY.relics[S.relicScene - 1]; S.relicScene = 0; save(); Sfx.play('star');
+  Dialog.play(s.lines, null, { clear: true, src: 'img/s_' + s.items[5][0] + '.webp', title: s.name, note: 'Altı parça tamamlandı.', ribbon: 'Takım', hold: s.items[5][0] });
+}
 /* ---------------- Sır Defteri ---------------- */
 var LALE = { 13: 1, 25: 1, 30: 2, 34: 1, 38: 1 };
 function findList() { return Object.keys(STORY.finds).map(Number).sort(function (a, b) { return a - b; }); }
-function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length; }
+function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length + (S.tasks >= TASKS.length ? STORY.truths.length : 0) + S.relics; }
+function playTruth(k, done) {
+  var g = STORY.truths[k]; Sfx.play('star');
+  Dialog.play(g.lines, done, { clear: true, src: 'img/s_' + g.art + '.webp', title: g.title, note: g.note + '<small class="src">' + g.src + '</small>', ribbon: 'Gerçek Tarih', hold: g.art });
+}
 function openSecrets() {
-  var L = findList(), n = foundCount(), lale = 0;
+  var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0, end = S.tasks >= TASKS.length;
   L.forEach(function (i) { if (i < S.tasks) lale += LALE[i] || 0; });
-  S.sirSeen = n; save();
+  S.sirSeen = foundCount(); save();
   $('sheetBody').innerHTML = '<button class="x" id="sheetX">&times;</button><h2>Sır Defteri</h2><p class="progt">' + n + ' / ' + L.length + ' buluntu · ' + lale + ' / 7 lale</p><div class="lale7">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<img src="img/s_lale.webp" alt=""' + (k < lale ? '' : ' class="no"') + '>'; }).join('') + '</div><div class="sir">' +
-    L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? '<button data-f="' + i + '"><img src="img/s_' + f.art + '.webp" alt="">' + f.title + '</button>' : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div>';
+    L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? '<button data-f="' + i + '"><img src="img/s_' + f.art + '.webp" alt="">' + f.title + '</button>' : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div><h2 class="gt">Tahtadan Çıkanlar</h2><p class="progt">' + S.relics + ' / ' + RELICS.length + ' eşya</p>' + STORY.relics.map(function (s, k) {
+      return '<p class="say4">' + s.name + '</p><div class="sir">' + s.items.map(function (x, j) { var i = k * 6 + j; return i < S.relics ? '<button data-r="' + i + '"><img src="img/s_' + x[0] + '.webp" alt="">' + x[1] + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>'; }).join('') + '<h2 class="gt">Gerçek Tarih</h2><p class="progt">' + (end ? 'Bunlar kurgu değil; 1453’te yaşandı.' : 'Hikâyenin sonunda açılır.') + '</p><div class="sir">' +
+    STORY.truths.map(function (g, k) { return end ? '<button data-g="' + k + '"><img src="img/s_' + g.art + '.webp" alt="">' + g.title + '</button>' : '<button class="no" disabled><b>?</b>1453</button>'; }).join('') + '</div>';
   $('sheet').classList.add('on');
   on($('sheetX'), closeSheet);
+  Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-r]'), function (b) { on(b, function () {
+    var x = RELICS[+b.getAttribute('data-r')];
+    modal('<h2>' + x.name + '</h2><img class="sirbig" src="img/s_' + x.art + '.webp" alt=""><p>' + x.note + '</p><p class="progt">' + STORY.relics[x.set].name + '</p><div class="col"><button class="btn primary" data-a="ok">Kapat</button></div>', { back: closeModal, a: { ok: closeModal } });
+  }); });
+  Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-g]'), function (b) { on(b, function () { closeSheet(); playTruth(+b.getAttribute('data-g')); }); });
   Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-f]'), function (b) {
     on(b, function () {
       var i = +b.getAttribute('data-f'), f = STORY.finds[i];
@@ -780,12 +817,12 @@ function chatter(auto) {
   var st = talkState(), story = STORY.talks[S.tasks];
   if (st.n >= TALKS) {
     if (auto === true) return;
-    var w = S.tasks < TASKS.length ? STORY.wait : STORY.waitEnd, sp = $('speech');
-    sp.textContent = w[waitAt++ % w.length].replace('{is}', S.tasks < TASKS.length ? TASKS[S.tasks].name : '');
-    sp.classList.remove('pop'); void sp.offsetWidth; sp.classList.add('pop'); Sfx.play('tick');
+    var w = [homeLine()].concat(S.tasks < TASKS.length ? STORY.wait : STORY.waitEnd);
+    say(w[waitAt++ % w.length].replace('{is}', S.tasks < TASKS.length ? TASKS[S.tasks].name : '')); Sfx.play('tick');
     return;
   }
   st.n++;
+  if (S.tasks >= TASKS.length && !S.truth2) { S.truth2 = 1; save(); playTruth(1); return; }
   if (story && !st.told) {
     st.told = 1; save();
     var last = STORY.finds[S.tasks - 1];
@@ -823,7 +860,7 @@ function boot() {
     $('mapScroll').addEventListener('scroll', renderMap);
     $('mapPath').addEventListener('click', mapClick);
     $('dlg').addEventListener('click', function (e) { if (e.target.id === 'dlgSkip') { Sfx.play('tick'); Dialog.close(); } else Dialog.next(); });
-    on($('homeSalih').parentNode, function () { chatter(); }); on($('speech'), function () { chatter(); });
+    on($('homeSalih').parentNode, function () { chatter(); });
     on($('roomChip'), openGallery); on($('galX'), closeGallery); on($('galPrev'), function () { galStep(-1); }); on($('galNext'), function () { galStep(1); });
     var gx = null;
     $('gallery').addEventListener('pointerdown', function (e) { gx = e.clientX; });

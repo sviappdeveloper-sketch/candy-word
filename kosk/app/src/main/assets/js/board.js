@@ -508,7 +508,7 @@ function draw() {
   cx.setTransform(dpr, 0, 0, dpr, shx * dpr, shy * dpr);
   var r, c, s;
   for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { s = st[r][c]; if (s && s.dust) cx.drawImage(sprite('b_dust' + Math.min(2, s.dust)), ox + c * cs, oy + r * cs, cs, cs); }
-  drawFloor();
+  drawFloor(); drawRelic();
   if (selected) { cx.globalAlpha = .9; rr(cx, ox + selected[1] * cs + 2, oy + selected[0] * cs + 2, cs - 4, cs - 4, cs * .18); cx.fillStyle = 'rgba(235,207,138,.18)'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#EBCF8A'; cx.stroke(); cx.globalAlpha = 1; }
   var lifted = [];
   for (var id in sprites) { var p = sprites[id]; if (p.lift) lifted.push(p); else drawPiece(p); }
@@ -784,9 +784,41 @@ function slide(p, path, delay, turn) {
   }, function () { p.r = b[0]; p.c = b[1]; p.s = 1; });
   return (delay || 0) + dur;
 }
+/* Gizemli eşya: taşın altında saklı, iki temizlemede çıkar; motora dokunmaz */
+var relic = null;
+function pickRelicCell() {
+  var ok = [];
+  for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+    var g = game.cells[r][c]; if (!g || !g.piece || g.piece.kind !== 'gem') continue;
+    if (g.block || g.web || g.glass || g.veil || g.cat || g.ivy || g.dust || g.belt || g.portal || g.exit || (g.turn !== undefined && g.turn !== null)) continue;
+    if ((game.mosaics || []).some(function (m) { return r >= m.r && r < m.r + m.h && c >= m.c && c < m.c + m.w; })) continue;
+    if (c > 0 && c < cols - 1 && r > 0) ok.push([r, c]);
+  }
+  return ok.length ? ok[Math.random() * ok.length | 0] : null;
+}
+function drawRelic() {
+  if (!relic) return;
+  var x = X(relic.c), y = Y(relic.r), h = cs * .47, k = relic.k || 0;
+  cx.save(); rr(cx, x - h, y - h, h * 2, h * 2, cs * .16); cx.fillStyle = relic.hp > 1 ? '#5A3C1E' : '#8A6526'; cx.fill();
+  cx.lineWidth = Math.max(2, cs * .07); cx.strokeStyle = '#FFE08A'; cx.stroke(); cx.restore();
+  cx.globalCompositeOperation = 'lighter'; blit(G_GOLD, x, y, cs * (1.7 + .5 * k), 0, (relic.hp > 1 ? .55 : .8) + .2 * k); cx.globalCompositeOperation = 'source-over';
+  if (relic.img && relic.img.width) cx.drawImage(relic.img, x - cs * .42, y - cs * .42, cs * .84, cs * .84);
+}
+function relicHit(r, c, delay) {
+  if (!relic || relic.r !== r || relic.c !== c || relic.hp < 1 || relic.turn === hitTurn) return;
+  relic.turn = hitTurn; relic.hp--;
+  var o = relic;
+  after(delay + 60, function () {
+    var x = X(c), y = Y(r); dust(x, y, 3); sparks(x, y, 10, 4); flash(x, y, G_GOLD, cs, cs * 2.4, 380);
+    if (o.hp > 0) { Sfx.play('woodBreak'); return; }
+    if (relic === o) relic = null;
+    fx.push({ k: 'shock', x: x, y: y, r: cs * 2.2, t: 0, d: 480 }); Sfx.play('star'); if (hooks.relic) hooks.relic(clientOf([r, c]));
+  });
+}
+var hitTurn = 0;
 function popPiece(p, delay, noBurst) {
   if (!p || p.gone) return;
-  p.gone = true;
+  p.gone = true; relicHit(Math.round(p.r), Math.round(p.c), delay);
   tw(95, delay, function (k) { p.s = 1 + .24 * outQuad(k); p.glow = k * .9; }, function () {
     delete sprites[p.id];
     if (noBurst) return;
@@ -828,7 +860,7 @@ function playEvent(e, stepSpecial) {
     case 'spawnSpecial': {
       var x = e.at[1], y = e.at[0];
       (e.from || []).forEach(function (id) {
-        var q = sprites[id]; if (!q) return; q.gone = true;
+        var q = sprites[id]; if (!q) return; q.gone = true; relicHit(Math.round(q.r), Math.round(q.c), t);
         moveTo(q, y, x, 150, t, function (k) { return k * k; }, function () { if (sprites[id] === q) delete sprites[id]; });
         tw(150, t, function (k) { q.glow = k * .7; q.s = 1 - .2 * k; });
       });
@@ -1060,6 +1092,7 @@ function fireFx(e) {
 }
 
 function playStep(step) {
+  hitTurn++;
   return new Promise(function (resolve) {
     var end = 0, special = { born: {} }, news = [], paths = {}, i, e;
     var list = Array.isArray(step) ? step : (step.events || [step]);
@@ -1144,6 +1177,7 @@ function glintLoop() {
       if (ids.length) { var p = sprites[ids[Math.random() * ids.length | 0]]; tw(650, 0, function (k) { p.glint = k < 1 ? k : 0; }); }
       ids.forEach(function (i) { var q = sprites[i]; if (q.timer !== undefined && q.timer !== null && q.timer <= 3) pulse(q); });
       for (var b in bigs) if (bigs[b].type === 'chandelier') sway(bigs[b], .45);
+      if (relic) { var rl = relic; tw(1100, 0, function (k) { rl.k = Math.sin(k * Math.PI); }, function () { rl.k = 0; }); for (var si = 0; si < 5; si++) part({ x: X(rl.c) + (Math.random() - .5) * cs, y: Y(rl.r) + (Math.random() - .5) * cs, vx: 0, vy: -cs * .5, g: 0, img: STAR4, sz: cs * .34, life: .6 + Math.random() * .5, add: 1 }); }
     }
     glintLoop();
   }, 3200);
@@ -1248,8 +1282,13 @@ var Board = {
     ids.forEach(function (id) { var p = sprites[id], r = p.r, c = p.c; p.r = r - rows; p.a = 0; end = Math.max(end, fall(p, [[r, c]], 60 + c * 28 + (rows - r) * 18)); });
     after(end + 20, function () { busy = false; speed = 1; if (queued) { var q = queued; queued = null; act(q); } else armHint(); });
   },
-  unload: function () { game = null; clearTimeout(hintTimer); tweens = []; parts = []; fx = []; guide = null; hintCells = null; selected = null; boosterMode = null; },
+  unload: function () { game = null; relic = null; clearTimeout(hintTimer); tweens = []; parts = []; fx = []; guide = null; hintCells = null; selected = null; boosterMode = null; },
   layout: layout,
+  setRelic: function (art) {
+    relic = null; var at = art && pickRelicCell(); if (!at) return;
+    relic = { r: at[0], c: at[1], hp: 2, img: new Image() }; relic.img.onload = draw; relic.img.src = 'img/s_' + art + '.webp';
+  },
+  relic: function () { return relic && { r: relic.r, c: relic.c, hp: relic.hp }; },
   play: play,
   act: act,
   isBusy: function () { return busy; },

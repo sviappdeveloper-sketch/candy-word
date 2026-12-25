@@ -130,8 +130,37 @@ f[39] = { art: 'defter', title: 'Seyir Defteri', note: 'Son satır: “Yedinci l
 t[40] = ['M:happy|Altı lale tamam. Kapıyı açalım mı?', 'S:explain|Önce deniz fenerini yakalım. Elif Hanım’ın yolu aydınlık olsun.', 'M:shy|Ben de çayı açık demleyeyim. Misafire ayıp olmasın.'];
 t[41] = ['S:think|Elif Hanım hep gece yarısı dönermiş. Saat üçte kimseyi görmemiş.', 'M:scared|Dün gece bekledim komutanım. Kalem kendi kendine oynadı.', 'S:doubt|Kendi kendine mi?', 'M:shy|Ucunda bir pati vardı ama karanlıktı, yemin edemem.', 'S:smirk|Dosya kapanmadı Muaz. Yedinci lale hâlâ dışarıda bir yerde.'];
 
+/* Tahtadan çıkan eşyalar: sırayla bulunur, altısı bir takım; takım bitince lines sahnesi oynar */
+var rel = [
+  { name: 'Nöbetçinin Cebi', items: [
+    ['pusula', 'Cep Pusulası', 'İbresi yalnızca saat üçte oynuyor.'], ['anahtar', 'Minik Anahtar', 'Üstünde “bu değil” yazıyor. Yardımı dokundu mu, emin değiliz.'], ['mum', 'Yarım Mum', 'Üflenmemiş, kendiliğinden sönmüş. Hem de nazikçe.'],
+    ['mektup', 'Islanmış Not', 'Mürekkebi dağılmış. Okunan tek kelime: “kedi”.'], ['cark', 'Küçük Çark', 'Hiçbir saate uymuyor. Muaz’ınkinde denendi, artık o da çalışmıyor.'], ['defter', 'Cep Defteri', 'İçinde tek bir liste var: çay, şeker, sır.']], lines: [
+    'M:think|Altı parça da aynı cepten düşmüş. Sahibi hep saat üçte geziyormuş.', 'S:think|Pusula, mum, anahtar... Bu adam nöbet tutmuyor, bir şey arıyormuş.', 'M:explain|Listesinde “çay, şeker, sır” yazıyor. İkisi bizde var.', 'S:smirk|Üçüncüsü de sende durmaz zaten.'] },
+  { name: 'Denizden Gelenler', items: [
+    ['sise', 'Yosunlu Şişe', 'İçinde mektup yok. Başka bir şişenin yeri çizilmiş.'], ['gemi', 'Yorgun Kayık', 'Onlarca kez yamanmış. Son yama daha ıslak.'], ['can', 'Sis Çanı', 'Kendi kendine çalmıyor. Muaz öyle diyor, biz de inanıyoruz.'],
+    ['durbun', 'Tek Gözlü Dürbün', 'Ters tutunca geçmiş görünüyormuş. Muaz henüz düz tutmayı denemedi.'], ['foto', 'Solmuş Resim', 'Altı kişi denize bakıyor. Biri de tam bize.'], ['fener', 'Tuzlu Fener', 'Camında parmak izleri var. Tam altı tane, aynı elden.']], lines: [
+    'M:scared|Altı parmaklı el, ıslak yama, resimden bize bakan biri...', 'S:explain|Altıncı iz, eldivenin dikişi olabilir Muaz.', 'M:relief|Oh, içim rahatladı komutanım.', 'S:doubt|Yalnız resimdeki kimsenin elinde eldiven yok.'] },
+  { name: 'Sofradan Kalanlar', items: [
+    ['simit', 'Taş Simit', 'Kırk yıllık. Muaz yine de bir ısırık almış.'], ['kumsaati', 'Çay Saati', 'Demlenme süresini ölçüyor. Muaz’ın çayı için yedi kez çevirmek gerek.'], ['kutu', 'Baharat Kutusu', 'Kapağında “açma” yazıyor. İçinden not çıktı: “Dedim sana.”'],
+    ['tokmak', 'Mutfak Tokmağı', 'Sapında yedi çentik var. Altısı eski, biri dün atılmış.'], ['cicek', 'Uyanan Laleler', 'Kurumuşlardı. Suya konunca kokuları geri geldi.'], ['defter', 'Yarım Tarif', 'Son malzeme yırtılmış. Kalan harfler: “...le”.']], lines: [
+    'M:think|Tarifin son malzemesi “...le” diye bitiyor. Lale mi yoksa?', 'S:explain|Yedi çentik, uyanan laleler... Bu tarif yemek için değil, saymak için.', 'M:surprised|Yani aşçı da laleleri biliyormuş!', 'S:smirk|Bilmeyen bir biz kalmışız.'] },
+  { name: 'Komutanın Masası', items: [
+    ['ferman', 'Boş Ferman', 'Mühür var, yazı yok. Altında küçücük: “Siz doldurun.”'], ['lale', 'Fazladan Lale', 'Arkasında “8/7” yazıyor. Birinin hesabı ya çok kötü ya çok iyi.'], ['sancak', 'Küçük Flama', 'Rüzgârsız odada dalgalanıyor.'],
+    ['anahtar', 'Yarım Anahtar', 'Öbür yarısının yeri mektupta yazıyormuş.'], ['foto2', 'Kesik Resim', 'Kesilen yerden yalnızca bir pati görünüyor.'], ['mektup', 'Açılmamış Zarf', 'Üstünde “Muaz açmasın” yazıyor. Zarf kırk yıllık.']], lines: [
+    'M:angry|Zarfta “Muaz açmasın” yazıyor! Kırk yıl önceden!', 'S:laugh|Seni iyi tanıyan biri yazmış demek.', 'M:shy|Açtım komutanım. İçinde “Biliyordum” yazıyor.', 'S:shocked|...Bu dosyayı bir süre kimseye anlatmayalım.'] }
+];
+
+/* GERÇEK TARİH: buradaki olgular kaynaklıdır, süsleme eklenmez (kurgu yalnızca Elif/Halil çerçevesi ve latifeler).
+   Kaynak: Nicolò Barbaro'nun 1453 kuşatma günlüğü (3 ve 16-25 Mayıs kayıtları), İngilizce çevirisi deremilitari.org/?p=2848; Calegaria = Eğrikapı çevresi. */
+var g = [
+  { art: 'defter', title: 'On İki Denizci', note: '3 Mayıs 1453: Kuşatılmış İstanbul’dan yardım aramaya çıkan on iki denizci, kimseyi bulamayınca görevleri için geri döndü.', src: 'Kaynak: Kuşatmayı şehirde yaşayan Nicolò Barbaro’nun günlüğü', lines: [
+    'S:explain|Elif Hanım dedesinin son sırrını verdi. Bu seferki masal değil Muaz, gerçek.', 'M:surprised|1453 baharı, İstanbul kuşatma altında. On iki denizci küçük bir gemiye binmiş.', 'S:talk|Türk kıyafetiyle gece yarısı süzülüp Venedik donanmasını aramaya çıkmışlar.', 'M:worry|Ege’ye varmışlar, donanma yok. Biri “Şehir düşmüştür, dönmeyelim” demiş.', 'S:dream|Ötekiler “Bizi imparator gönderdi, dönüp haber vereceğiz” demiş. Ve dönmüşler.', 'M:sad|Kurtulmuşken geri dönmek... Ben yolda en az üç çay molası verirdim.', 'S:proud|Karşı saftan da olsa sözünde durana saygı duyulur. Halil Komutan bunu saklamış.', 'M:dream|Demek kapı bu yüzden açık kalsın istemiş: sözünü tutan dönebilsin diye.'] },
+  { art: 'mum', title: 'Yerin Altındaki Sesler', note: 'Mayıs 1453: Osmanlı lağımcıları surların altına tüneller kazdı. 16 Mayıs’ta bulunan tüneli gece duyulan kazma sesi ele verdi.', src: 'Kaynak: Nicolò Barbaro’nun günlüğü, 16-25 Mayıs 1453', lines: [
+    'M:scared|Komutanım, gece yerin altından yine ses geldi. Tık... tık...', 'S:explain|Bunun da gerçeği var. 1453’te Osmanlı lağımcıları surların altına tünel kazıyordu.', 'M:surprised|Karanlıkta, toprağın altında, ellerinde kazmayla mı?', 'S:talk|Evet. Şehirdekiler de gece kazma sesini duyup karşıdan tünel açmış.', 'M:shocked|Yani surun üstünde bir savaş, altında bir savaş daha!', 'S:dream|Barbaro, on gün içinde Eğrikapı çevresinde bulunan yedi tüneli yazmış.', 'M:shy|Bizim sese baktım komutanım. Kediymiş, postalımı kazıyordu.', 'S:laugh|Onun da kendince bir kuşatması var demek.'] }
+];
+
 root.STORY = {
-  finds: f, talks: t,
+  finds: f, talks: t, truths: g, relics: rel,
   /* kim neyi tutabilir (avuç ya da yumruk) */
   hold: { salih: 'durbun ferman tokmak mum sise sancak cicek'.split(' '), muaz: 'mektup defter kutu fener pusula anahtar lale simit gemi cark kumsaati foto foto2 can'.split(' ') },
   /* sohbet hakkı bitince konuşma balonu; {is} = sıradaki onarım */

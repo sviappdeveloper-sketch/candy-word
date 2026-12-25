@@ -72,15 +72,16 @@ def main():
         check('her replikte geçerli yüz var, görseller tam', not yuz['bad'] and not yuz['miss'] and yuz['tm'] and yuz['n'] >= 24, yuz)
         check('iki karakter de en az 20 yüz kullanıyor', yuz['s'] >= 20 and yuz['m'] >= 20, yuz)
         gizem = pg.evaluate("""async () => {
-          const bad = [], miss = new Set(), all = [].concat(...Object.values(STORY.finds).map(f => f.lines), ...STORY.talks);
+          const bad = [], miss = new Set(), all = [].concat(...Object.values(STORY.finds).map(f => f.lines), ...STORY.truths.map(g => g.lines), ...STORY.relics.map(g => g.lines), ...STORY.talks);
           all.forEach(l => { const m = /^[SM]:([a-z]+)\\|(.+)$/.exec(l); if (!m || DIALOGS.moods.indexOf(m[1]) < 0 || m[2].length > 90) bad.push(l); });
           const L = [...STORY.hold.salih.map(x => 'salih_e_' + x), ...STORY.hold.muaz.map(x => 'muaz_e_' + x), ...STORY.hold.salih.concat(STORY.hold.muaz).map(x => 's_' + x)];
           for (const n of L) await new Promise(r => { const i = new Image(); i.onload = r; i.onerror = () => { miss.add(n); r(); }; i.src = 'img/' + n + '.webp'; });
           const arts = STORY.hold.salih.concat(STORY.hold.muaz);
           return { bad, miss: [...miss], finds: Object.keys(STORY.finds).length, talks: STORY.talks.length, artOk: Object.values(STORY.finds).every(f => arts.indexOf(f.art) >= 0) }; }""")
         check('gizem: replikler, buluntular ve el görselleri tam', not gizem['bad'] and not gizem['miss'] and gizem['artOk'] and gizem['finds'] >= 30 and gizem['talks'] == 42, gizem)
-        sinir = pg.evaluate("""() => { const r = []; for (let k = 0; k < 5; k++) { Dialog.reset(); document.querySelector('.salih').click(); r.push(Dialog.active); } Dialog.reset(); return { r, balon: document.getElementById('speech').textContent }; }""")
-        check('sohbet iki muhabbetten sonra durur', sinir['r'] == [True, True, False, False, False] and len(sinir['balon']) > 20, sinir)
+        sinir = pg.evaluate("""() => { const r = []; for (let k = 0; k < 5; k++) { Dialog.reset(); document.querySelector('.salih').click(); r.push(document.getElementById('dlgMore').textContent === 'Tamam'); } Dialog.reset(); return r; }""")
+        check('sohbet iki muhabbetten sonra tek cümleye iner', sinir == [False, False, True, True, True], sinir)
+        check('ana ekranda konuşma balonu yok', pg.evaluate("!document.querySelector('.speech')"))
         pg.evaluate("Dialog.reset(); Dialog.play('intro', null, {clear: true})")
         pg.click('#dlgSkip')
 
@@ -222,6 +223,15 @@ def v2(pg, bad):
     check('harita son bölüme kayar', pg.query_selector('.node[data-n="%d"]' % total) is not None)
     pg.evaluate('UI.goHome()')
 
+    # tahtadaki gizemli eşya: iki temizlemede çıkar, deftere girer
+    pg.evaluate("UI.save.seen.nrelic = 1; UI.startLevel ? UI.startLevel(4, 7) : 0")
+    pg.wait_for_timeout(2200)
+    once = pg.evaluate("({ r: Board.relic(), n: UI.save.relics })")
+    pg.evaluate("""async () => { while (Dialog.active) Dialog.close(); let s = 0; while (Board.relic() && s++ < 60) { const q = Board.relic(); const p = [q.r, q.c]; if (!UI.over) Board.act(() => UI.game.booster('hammer', p)); await new Promise(r => setTimeout(r, 900)); } }""")
+    pg.wait_for_timeout(500)
+    check('gizemli eşya tahtadan çıkıp deftere girer', once['r'] and pg.evaluate("UI.save.relics") == once['n'] + 1, [once, pg.evaluate("UI.save.relics")])
+    pg.evaluate("UI.goHome()")
+
     # sosyal ve ordu kancaları, sahne oynatıcı
     check('ana ekranda Silahhane ve sosyal düğmeler', pg.evaluate('document.querySelectorAll("#sideL button").length===5 && !!document.querySelector("#soc_sir") && !!document.querySelector("#soc_army.main")'))
     pg.evaluate('UI.save.level=57')
@@ -233,7 +243,7 @@ def v2(pg, bad):
     opened = pg.is_visible('.so')
     pg.evaluate('while(Dialog.active) Dialog.close()')
     check('Silahhane açılır, geri kapatır', opened and pg.evaluate('gameBack()') == 'ok' and not pg.is_visible('.so'))
-    pg.click('#homeSalih', force=True) if False else pg.evaluate('document.querySelector("#speech").click()')
+    pg.click('#homeSalih', force=True) if False else pg.evaluate('document.querySelector(".salih").click()')
     check('sohbet açılır ve kaydedilir', pg.is_visible('#dlg') and pg.evaluate("UI.save.talk.told === 1 && UI.save.talk.n === 1"))
     for _ in range(8):
         if pg.is_visible('#dlg'):

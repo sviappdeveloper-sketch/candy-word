@@ -51,14 +51,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 .logo h1,.gold{position:absolute;left:0;right:0;top:50%;margin-top:-18px;text-align:center;font-size:29px;line-height:36px;background:linear-gradient(180deg,#FFF3C8 10%,#D9B45C 55%,#A77F30);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .salih{position:absolute;left:-7%;bottom:calc(var(--sab) + 52px);height:46%;max-height:430px}
 .salih img{height:100%;width:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
-.speech{position:absolute;left:76px;bottom:calc(var(--sab) + 52px + min(49%,460px) - 4px);max-width:214px;padding:10px 14px;background:rgba(244,235,220,.96);color:#33201A;border-radius:14px 14px 14px 3px;font-size:13.5px;line-height:1.35;border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .side{position:absolute;right:8px;bottom:calc(var(--sab) + 92px)}
 .side button{display:flex;flex-direction:column;align-items:center;width:68px;margin-top:9px}
 .side .round{width:50px;height:50px}
 .side span.lbl{font-size:11px;margin-top:3px;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
 .side.left{right:auto;left:6px;bottom:auto;top:calc(var(--sat) + 52px)}
 #soon{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);text-align:center;font:400 13px var(--serif);color:var(--goldl);text-shadow:0 1px 4px #000;pointer-events:none}
-.salih,.speech{pointer-events:auto}
+.salih{pointer-events:auto}
 .side.left button{margin-top:5px}
 .side.left button.main .round{width:58px;height:58px;border:2.5px solid var(--goldl);box-shadow:0 0 0 2px rgba(10,18,36,.85),0 0 16px rgba(235,207,138,.55)}
 .side.left button.main .lbl{color:var(--goldl);font:400 13px var(--serif)}
@@ -68,7 +67,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 .mats img{width:24px;height:24px;margin-right:4px}
 
 /* iki kişilik sahne */
-.talking .salih,.talking .speech{visibility:hidden}
+.talking .salih{visibility:hidden}
 #dlg{position:absolute;left:0;top:0;right:0;bottom:0;display:none;z-index:25;overflow:hidden}
 #dlg.on{display:block;animation:fade .25s}
 #dlg.clear .veil{background:linear-gradient(180deg,rgba(6,11,24,.12),rgba(6,11,24,.25) 40%,rgba(6,11,24,.88))}
@@ -257,7 +256,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
  .logo{top:calc(var(--sat) + 48px);width:188px;height:79px;margin-left:-94px}
  .logo h1{font-size:23px}
  .salih{height:45%}
- .speech{bottom:calc(var(--sab) + 52px + 45% - 8px);font-size:12.5px;max-width:220px}
  .side button{margin-top:4px}.side .round{width:44px;height:44px}
  .hud{height:68px}.medallion,.movesbox{width:68px}.medallion{height:68px}
  .goal img{width:34px;height:34px}
@@ -278,7 +276,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 .salih .hold{position:absolute;left:0;top:0;filter:none}
 #dlg .who .hold{position:absolute;left:0;top:0}
 .hold:not([src]),.hold[src=""]{display:none!important}
-.speech.pop{animation:up2 .3s ease-out}
 /* Sır Defteri */
 .sir{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .sir button{padding:8px 4px 9px;border-radius:12px;border:1px solid rgba(201,162,75,.45);background:rgba(10,18,36,.55);color:inherit;font-size:11.5px;line-height:1.25;min-height:112px}
@@ -286,3 +283,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400}
 .sir button.no{opacity:.5}.sir button.no b{display:block;font:400 34px/62px var(--serif);color:var(--goldl);margin-bottom:5px}
 .lale7{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.lale7 img{width:30px;height:30px;object-fit:contain}.lale7 img.no{filter:grayscale(1) brightness(.4)}
 .sirbig{width:150px;height:150px;object-fit:contain;margin:4px auto 6px;display:block}
+.src{display:block;margin-top:6px;font-size:11px;opacity:.75}.gt{margin-top:22px}
+#dlgArt .ribbon{white-space:nowrap;width:max-content;max-width:none;margin-left:auto;margin-right:auto}
+#toast.uzun{white-space:normal;width:300px;text-align:center;line-height:1.35}
+.say4{font-size:12px;opacity:.85;text-align:center;margin-top:4px}
