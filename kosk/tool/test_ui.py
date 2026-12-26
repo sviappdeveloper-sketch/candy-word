@@ -96,9 +96,9 @@ def main():
           const tek = new Set([].concat(D.yeni.chat, D.chat, D.again, D.yeni.lose, D.lose, D.loseAgain, D.bossPre, D.yeni.bossPre, D.bossPreAgain, D.bossPost, D.yeni.bossPost, D.bossPostAgain).map(x => JSON.stringify(x))).size;
           return { n, tek, farkli: new Set(r).size === n && !r.includes(null), yeniOnce, w: new Set(w).size === m && !w.includes(null), son }; }""")
         check('hiçbir sohbet ve söz ikinci kez gelmez, bitince susarlar', saka['farkli'] and saka['yeniOnce'] and saka['w'] and saka['son'] == [None, None] and saka['n'] >= 190, saka)
-        sir = pg.evaluate("""() => { const U = UI.save, e = [U.level, U.sir, U.seen.intro, U.usta], r = []; U.seen.intro = 1; const git = (l, u) => { Dialog.reset(); U.level = l; U.usta = u || 0; UI.goHome(); const t = (document.querySelector('#dlgArt .ribbon') || {}).textContent || ''; r.push(Dialog.active && t.startsWith('Sır') ? t : ''); Dialog.reset(); };
+        sir = pg.evaluate("""() => { const U = UI.save, e = [U.level, U.sir, U.seen.intro, U.usta, U.iz], r = []; U.seen.intro = 1; U.iz = 60; const git = (l, u) => { Dialog.reset(); U.level = l; U.usta = u || 0; UI.goHome(); const t = (document.querySelector('#dlgArt .ribbon') || {}).textContent || ''; r.push(Dialog.active && t.startsWith('Sır') ? t : ''); Dialog.reset(); };
           U.sir = 0; git(50); git(51); git(52); git(101); git(201); git(201); git(201); git(201, 50);
-          const son = STORY.truths.length; U.sir = son; git(201, 5000); [U.level, U.sir, U.seen.intro, U.usta] = e; U.talk = null; UI.goHome(true);
+          const son = STORY.truths.length; U.sir = son; git(201, 5000); [U.level, U.sir, U.seen.intro, U.usta, U.iz] = e; U.talk = null; UI.goHome(true);
           return { r, son, eyup: STORY.truths.every(t => t.src.includes('TDV') && t.lines.length === 8) }; }""")
         check('her 50 bölümde bir sır, hepsi kaynaklı', sir['r'] == ['', 'Sır 1', '', 'Sır 2', 'Sır 3', 'Sır 4', '', 'Sır 5', ''] and sir['eyup'] and sir['son'] == 10, sir)
         check('ana ekranda konuşma balonu yok', pg.evaluate("!document.querySelector('.speech')"))
@@ -257,12 +257,21 @@ def v2(pg, bad):
     pg.evaluate('UI.goHome(true)')
 
     # tahtadaki gizemli eşya: iki temizlemede çıkar, deftere girer
-    pg.evaluate("UI.save.seen.nrelic = 1; UI.startLevel ? UI.startLevel(4, 7) : 0")
+    ilk = pg.evaluate("[UI.save.level, UI.save.usta, UI.save.iz, UI.save.sir]")
+    pg.evaluate("UI.save.seen.niz = 1; UI.save.level = 6; UI.save.usta = 0; UI.save.iz = 0; UI.save.sir = 0; UI.startLevel(6, 7)")
+    pg.wait_for_timeout(600); erken = pg.evaluate("Board.relic()")
+    pg.evaluate("UI.goHome(true); Dialog.reset(); UI.save.level = 7; UI.startLevel(7, 7)")
     pg.wait_for_timeout(2200)
-    once = pg.evaluate("({ r: Board.relic(), n: UI.save.relics })")
+    once = pg.evaluate("Board.relic()")
     pg.evaluate("""async () => { while (Dialog.active) Dialog.close(); let s = 0; while (Board.relic() && s++ < 60) { const q = Board.relic(); const p = [q.r, q.c]; if (!UI.over) Board.act(() => UI.game.booster('hammer', p)); await new Promise(r => setTimeout(r, 900)); } }""")
     pg.wait_for_timeout(500)
-    check('gizemli eşya tahtadan çıkıp deftere girer', once['r'] and pg.evaluate("UI.save.relics") == once['n'] + 1, [once, pg.evaluate("UI.save.relics")])
+    check('ilk iz 6 bölüm kazanılınca çıkar, deftere girer', not erken and once and pg.evaluate("UI.save.iz") == 1, [erken, once, pg.evaluate("UI.save.iz")])
+    yol = pg.evaluate("""() => { const U = UI.save, r = [], sir = []; U.sir = 0; U.iz = 0; U.usta = 0; const set = Board.setRelic, git = Dialog.play; let a; Board.setRelic = x => { a = x; };
+      for (let l = 1; l <= 200; l++) { U.level = l; UI.startLevel(l, 3); if (a) { r.push(l); U.iz++; } Dialog.reset(); UI.goHome(true); U.level = l + 1; const o = U.sir; UI.goHome(); if (U.sir > o) sir.push(l); Dialog.reset(); }
+      /* iz bulunmazsa sır açılmaz, iz sonraki bölümde yine çıkar */
+      U.level = 51; U.sir = 0; U.iz = 5; UI.goHome(); const kapali = U.sir === 0; Dialog.reset(); UI.startLevel(51, 3); const yine = !!a; Dialog.reset(); Board.setRelic = set; UI.goHome(true); return { r, sir, kapali, yine }; }""")
+    check('bir sırra ulaşmak 50 bölüm ve 6 iz ister', yol['sir'] == [50, 100, 150, 200] and len(yol['r']) == 24 and yol['r'][:6] == [7, 15, 23, 31, 39, 47] and yol['kapali'] and yol['yine'], yol)
+    pg.evaluate("e => { [UI.save.level, UI.save.usta, UI.save.iz, UI.save.sir] = e; UI.save.talk = null; Dialog.reset(); }", ilk)
     pg.evaluate("UI.goHome(true)")
 
     # Google yedeğinden dönen kayıt ve reklam çağrısı (yerel köprü taklidi)

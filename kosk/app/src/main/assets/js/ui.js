@@ -251,8 +251,7 @@ function goHome(quiet) { if (G && G.over) adBreak(); closeGallery(); closeModal(
 function homeTalk() {
   if (!S.seen.intro) { S.seen.intro = 1; save(); Dialog.play('intro', null, { clear: true }); return; }
   if (root.Army && Army.pending && Army.pending()) { Army.homeButton().open(); return; } /* Muaz'ın terfi töreni */
-  if (sirScene()) return;
-  relicScene(); if (!dlg) chatter(true); }
+  if (!sirScene()) chatter(true); }
 
 /* ---------------- Onarım ---------------- */
 function openTasks() {
@@ -473,7 +472,7 @@ function startLevel(n, seed, usta) {
   $('goals').innerHTML = game.goals.map(function (g, i) { return '<div class="goal" id="goal' + i + '">' + art(goalArt(g)) + '<b>' + g.left + '</b></div>'; }).join('');
   setMoves(game.moves); setFace('idle'); renderBoosters();
   $('tip').classList.remove('on'); $('praise').className = '';
-  Board.load(game); placeRelic(n, usta);
+  Board.load(game); placeRelic();
   queueTips(n, game);
 }
 /* Yeni parça kartı: her parça ilk görüldüğünde bir kez */
@@ -506,9 +505,9 @@ function queueTips(n, game) {
   Object.keys(found).forEach(function (k) { if (!S.seen['b' + k] && BLOCKS[k]) tipQueue.push({ key: 'b' + k, tip: BLOCKS[k] }); });
   var g0 = G, cards = newElements(game);
   setTimeout(function () { if (G !== g0 || g0.over) return; var boss = (game.big || []).some(function (b) { return b.type === 'chandelier' || b.type === 'tower'; }), go = function () { setTimeout(nextTip, 200); };
-    if (Board.relic() && !S.seen.nrelic) {
-      S.seen.nrelic = 1; save(); Sfx.play('newcard');
-      var go0 = go; go = function () { Dialog.play(['M:surprised|Komutanım, şu taşın altında bir şey parlıyor!', 'S:explain|Parlayan karenin üstünde iki eşleştirme yapın, eşya gün yüzüne çıksın.', 'M:shy|Zorunlu değilmiş. Ama ben merakımdan uyuyamam.'], go0, { src: 'img/s_fener.webp', title: 'Gizemli Eşya', note: 'Bazı bölümlerde taşların altında bir sır saklıdır.' }); };
+    if (Board.relic() && !S.seen.niz) {
+      S.seen.niz = 1; save(); Sfx.play('newcard');
+      var go0 = go; go = function () { Dialog.play(['M:surprised|Komutanım, şu taşın altında bir şey parlıyor!', 'S:explain|Parlayan karenin üstünde iki eşleştirme yapın, iz gün yüzüne çıksın.', 'M:think|Tek iz yetmez galiba.', 'S:mystery|Altısı bir sırra götürür. Uzun yol, acele yok.'], go0, { src: 'img/s_fener.webp', title: 'Sırrın İzi', note: 'Bir sırra ulaşmak ' + SIR_ARA + ' bölüm sürer. Yolda altı iz bulun.' }); };
       if (!cards.length && !boss) { go(); return; }
     }
     if (cards.length) introCards(cards, go); else if (boss) Dialog.play(pick('bossPre'), go); else nextTip(); }, 700);
@@ -587,11 +586,11 @@ var hooks = {
   },
   moves: setMoves,
   relic: function (client) {
-    var g = G, k = S.relics; if (!g || k >= RELICS.length || S.relicAt[g.n]) return;
-    var x = RELICS[k], r = $('face').parentNode.getBoundingClientRect();
-    S.relicAt[g.n] = 1; S.relics++; S.coins += 25; if (S.relics % 6 === 0) S.relicScene = S.relics / 6; save();
-    flyImg('img/s_' + x.art + '.webp', client, [r.left + 38, r.top + 38], 84, 1100, function () { if (G === g && !g.over) setFace('happy'); });
-    word(x.name, true); toast(x.note, 4200);
+    var g = G; if (!g || S.iz >= izDue()) return;
+    var x = izAt(S.iz), r = $('face').parentNode.getBoundingClientRect(), no;
+    S.iz++; S.coins += 25; no = (S.iz - 1) % 6 + 1; save();
+    flyImg('img/s_' + x[0] + '.webp', client, [r.left + 38, r.top + 38], 84, 1100, function () { if (G === g && !g.over) setFace('happy'); });
+    word('İz ' + no + ' / 6', true); toast(x[1] + ': ' + x[2], 4200);
   },
   coins: function (add, client) { if (client) { var r = $('face').parentNode.getBoundingClientRect(); flyImg(Art.url('i_coin'), client, [r.left + 38, r.top + 38], 24, 520); } },
   praise: function (w) { word(w); if (G && G.game.moves > 5) { setFace('happy'); var g = G; setTimeout(function () { if (G === g && g.face === 'happy' && !g.over) setFace('idle'); }, 1600); } },
@@ -724,22 +723,26 @@ function renderSocial() {
   });
 }
 
-/* ---------------- Tahtadan çıkan gizemli eşyalar ----------------
-   3. bölümden sonra her çift bölümde, eşya bulunana kadar. Zorunlu hedef değildir, bölümün taş dizilimini etkilemez. */
+/* ---------------- Sır izleri ----------------
+   Bir sırra ulaşmak SIR_ARA bölüm sürer (Usta Turu da sayılır). Yol boyunca tahtada altı iz belirir (IZ_YOL: sırrın kaç bölümü kazanılınca);
+   bulunmayan iz sonraki bölümde yine çıkar. Altı iz tamam ve 50 bölüm kazanılmışsa sır ana ekranda açılır.
+   İzler zorunlu hedef değildir, bölümün taş dizilimini etkilemez. */
+var SIR_ARA = 50, IZ_YOL = [6, 14, 22, 30, 38, 46];
 var RELICS = []; STORY.relics.forEach(function (s, k) { s.items.forEach(function (x) { RELICS.push({ set: k, art: x[0], name: x[1], note: x[2] }); }); });
-function placeRelic(n, usta) { Board.setRelic(!usta && n >= 4 && n % 2 === 0 && !S.relicAt[n] && S.relics < RELICS.length ? RELICS[S.relics].art : null); }
-function relicScene() {
-  if (!S.relicScene || screen !== 'home' || cine || dlg) return;
-  var s = STORY.relics[S.relicScene - 1]; S.relicScene = 0; save(); Sfx.play('star');
-  Dialog.play(s.lines, null, { clear: true, src: 'img/s_' + s.items[5][0] + '.webp', title: s.name, note: 'Altı parça tamamlandı.', ribbon: 'Takım', hold: s.items[5][0] });
+function wonAll() { return S.level - 1 + S.usta; }
+function izDue() {
+  var w = wonAll(), k = Math.floor(w / SIR_ARA);
+  return Math.min(STORY.truths.length * 6, k * 6 + IZ_YOL.filter(function (x) { return w % SIR_ARA >= x; }).length);
 }
+function izAt(i) { return STORY.truths[Math.floor(i / 6)].izler[i % 6]; }
+/* Eski sürümden gelen kayıt: geçilmiş bölümlerin izleri bulunmuş sayılır */
+function oldIz() { if (typeof S.iz !== 'number') { S.iz = Math.max(S.sir * 6, izDue()); save(); } }
+function placeRelic() { Board.setRelic(S.iz < izDue() ? izAt(S.iz)[0] : null); }
 /* ---------------- Sır Defteri ---------------- */
 var LALE = { 13: 1, 25: 1, 30: 2, 34: 1, 38: 1 };
 function findList() { return Object.keys(STORY.finds).map(Number).sort(function (a, b) { return a - b; }); }
-function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length + S.sir + S.relics; }
-/* Her SIR_ARA bölümde bir sır açılır (Usta Turu da sayılır); birikmiş olanlar ana ekrana her gelişte birer birer anlatılır */
-var SIR_ARA = 50;
-function sirDue() { return Math.min(STORY.truths.length, Math.floor((S.level - 1 + S.usta) / SIR_ARA)); }
+function foundCount() { return findList().filter(function (i) { return i < S.tasks; }).length + S.sir + S.iz; }
+function sirDue() { return Math.min(STORY.truths.length, Math.floor(wonAll() / SIR_ARA), Math.floor(S.iz / 6)); }
 function sirScene() {
   if (screen !== 'home' || cine || dlg || S.sir >= sirDue()) return false;
   S.sir++; save(); playTruth(S.sir - 1); return true;
@@ -752,16 +755,21 @@ function openSecrets() {
   var L = findList(), n = L.filter(function (i) { return i < S.tasks; }).length, lale = 0;
   L.forEach(function (i) { if (i < S.tasks) lale += LALE[i] || 0; });
   S.sirSeen = foundCount(); save();
-  $('sheetBody').innerHTML = '<button class="x" id="sheetX">&times;</button><h2>Sır Defteri</h2><p class="progt">' + n + ' / ' + L.length + ' buluntu · ' + lale + ' / 7 lale</p><div class="lale7">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<img src="img/s_lale.webp" alt=""' + (k < lale ? '' : ' class="no"') + '>'; }).join('') + '</div><div class="sir">' +
-    L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? '<button data-f="' + i + '"><img src="img/s_' + f.art + '.webp" alt="">' + f.title + '</button>' : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div><h2 class="gt">Tahtadan Çıkanlar</h2><p class="progt">' + S.relics + ' / ' + RELICS.length + ' eşya</p>' + STORY.relics.map(function (s, k) {
-      return '<p class="say4">' + s.name + '</p><div class="sir">' + s.items.map(function (x, j) { var i = k * 6 + j; return i < S.relics ? '<button data-r="' + i + '"><img src="img/s_' + x[0] + '.webp" alt="">' + x[1] + '</button>' : '<button class="no" disabled><b>?</b>&nbsp;</button>'; }).join('') + '</div>'; }).join('') + '<h2 class="gt">Ebu Eyyub el-Ensari’nin İzinde</h2><p class="progt">Her ' + SIR_ARA + ' bölümde bir sır açılır. Bunlar kurgu değil; kaynağı olan bilgiler.</p><div class="sir">' +
-    STORY.truths.map(function (g, k) { return k < S.sir ? '<button data-g="' + k + '"><img src="img/s_' + g.art + '.webp" alt="">' + g.title + '</button>' : '<button class="no" disabled><b>?</b>Bölüm ' + (k + 1) * SIR_ARA + '</button>'; }).join('') + '</div>';
+  var N = STORY.truths.length, cur = Math.min(S.sir, N - 1), bul = Math.max(0, Math.min(6, S.iz - cur * 6)), yol = Math.min(SIR_ARA, wonAll() - cur * SIR_ARA);
+  var kart = function (attr, a, name) { return '<button ' + attr + '><img src="img/s_' + a + '.webp" alt="">' + name + '</button>'; };
+  $('sheetBody').innerHTML = '<button class="x" id="sheetX">&times;</button><h2>Sır Defteri</h2><h2 class="gt">Ebu Eyyub el-Ensari’nin İzinde</h2>' +
+    (S.sir < N ? '<p class="progt">' + (cur + 1) + '. sırra giden yol: ' + yol + ' / ' + SIR_ARA + ' bölüm · ' + bul + ' / 6 iz</p><div class="prog"><i style="width:' + yol / SIR_ARA * 100 + '%"></i></div><div class="sir">' +
+      STORY.truths[cur].izler.map(function (x, k) { return k < bul ? kart('data-z="' + (cur * 6 + k) + '"', x[0], x[1]) : '<button class="no" disabled><b>?</b>İz ' + (k + 1) + '</button>'; }).join('') + '</div>' : '') +
+    '<p class="say4">Açılan sırlar</p><p class="progt">' + S.sir + ' / ' + N + ' · Sırlar gerçek ve kaynaklı, izler oyunun süsüdür.</p><div class="sir">' +
+    STORY.truths.map(function (g, k) { return k < S.sir ? kart('data-g="' + k + '"', g.art, g.title) : '<button class="no" disabled><b>?</b>Bölüm ' + (k + 1) * SIR_ARA + '</button>'; }).join('') + '</div>' +
+    '<h2 class="gt">Yedi Lale</h2><p class="progt">' + n + ' / ' + L.length + ' buluntu · ' + lale + ' / 7 lale</p><div class="lale7">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<img src="img/s_lale.webp" alt=""' + (k < lale ? '' : ' class="no"') + '>'; }).join('') + '</div><div class="sir">' +
+    L.map(function (i) { var f = STORY.finds[i]; return i < S.tasks ? kart('data-f="' + i + '"', f.art, f.title) : '<button class="no" disabled><b>?</b>' + ROOMS[TASKS[i].room].name + '</button>'; }).join('') + '</div>' +
+    (S.relics ? '<h2 class="gt">Eski Eşyalar</h2><div class="sir">' + RELICS.slice(0, S.relics).map(function (x, i) { return kart('data-r="' + i + '"', x.art, x.name); }).join('') + '</div>' : '');
   $('sheet').classList.add('on');
   on($('sheetX'), closeSheet);
-  Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-r]'), function (b) { on(b, function () {
-    var x = RELICS[+b.getAttribute('data-r')];
-    modal('<h2>' + x.name + '</h2><img class="sirbig" src="img/s_' + x.art + '.webp" alt=""><p>' + x.note + '</p><p class="progt">' + STORY.relics[x.set].name + '</p><div class="col"><button class="btn primary" data-a="ok">Kapat</button></div>', { back: closeModal, a: { ok: closeModal } });
-  }); });
+  var bak = function (a, name, note, alt) { modal('<h2>' + name + '</h2><img class="sirbig" src="img/s_' + a + '.webp" alt=""><p>' + note + '</p><p class="progt">' + alt + '</p><div class="col"><button class="btn primary" data-a="ok">Kapat</button></div>', { back: closeModal, a: { ok: closeModal } }); };
+  Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-r]'), function (b) { on(b, function () { var x = RELICS[+b.getAttribute('data-r')]; bak(x.art, x.name, x.note, STORY.relics[x.set].name); }); });
+  Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-z]'), function (b) { on(b, function () { var k = +b.getAttribute('data-z'), x = izAt(k); bak(x[0], x[1], x[2], (Math.floor(k / 6) + 1) + '. sırrın ' + (k % 6 + 1) + '. izi'); }); });
   Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-g]'), function (b) { on(b, function () { closeSheet(); playTruth(+b.getAttribute('data-g')); }); });
   Array.prototype.forEach.call($('sheetBody').querySelectorAll('[data-f]'), function (b) {
     on(b, function () {
@@ -932,7 +940,7 @@ root.gameBack = function () {
 
 /* ---------------- Açılış ---------------- */
 function boot() {
-  load(); oldDecks(); Sfx.config(S.set);
+  load(); oldDecks(); oldIz(); Sfx.config(S.set);
   Art.preload(function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-art]'), function (i) { i.src = Art.url(i.getAttribute('data-art')); });
     Board.init($('board'), hooks);
