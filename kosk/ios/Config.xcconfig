@@ -1,0 +1,12 @@
+// =====================================================================
+// İstanbul Boğazı iOS ayarları
+// Not: xcconfig'te "//" yorum başlatır.
+// =====================================================================
+
+MARKETING_VERSION = 1.0.25
+CURRENT_PROJECT_VERSION = 1
+PRODUCT_BUNDLE_IDENTIFIER = com.sviapp.bogazkosku
+
+// AdMob (iOS). Şimdilik Google'ın deneme kimlikleri; AdMob'da iOS uygulaması açılınca gerçekleri yazılır.
+GAD_APP_ID = ca-app-pub-3940256099942544~1458002511
+GAD_BIRIM = ca-app-pub-3940256099942544/4411468910

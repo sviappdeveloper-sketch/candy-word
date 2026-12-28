@@ -1,0 +1,64 @@
+# XcodeGen proje tanımı: `xcodegen generate` -> IstanbulBogazi.xcodeproj
+# (Xcode projesi depoya konmaz; GitHub Actions derlemeden önce üretir.)
+# Düzen Bulmaca Sayfası'ndan alındı: WKWebView kabuğu, oyun Android'deki assets/ klasöründen.
+name: IstanbulBogazi
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: tr
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads
+    from: 12.0.0
+  UMP:
+    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform
+    from: 3.0.0
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+targets:
+  IstanbulBogazi:
+    type: application
+    platform: iOS
+    scheme: {}
+    dependencies:
+      - package: GoogleMobileAds
+        product: GoogleMobileAds
+      - package: UMP
+        product: UserMessagingPlatform
+    sources:
+      - path: Sources
+      - path: Resources
+      # oyunun kendisi: Android'deki assets/ klasörü uygulamanın içine "web" adıyla kopyalanır
+      - path: ../app/src/main/assets
+        name: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: İstanbul Boğazı
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UIViewControllerBasedStatusBarAppearance: true
+        UIStatusBarHidden: true
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UILaunchScreen:
+          UIColorName: LaunchBG
+        GADApplicationIdentifier: $(GAD_APP_ID)
+        ReklamBirimi: $(GAD_BIRIM)
+        SKAdNetworkItems:
+          - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        DEVELOPMENT_TEAM: GS55JS3WKJ
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Resources/IstanbulBogazi.entitlements
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        OTHER_LDFLAGS: ["-ObjC"]
