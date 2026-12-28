@@ -62,8 +62,8 @@ def main():
     print("Kapalı test (Alpha) kanalına eklendi.")
 
     if DURUM == "draft":
-        istek("POST", f"{API}/edits/{edit}:commit?changesNotSentForReview=true")
-        print("Taslak sürüm kaydedildi (incelemeye gönderilmedi).")
+        istek("POST", f"{API}/edits/{edit}:commit")
+        print("Taslak sürüm kaydedildi: Play Console > Kapalı test'te duruyor, yayınlanmadı.")
         return
     try:
         istek("POST", f"{API}/edits/{edit}:commit")
