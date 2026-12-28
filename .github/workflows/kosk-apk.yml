@@ -45,3 +45,18 @@ jobs:
           files: |
             BogazKosku.apk
             IstanbulBogazi-imzasiz.aab
+
+  magaza-ekran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 kosk/tool/magaza_ekran.py ekran
+      - run: cd ekran && zip -q ../magaza-ekran.zip *.png
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kosk-magaza-ekran-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: İstanbul Boğazı mağaza ekranları ${{ github.run_number }}
+          prerelease: true
+          files: magaza-ekran.zip
