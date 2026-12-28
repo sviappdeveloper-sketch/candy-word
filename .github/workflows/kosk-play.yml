@@ -1,0 +1,47 @@
+name: İstanbul Boğazı - Play kapalı teste yükle
+
+# kosk/play/yukle.txt değişip bogaz-kosku dalına gönderilince çalışır
+# (1. satır: AAB dosya adı, 2. satır: draft ya da completed). İmzalı AAB
+# kosk-play-paket dalında durur; imza anahtarı depoda yoktur (proje klasöründe). GitHub, Google'a Workload Identity ile bağlanır
+# (Google Cloud: oyun-kutusu-953d6, havuz github, yalnız bu depo) ve
+# play-yukleme@oyun-kutusu-953d6 hesabıyla yükler. Bu hesabın Play Console'da yalnız
+# İstanbul Boğazı için "test kanallarına yayınlama" izni var.
+on:
+  push:
+    branches: [bogaz-kosku]
+    paths: [kosk/play/yukle.txt]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  yukle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: İmzalı AAB'yi al (kosk-play-paket dalı)
+        run: |
+          DOSYA=$(sed -n 1p kosk/play/yukle.txt | tr -d "[:space:]")
+          git fetch --depth 1 origin kosk-play-paket
+          mkdir -p /tmp/aab
+          git show "FETCH_HEAD:$DOSYA" > "/tmp/aab/$DOSYA"
+          ls -la /tmp/aab
+      - id: gauth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/773642117783/locations/global/workloadIdentityPools/github/providers/github
+          service_account: play-yukleme@oyun-kutusu-953d6.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Play kapalı teste (Alpha) yükle
+        env:
+          PLAY_TOKEN: ${{ steps.gauth.outputs.access_token }}
+        run: |
+          export PLAY_DURUM=$(sed -n 2p kosk/play/yukle.txt | tr -d "[:space:]")
+          AAB=$(ls /tmp/aab/*.aab | head -1)
+          KOD=$(echo "$AAB" | grep -oP 'IstanbulBogazi-\K[0-9]+')
+          set -o pipefail
+          python3 kosk/tool/play_yukle.py "$AAB" "$KOD" kosk/play/surum-notu.txt 2>&1 | tee /tmp/play.log || {
+            echo "::error title=Play yükleme hatası::$(tail -c 1800 /tmp/play.log | tr '\n' ' ')"; exit 1; }
+          echo "::notice title=Play::$(tail -n 3 /tmp/play.log | tr '\n' ' ')"
