@@ -9,7 +9,7 @@ Oyun internet olmadan oynanır. Bölüm aralarında, 10 dakikada en fazla bir ke
 Oyun ilerlemesi, altın, görevler, koleksiyon, atölye malzemeleri ve sevkiyatlar, etkinlik ilerlemesi, engellediğiniz oyuncuların listesi ve ayarlar cihazınızda saklanır. Telefonunuzda Google yedeklemesi açıksa oyun kaydı kendi Google hesabınızın yedeğine de alınır; böylece yeni telefonda veya yeniden kurulumda geri gelir. Bu yedeğe geliştirici erişemez.
 
 ## Reklam
-Reklamları Google AdMob sunar. AdMob reklam kimliği, IP adresi, cihaz bilgisi ve reklam etkileşimi gibi verileri işleyebilir: https://policies.google.com/technologies/partner-sites . Reklam kimliğini telefonunuzun Google > Reklamlar ayarından silebilirsiniz.
+Reklamları Google AdMob sunar. AdMob reklam kimliği, IP adresi, cihaz bilgisi ve reklam etkileşimi gibi verileri işleyebilir: https://policies.google.com/technologies/partner-sites . Reklam kimliğini telefonunuzun Google > Reklamlar ayarından silebilirsiniz. Avrupa Birliği ve İngiltere'de reklamlar başlamadan önce Google'ın izin penceresi açılır; seçiminizi sonradan oyunda Ayarlar > Reklam izinleri ile değiştirebilirsiniz.
 
 ## Giriş kaydı (bütün oyuncular)
 Kaç kişinin ne sıklıkta oynadığını görmek için sunucuda şunlar tutulur: Firebase'in verdiği rastgele kullanıcı kimliği, ilk ve son giriş zamanı, son 30 günde oynanan günler, toplam gün sayısı ve bulunulan bölüm. Ad, e-posta, telefon, reklam kimliği ya da konum alınmaz. Kaydı yalnızca geliştirici görür; reklam için kullanılmaz. Bölük profili açarsanız bu kayıt takma adınızla birlikte görülebilir.
