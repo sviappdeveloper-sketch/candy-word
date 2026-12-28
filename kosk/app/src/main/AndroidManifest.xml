@@ -9,7 +9,8 @@
         android:restoreAnyVersion="true"
         android:fullBackupContent="@xml/yedek_eski"
         android:dataExtractionRules="@xml/yedek"
-        android:hardwareAccelerated="true">
+        android:hardwareAccelerated="true"
+        android:enableOnBackInvokedCallback="true">
         <!-- AdMob: İstanbul Boğazı (Android) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

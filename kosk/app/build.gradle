@@ -7,12 +7,12 @@ def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
     namespace 'com.sviapp.bogazkosku'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.sviapp.bogazkosku'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode runNo
         versionName "1.0.${runNo}"
     }
@@ -33,6 +33,7 @@ android {
             applicationIdSuffix '.deneme'
             signingConfig signingConfigs.deneme
         }
+        /* Mağaza paketi (AAB) imzasız derlenir; yükleme anahtarı depoda değil, imza sonradan atılır. */
         release {
             minifyEnabled false
         }
@@ -47,4 +48,5 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'com.google.android.gms:play-services-ads:23.3.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
 }

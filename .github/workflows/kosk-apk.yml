@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.14.3'
       - name: Deneme anahtarını sakla (yeni deneme eskisinin üstüne kurulsun)
         uses: actions/cache@v4
         with:
@@ -31,13 +31,17 @@ jobs:
         run: |
           [ -f kosk/deneme.keystore ] || keytool -genkeypair -keystore kosk/deneme.keystore -storetype PKCS12 -storepass android -keypass android -alias deneme -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Bogaz Kosku Deneme, O=Svi App Developer"
           keytool -list -keystore kosk/deneme.keystore -storepass android
-      - run: gradle assembleDebug --no-daemon
+      - run: gradle assembleDebug bundleRelease --no-daemon
         working-directory: kosk
       - run: cp kosk/app/build/outputs/apk/debug/*.apk BogazKosku.apk
+      # Mağaza paketi imzasız: yükleme anahtarı depoda değil, imza depo dışında atılır.
+      - run: cp kosk/app/build/outputs/bundle/release/*.aab IstanbulBogazi-imzasiz.aab
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: kosk-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           name: İstanbul Boğazı deneme ${{ github.run_number }}
           prerelease: true
-          files: BogazKosku.apk
+          files: |
+            BogazKosku.apk
+            IstanbulBogazi-imzasiz.aab

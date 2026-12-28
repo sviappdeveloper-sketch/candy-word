@@ -2,6 +2,8 @@ package com.sviapp.bogazkosku;
 
 import android.app.Activity;
 import android.app.backup.BackupManager;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +18,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 
 import androidx.webkit.WebViewAssetLoader;
 
@@ -76,6 +79,11 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Kopru(), "Yerel");
         setContentView(web);
         immersive();
+        /* Android 13+ (ve hedef 36'da zorunlu): geri tuşu bu geri çağrıyla gelir */
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::geri);
+        }
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
@@ -89,6 +97,33 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String oku() {
             return getSharedPreferences("kayit", MODE_PRIVATE).getString("oyun", "");
+        }
+
+        /* Ayarlar: Reklam izinleri düğmesi (yalnız AB/İngiltere gibi izin gereken yerlerde) */
+        @JavascriptInterface
+        public boolean izinVar() {
+            return reklam != null && reklam.secenekVar();
+        }
+
+        @JavascriptInterface
+        public void izinAc() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (reklam != null) reklam.secenekleriAc();
+                }
+            });
+        }
+
+        /* Gizlilik politikası gibi sayfaları telefonun tarayıcısında açar (yalnız https) */
+        @JavascriptInterface
+        public void adresAc(String adres) {
+            if (adres == null || !adres.startsWith("https://")) return;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adres)));
+            } catch (Exception e) {
+                /* tarayıcı yoksa sessiz geç */
+            }
         }
 
         @JavascriptInterface
@@ -131,7 +166,11 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (web == null) { super.onBackPressed(); return; }
+        geri();
+    }
+
+    private void geri() {
+        if (web == null) { finish(); return; }
         web.evaluateJavascript("(window.gameBack?window.gameBack():'exit')", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String v) {

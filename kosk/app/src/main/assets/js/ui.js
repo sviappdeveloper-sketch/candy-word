@@ -359,17 +359,21 @@ function openChestInfo() {
   var c = chestInfo();
   modal('<h2>Kışla Sandığı</h2><img class="portrait" style="height:120px" src="' + Art.url('i_chest') + '" alt=""><p>Bölüm ' + c.next + ' tamamlandığında açılır.</p><p><b>' + c.have + ' / 5</b></p>' + prizes(chestReward(c.next)), { x: true });
 }
+var GIZLILIK = 'https://sviapp.com/istanbul-bogazi/gizlilik/';
+function izinVar() { try { return !!(root.Yerel && root.Yerel.izinVar && root.Yerel.izinVar()); } catch (e) { return false; } }
 function openSettings() {
   var row = function (k, n) { return '<button class="toggle ' + (S.set[k] ? 'on' : '') + '" data-a="t" data-k="' + k + '"><span>' + n + '</span><i class="switch"></i></button>'; };
   var a = {
     t: function (b) { var k = b.getAttribute('data-k'); S.set[k] = !S.set[k]; b.classList.toggle('on', S.set[k]); Sfx.config(S.set); save(); },
     how: openHow,
+    priv: function () { try { if (root.Yerel && root.Yerel.adresAc) root.Yerel.adresAc(GIZLILIK); else root.open(GIZLILIK, '_blank'); } catch (e) {} },
+    ads: function () { try { if (root.Yerel && root.Yerel.izinAc) root.Yerel.izinAc(); } catch (e) {} },
     reset: function () {
       modal('<h2>Sıfırlansın mı?</h2><p>Bölümler, yıldızlar, altınlar ve onarımlar silinir.</p><div class="rule"></div><div class="row"><button class="btn alt" data-a="no">Vazgeç</button><button class="btn warn" data-a="yes">Sıfırla</button></div>',
         { back: openSettings, a: { no: openSettings, yes: function () { var set = S.set; S = fresh(); S.set = set; save(); $('homeBg').removeAttribute('data-room'); goHome(); toast('İlerleme sıfırlandı'); } } });
     } };
   modal('<h2>Ayarlar</h2><div class="rule"></div>' + row('music', 'Müzik') + row('sfx', 'Ses efektleri') + row('vib', 'Titreşim') +
-    '<div class="col"><button class="btn alt" data-a="how">Nasıl Oynanır</button>' + (screen === 'game' ? '' : '<button class="btn warn" data-a="reset">Sıfırla</button>') + '</div><p class="dev">Svi App Developer</p>', { x: true, a: a });
+    '<div class="col"><button class="btn alt" data-a="how">Nasıl Oynanır</button><button class="btn alt" data-a="priv">Gizlilik</button>' + (izinVar() ? '<button class="btn alt" data-a="ads">Reklam izinleri</button>' : '') + (screen === 'game' ? '' : '<button class="btn warn" data-a="reset">Sıfırla</button>') + '</div><p class="dev">Svi App Developer</p>', { x: true, a: a });
 }
 function openHow() {
   var rows = [['g1', 'Komşu taşları kaydırıp üç veya daha fazlasını hizalayın.'], ['sp_arrowh', 'Dörtlü sıra: ok. Bir sırayı temizler.'], ['sp_prop', 'Kare: pervane. Bir hedefe uçar.'], ['sp_bomb', 'L ya da T: patlayıcı.'], ['sp_orb', 'Beşli sıra: küre. Bir rengi toplar.']];

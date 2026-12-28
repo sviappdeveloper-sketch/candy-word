@@ -12,6 +12,11 @@ import com.google.android.gms.ads.initialization.InitializationStatus;
 import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /* Geçiş reklamı: 10 dakikada en fazla 1. Sayfa yalnızca bölüm bitip ana ekrana dönülürken çağırır. */
 class Reklam {
@@ -22,13 +27,26 @@ class Reklam {
     private final SharedPreferences not;
     private InterstitialAd hazir;
     private boolean yukleniyor;
+    private final ConsentInformation izin;
+    private final AtomicBoolean basladi = new AtomicBoolean(false);
 
     Reklam(Activity a) {
         act = a;
         not = a.getSharedPreferences("reklam", Context.MODE_PRIVATE);
         /* İlk açılışta sayaç şimdi başlar: ilk 10 dakika reklam yok */
         if (not.getLong("son", 0) == 0) isaretle();
-        MobileAds.initialize(a, new OnInitializationCompleteListener() {
+        /* Reklam izni (AB/İngiltere için Google UMP): gerekiyorsa pencere açılır, sonra reklamlar başlar. */
+        izin = UserMessagingPlatform.getConsentInformation(a);
+        izin.requestConsentInfoUpdate(a, new ConsentRequestParameters.Builder().build(),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(a, hata -> baslat()),
+                hata -> baslat());
+        /* Önceki açılıştan kalan izin varsa beklemeden başla */
+        if (izin.canRequestAds()) baslat();
+    }
+
+    private void baslat() {
+        if (!izin.canRequestAds() || basladi.getAndSet(true)) return;
+        MobileAds.initialize(act, new OnInitializationCompleteListener() {
             @Override
             public void onInitializationComplete(InitializationStatus s) {
                 yukle();
@@ -36,12 +54,21 @@ class Reklam {
         });
     }
 
+    /* Ayarlar'daki "Reklam izinleri" düğmesi gösterilsin mi */
+    boolean secenekVar() {
+        return izin.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
+    void secenekleriAc() {
+        UserMessagingPlatform.showPrivacyOptionsForm(act, hata -> baslat());
+    }
+
     private void isaretle() {
         not.edit().putLong("son", System.currentTimeMillis()).apply();
     }
 
     private void yukle() {
-        if (hazir != null || yukleniyor || act.isFinishing()) return;
+        if (hazir != null || yukleniyor || act.isFinishing() || !basladi.get()) return;
         yukleniyor = true;
         InterstitialAd.load(act, BIRIM, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
             @Override
