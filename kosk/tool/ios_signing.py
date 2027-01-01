@@ -61,6 +61,25 @@ def call(method, path, body=None, quiet=False):
         raise
 
 
+# 0) Anahtar kimliği: .p8 içeriği hangi anahtara aitse onu bul (hesapta iki anahtar var:
+#    L3CL694D36 Bulmaca Sayfası'nın, 9PJ9V3965R Top Potada'nın). Bulunanı sonraki adımlara yazar.
+ADAYLAR = [os.environ.get("ASC_KEY_ID", "")] + ["L3CL694D36", "9PJ9V3965R"]
+for kid in [k for i, k in enumerate(ADAYLAR) if k and k not in ADAYLAR[:i]]:
+    os.environ["ASC_KEY_ID"] = kid
+    try:
+        call("GET", "/apps?limit=1", quiet=True)
+        print("Anahtar kimliği:", kid)
+        with open(os.environ.get("GITHUB_ENV", "/dev/null"), "a") as f:
+            f.write(f"ASC_KEY_ID={kid}\n")
+        open(os.path.join(TMP, "keyid"), "w").write(kid)
+        break
+    except urllib.error.HTTPError as e:
+        if e.code != 401:
+            raise
+else:
+    print("HATA: ASC_KEY_P8 hiçbir bilinen anahtar kimliğiyle çalışmadı; ASC_KEY_ID gizli değerini ekleyin")
+    sys.exit(1)
+
 # 1) Paket kimliği (yoksa oluştur)
 bundles = [b for b in call("GET", f"/bundleIds?filter[identifier]={BUNDLE}")["data"]
            if b["attributes"]["identifier"] == BUNDLE]

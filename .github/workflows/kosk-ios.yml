@@ -117,6 +117,7 @@ jobs:
             echo "::warning title=kayit::App Store Connect'te İstanbul Boğazı kaydı henüz yok; derleme ve imza tamam, yükleme atlandı"
             exit 0
           fi
+          ASC_KEY_ID=$(cat $RUNNER_TEMP/keyid 2>/dev/null || echo "$ASC_KEY_ID")
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
           xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee /tmp/yukle.txt
