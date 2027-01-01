@@ -1,0 +1,35 @@
+name: İstanbul Boğazı - App Store sayfası / incelemeye gönder
+# kosk/app-store/metadata.json'daki metinleri, ekran görüntülerini, yaş derecesini ve inceleme bilgisini
+# App Store Connect'e yazar, son TestFlight derlemesini sürüme bağlar.
+# kosk/app-store/tetik.txt değişip bogaz-kosku dalına gönderilince çalışır.
+# tetik.txt'nin ilk satırı "evet" ise sürümü Apple incelemesine de gönderir, başka bir şeyse yalnızca hazırlar.
+on:
+  push:
+    branches: [bogaz-kosku]
+    paths: [kosk/app-store/tetik.txt]
+permissions:
+  contents: read
+concurrency: { group: kosk-asc, cancel-in-progress: false }
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'L3CL694D36' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '195bfec6-edd0-4a8e-8cd8-6a1d5d51bb6e' }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MIN_BUILD: "105"
+      BEKLE_DK: "60"
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store sayfasını hazırla
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          export GONDER=$(sed -n 1p kosk/app-store/tetik.txt | tr -d '[:space:]')
+          echo "GONDER=$GONDER"
+          python3 kosk/tool/asc_islem.py | tee /tmp/asc.txt
+          if [ "$GONDER" = "evet" ]; then
+            grep -q "İNCELEMEYE GÖNDERİLDİ" /tmp/asc.txt && echo "::notice title=asc::İncelemeye gönderildi" || { echo "::error title=asc::İncelemeye gönderilemedi, günlüğe bak"; exit 1; }
+          else
+            echo "::notice title=asc::Sayfa hazırlandı, incelemeye gönderilmedi"
+          fi

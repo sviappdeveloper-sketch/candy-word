@@ -1,0 +1,46 @@
+{
+ "_aciklama": "kosk/tool/asc_islem.py bu dosyayı okuyup App Store Connect'e yazar. Sürüm kosk/ios/Config.xcconfig'teki MARKETING_VERSION.",
+ "locale": "tr",
+ "name": "İstanbul Boğazı",
+ "subtitle": "Kışlayı onar, sırları çöz",
+ "promotionalText": "Salih ile Muaz'la Boğaz kıyısındaki kışlayı onar, 200 eşleştirme bölümünü geç, her 50 bölümde bir tarihî sırra ulaş.",
+ "whatsNew": "İlk sürüm: İstanbul Boğazı iPhone'da! 200 bölüm, kışla onarımı, bölükler ve Meydan sohbeti.",
+ "keywords": "eşleştirme,bulmaca,match 3,üçlü,kışla,istanbul,tarih,hikaye,onarım,bölük,osmanlı,fetih",
+ "description": "İstanbul Boğazı, Boğaz kıyısında yıkık bir kışlayı ve çevresini adım adım onardığın bir eşleştirme oyunudur. Yüzbaşı Salih ile yardımcısı Muaz seni bekliyor.\n\nHer bölümü geçtikçe yıldız kazanır, kışlanın odalarını, avlusunu ve çevresindeki yapıları yeniden ayağa kaldırırsın. Onarım sırasında duvar arkalarından mektuplar, eski eşyalar ve gizemli notlar çıkar. Salih ile Muaz bunları konuşurken hem güldürür hem de seni İstanbul'un fethine uzanan gerçek bir tarihî sırra doğru götürür.\n\nÖNE ÇIKANLAR\n• 200 eşleştirme bölümü: her 10 bölümde bir yeni bir zorluk seni bekler\n• Kışlayı ve çevresini onar, bulduğun eşyalarla hikâyeyi aç\n• Salih ile Muaz'ın birbirinden farklı, esprili sohbetleri\n• Orduya Hazırlık atölyesi: kazandığın malzemeyle kılıç, tüfek, üniforma ve sancak hazırla, sevkiyatları tamamla\n• Muaz'ın rütbesi sevkiyatlarla yükselir\n• Bölük kur ya da bir bölüğe katıl, Meydan'da diğer oyuncularla sohbet et\n• Her 50 bölümde bir tarihî sır\n• İlerlemen iCloud'a da kaydedilir, telefon değiştirsen de kaybolmaz\n• Kolay başlar, ilerledikçe ustalık ister\n\nOyun ücretsizdir ve reklam içerir. Sohbet ve bölük özellikleri için internet bağlantısı gerekir.\n\nGörüş ve önerilerin için: iletisim@sviapp.com",
+ "supportUrl": "https://sviapp.com/istanbul-bogazi/gizlilik/",
+ "marketingUrl": "https://sviapp.com/",
+ "privacyPolicyUrl": "https://sviapp.com/istanbul-bogazi/gizlilik/",
+ "copyright": "2027 Seyfullah Sivi",
+ "primaryCategory": "GAMES",
+ "primarySubcategoryOne": "GAMES_PUZZLE",
+ "primarySubcategoryTwo": "GAMES_CASUAL",
+ "contentRights": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
+ "ageRating": {
+  "advertising": true,
+  "userGeneratedContent": true,
+  "messagingAndChat": true,
+  "parentalControls": false,
+  "ageAssurance": false,
+  "healthOrWellnessTopics": false,
+  "lootBox": false,
+  "gunsOrOtherWeapons": "INFREQUENT_OR_MILD"
+ },
+ "review": {
+  "contactFirstName": "Seyfullah",
+  "contactLastName": "Sivi",
+  "contactEmail": "iletisim@sviapp.com",
+  "contactPhone": "",
+  "demoAccountRequired": false,
+  "notes": "1) PURPOSE AND AUDIENCE: İstanbul Boğazı is a Turkish-language match-3 puzzle game for adults. The player restores an old barracks on the Bosphorus; two fictional characters (Salih and Muaz) chat between levels and a mystery story leads to real, sourced facts from Istanbul's history. No violence, no blood, no real armed forces.\n\n2) HOW TO USE (no login, no demo account needed):\n- Launch the app; a short intro dialogue plays (tap \"Geç\" to skip).\n- Tap \"Oyna\" to play a level: swap two adjacent pieces to match 3 or more. Earn stars to repair rooms (\"Onarım\").\n- \"Orduya Hazırlık\": craft uniforms, flags and equipment items (swords and rifles appear only as item icons) from materials won in levels (items only, no combat).\n- \"Sırlar\": the story notebook with the found items and history pages.\n- \"Bölük\": optional social area (clans and a public chat room \"Meydan\"). It uses Firebase anonymous sign-in; the player only picks a nickname and an emblem.\n\n3) USER-GENERATED CONTENT (Guideline 1.2): The chat has a profanity/insult filter that also blocks phone numbers, e-mail addresses and links (client side and in the Firestore security rules). Every message can be reported (\"Şikâyet\"); messages with 3 reports are hidden automatically. Users can block other users (\"Engelle\"; list in Bölük > Profil > Engellenenler). Repeated violations lead to escalating chat mutes (warning, 10 min, 1 h, 1 day, 7 days). Community rules are shown in Bölük > Profil > Topluluk kuralları. There are no private messages. The developer monitors reports in an admin panel and can be reached at iletisim@sviapp.com.\n\n4) ACCOUNT DELETION (Guideline 5.1.1(v)): Bölük > Profil > \"Hesabımı ve verilerimi sil\" > \"Sil\" permanently deletes the nickname, scores, clan membership and messages from our server. Game progress stays on the device.\n\n5) ADS: Google AdMob interstitial ads only, at most one every 10 minutes and only when returning to the home screen after a level. No App Tracking Transparency prompt and no tracking; the EU/UK consent form (Google UMP) is shown where required, and \"Reklam izinleri\" in Settings reopens it. No in-app purchases.\n\n6) DATA: Game progress is stored on the device and in the player's own iCloud key-value storage so it survives a reinstall. Firebase (Google) is used only for the optional social features.\n\n7) REGIONAL DIFFERENCES: None. Content is in Turkish.\n\n8) THIRD-PARTY MATERIAL: The characters, story and texts are original; historical facts are cited from public encyclopedias."
+ },
+ "screenshots": {
+  "APP_IPHONE_67": [
+   "app-store/ekran-goruntuleri/1.png",
+   "app-store/ekran-goruntuleri/2.png",
+   "app-store/ekran-goruntuleri/3.png",
+   "app-store/ekran-goruntuleri/4.png",
+   "app-store/ekran-goruntuleri/5.png",
+   "app-store/ekran-goruntuleri/6.png"
+  ]
+ }
+}
