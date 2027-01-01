@@ -18,7 +18,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'L3CL694D36' }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '195bfec6-edd0-4a8e-8cd8-6a1d5d51bb6e' }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      MIN_BUILD: "105"
+      MIN_BUILD: "0"
       BEKLE_DK: "60"
     steps:
       - uses: actions/checkout@v4

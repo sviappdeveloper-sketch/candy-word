@@ -429,14 +429,14 @@ def ulkeler():
         pass
     ter, url = [], "/territories?limit=200"
     while url:
-        r = call("GET", url); ter += [t["id"] for t in r["data"] if t["id"] != "CHN"]; url = r.get("links", {}).get("next")
+        r = call("GET", url); ter += [t["id"] for t in r["data"]]; url = r.get("links", {}).get("next")
     body = {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
             "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
                               "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{t{i}}}"} for i in range(len(ter))]}}},
-            "included": [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": True},
+            "included": [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": t != "CHN"},
                           "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(ter)]}
     call("POST", API.replace("/v1", "/v2") + "/appAvailabilities", body)
-    print(f"   {len(ter)} ülkede kullanılabilir")
+    print(f"   {len(ter) - 1} ülkede kullanılabilir (Çin anakarası kapalı)")
 
 
 adim("Fiyat (ücretsiz)", fiyat)
