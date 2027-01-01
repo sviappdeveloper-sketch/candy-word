@@ -25,7 +25,7 @@ targets:
       - package: GoogleMobileAds
         product: GoogleMobileAds
       - package: UMP
-        product: UserMessagingPlatform
+        product: GoogleUserMessagingPlatform
     sources:
       - path: Sources
       - path: Resources
